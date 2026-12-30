@@ -4,5 +4,8 @@ export const games = [
   "hide-seek",
   "secret-sentence",
   "pass-drawing",
-  "paint-together"
+  "paint-together",
+  "same-brain",
+  "poisoned-cupcake",
+  "two-lies"
 ];

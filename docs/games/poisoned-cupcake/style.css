@@ -1,0 +1,69 @@
+/* Poisoned Cupcake: a pastel bakery at night, with a round glass counter. */
+.game-poisoned-cupcake { --tg-ink: #5a2f3f; --tg-soft: #855666; --tg-card: #fff8ef; --tg-line: #eab9c4; --tg-main: #b93a68; --tg-on-main: #fff; --tg-edge: #8b2549; color: #5a2f3f; background: #f7d2d9; overflow: hidden; }
+.game-poisoned-cupcake .pc-shop { position: absolute; inset: 0; background: linear-gradient(#fbe3e6 50%, #e8a9bb 50%); }
+.game-poisoned-cupcake .pc-shop svg { width: 100%; height: 56%; display: block; }
+.game-poisoned-cupcake .pc-shop::after { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 55%, transparent 25%, rgb(56 22 62 / 0.72)); opacity: 0; transition: opacity 1s; }
+.game-poisoned-cupcake [data-tense="true"] .pc-shop::after { opacity: 1; }
+.game-poisoned-cupcake .pc-room { width: min(860px, 100% - 16px); min-height: 100%; margin: 0 auto; padding: 10px 0 16px; display: grid; gap: 8px; align-content: center; justify-items: center; text-align: center; }
+.game-poisoned-cupcake .pc-room p { margin: 0; }
+.game-poisoned-cupcake .pc-say { padding: 8px 22px; border-radius: 24px; background: #fff8ef; box-shadow: 0 4px 0 #eab9c4; font: 700 1.15rem/1.4 var(--display), "Noto Sans Arabic"; }
+.game-poisoned-cupcake .pc-room > .tg-note { max-width: 100%; padding: 4px 14px; border-radius: 16px; background: rgb(255 248 239 / 0.94); min-height: 1.9em; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0 8px; }
+.game-poisoned-cupcake .pc-room > .tg-note:empty { visibility: hidden; }
+.game-poisoned-cupcake .pc-whisper { font-weight: 700; font-style: italic; }
+.game-poisoned-cupcake .pc-bigface { font-size: 1.7rem; line-height: 1; animation: pc-pop 0.5s; }
+.game-poisoned-cupcake .pc-counter { width: 100%; padding: clamp(10px, 2vw, 22px); border-radius: 48px; background: linear-gradient(#fffaf4, #ffe9ec); box-shadow: 0 0 0 6px #d98fa5, 0 16px 0 #b96781, inset 0 -10px 0 #f7d2d9; }
+.game-poisoned-cupcake .pc-table { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px clamp(2px, 1vw, 12px); }
+.game-poisoned-cupcake .pc-spot { position: relative; width: clamp(56px, 12.4%, 98px); padding: 0; border: 0; border-radius: 20px; background: none; color: inherit; transition: transform 0.2s, opacity 0.4s; }
+.game-poisoned-cupcake .pc-table[data-count="9"] .pc-spot { width: clamp(76px, 17%, 124px); }
+.game-poisoned-cupcake .pc-table[data-count="21"] .pc-spot { width: clamp(52px, 11%, 80px); }
+.game-poisoned-cupcake .pc-spot:disabled { opacity: 1; cursor: default; }
+.game-poisoned-cupcake .pc-spot svg { width: 100%; height: auto; display: block; }
+.game-poisoned-cupcake .pc-spot > svg { filter: drop-shadow(0 5px 0 rgb(130 60 80 / 0.16)); }
+@media (hover: hover) { .game-poisoned-cupcake .pc-spot:not(:disabled):hover { transform: translateY(-5px) rotate(-2deg); } }
+.game-poisoned-cupcake .pc-pick, .game-poisoned-cupcake .pc-look { background: #ffe08a; box-shadow: 0 0 0 4px #b93a68; transform: translateY(-5px) scale(1.06); z-index: 1; }
+.game-poisoned-cupcake .pc-look::after { content: "👀"; position: absolute; top: -14px; left: 50%; translate: -50%; font-size: 1.3rem; }
+.game-poisoned-cupcake .pc-spot.pc-off { opacity: 0.35; }
+.game-poisoned-cupcake .pc-spot.pc-gone { opacity: 1; }
+.game-poisoned-cupcake .pc-gone > svg, .game-poisoned-cupcake .pc-gone > .pc-mark { visibility: hidden; }
+.game-poisoned-cupcake .pc-crumbs { display: none; position: absolute; inset: auto 12% 14%; height: 26%; border-radius: 50%; background: #fbdfe3; }
+.game-poisoned-cupcake .pc-gone .pc-crumbs { display: block; }
+.game-poisoned-cupcake .pc-crumbs i { position: absolute; left: 24%; top: 34%; width: 9px; height: 7px; border-radius: 50% 40%; background: #c98d6b; }
+.game-poisoned-cupcake .pc-crumbs i:nth-child(2) { left: 52%; top: 52%; width: 6px; height: 6px; }
+.game-poisoned-cupcake .pc-crumbs i:nth-child(3) { left: 66%; top: 26%; width: 7px; height: 5px; }
+.game-poisoned-cupcake .pc-bitten > svg { animation: pc-munch 0.45s ease-in-out infinite alternate; }
+.game-poisoned-cupcake .pc-shake > svg { animation: pc-shake 0.14s linear 10 alternate; }
+.game-poisoned-cupcake .pc-shake::before { content: "👉"; position: absolute; left: -10px; top: 40%; font-size: 1.4rem; z-index: 2; }
+@keyframes pc-munch { to { transform: scale(0.9, 0.84) rotate(5deg); } }
+@keyframes pc-shake { from { transform: rotate(-7deg); } to { transform: rotate(7deg); } }
+@keyframes pc-in { from { opacity: 0; } }
+@keyframes pc-pop { from { transform: scale(0); } 60% { transform: scale(1.4); } }
+.game-poisoned-cupcake .pc-mark { position: absolute; right: 0; bottom: 2px; width: 34%; animation: pc-pop 0.4s; }
+.game-poisoned-cupcake .pc-actions { min-height: 54px; padding-top: 8px; }
+.game-poisoned-cupcake .pc-danger { --tg-main: #6b3aa8; --tg-edge: #47217a; }
+.game-poisoned-cupcake .pc-tools { display: grid; gap: 8px; justify-items: center; width: min(700px, 100%); padding: 12px 14px; border-radius: 26px; background: rgb(255 248 239 / 0.96); }
+.game-poisoned-cupcake .pc-tools:empty { display: none; }
+.game-poisoned-cupcake .pc-title { font-weight: 700; }
+.game-poisoned-cupcake .pc-lines, .game-poisoned-cupcake .pc-votes { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.game-poisoned-cupcake .pc-line { min-height: 44px; padding: 7px 14px; border: 2px solid #eab9c4; border-radius: 20px 20px 20px 5px; background: #fff; color: inherit; font-size: 0.95rem; }
+.game-poisoned-cupcake .pc-line[aria-pressed="true"], .game-poisoned-cupcake .pc-tricks .button[aria-pressed="true"] { background: #ffe08a; border-color: #b93a68; }
+.game-poisoned-cupcake .pc-write { display: grid; grid-template-columns: 1fr auto; gap: 8px; width: 100%; align-items: start; }
+.game-poisoned-cupcake .pc-face { width: 46px; height: 46px; border: 0; border-radius: 50%; background: #ffe3ea; font-size: 1.5rem; line-height: 1; padding: 0; }
+.game-poisoned-cupcake .pc-plate { display: grid; gap: 12px; justify-items: center; width: min(560px, 100%); padding: clamp(18px, 4vw, 34px); border-radius: 40px; background: #fff8ef; box-shadow: 0 0 0 6px #d98fa5, 0 14px 0 #b96781; animation: pc-in 0.5s; }
+.game-poisoned-cupcake .pc-wide { width: min(700px, 100%); }
+.game-poisoned-cupcake .pc-plate h2 { margin: 0; font-size: clamp(1.4rem, 5vw, 2rem); }
+.game-poisoned-cupcake .pc-two { display: flex; gap: clamp(12px, 6vw, 50px); }
+.game-poisoned-cupcake .pc-two figure { margin: 0; width: clamp(100px, 30vw, 150px); }
+.game-poisoned-cupcake .pc-cake { position: relative; display: block; }
+.game-poisoned-cupcake .pc-cake svg { display: block; width: 100%; height: auto; }
+.game-poisoned-cupcake .pc-sick > svg { filter: drop-shadow(0 0 10px #6b3aa8); animation: pc-shake 0.5s ease-in-out infinite alternate; }
+.game-poisoned-cupcake .pc-story { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; width: 100%; }
+.game-poisoned-cupcake .pc-order { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; }
+.game-poisoned-cupcake .pc-small { width: 50px; }
+.game-poisoned-cupcake .pc-small small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.72rem; }
+@media (max-width: 620px) {
+  .game-poisoned-cupcake .pc-room { align-content: start; }
+  .game-poisoned-cupcake .pc-counter { border-radius: 30px; padding: 12px 6px; }
+  .game-poisoned-cupcake .pc-say { font-size: 1rem; }
+  .game-poisoned-cupcake .pc-line { padding: 5px 11px; font-size: 0.88rem; }
+}
+@media (max-height: 480px) { .game-poisoned-cupcake .pc-room { align-content: start; } .game-poisoned-cupcake .pc-spot { width: 58px !important; } }

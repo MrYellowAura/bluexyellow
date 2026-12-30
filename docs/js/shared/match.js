@@ -10,8 +10,9 @@
  * @typedef {{n:number, from:"host"|"guest", type:string, data:any, at:number, a?:number}} Ordered
  *
  * Types beginning with "$" belong to this file. A game receives these of them:
- *   $lock {}                    a player locked a secret
- *   $reveal {secret, valid}     a player revealed it; `valid` says whether it matches the lock
+ *   $lock {label?}              a player locked a secret
+ *   $reveal {secret, valid, label?}  a player revealed it; `valid` says whether it matches the lock
+ *                               A game with one secret uses no label. A game with many (one per round) names each one.
  *   $rps {winner, delay}        Rock Paper Scissors is decided
  *   $timeout {turn}             the turn's time is over (sent by the host)
  *   $resume {ms}                play continues after a pause of `ms`
@@ -23,6 +24,7 @@ import { randomInt } from "./random.js";
 
 const GUEST_SYSTEM_TYPES = new Set(["$lock", "$reveal", "$rps-lock", "$rps-show", "$finish"]);
 const GAME_TYPE = /^[a-z][a-z0-9-]{0,30}$/;
+const LABEL = /^[a-z][a-z0-9-]{0,20}$/, MAX_LABELS = 3000;
 const MAX_DATA = 12000;
 /** Extra time before a turn is ended, so a slow connection does not steal it. */
 export const GRACE_MS = 1500;
@@ -46,7 +48,7 @@ export class Match {
     this.isHost = me === "host";
     this.n = 0;
     this.lastAt = 0;
-    this.core = { lastAct: 0, locks: {}, reveals: {}, rps: null, finish: {} };
+    this.core = { lastAct: 0, locks: {}, reveals: {}, more: {}, rps: null, finish: {} };
     this.game = null;
     this.waitingGame = null;   // saved game state, until the game is loaded
     this.paused = false;
@@ -85,7 +87,7 @@ export class Match {
     const s = copy(snapshot);
     this.n = s.n;
     this.lastAt = s.lastAt;
-    this.core = s.core;
+    this.core = { more: {}, ...s.core };
     this.pausedAt = this.isHost ? s.pausedAt : null;
     if (!this.isHost) {
       this.queue = this.queue.filter((m) => m.n > this.n);
@@ -184,7 +186,14 @@ export class Match {
   /** Tells the shared bar whose turn it is, and the host when to end it. @param {import("./turns.js").Turn|null} turn */
   setTurn(turn) { this.turn = turn; }
 
-  lockSecret(value) {
+  /** @param {any} value @param {string} [label] only for games with more than one secret in a match */
+  lockSecret(value, label) {
+    if (label !== undefined) {
+      if (this.core.more[label]?.[this.me] || this.#onItsWay("$lock", label)) return;
+      const entry = { value, salt: newSalt() };
+      this.vault.set("secret:" + label, entry);
+      return this.act("$lock", { label, hash: lockHash(this.meta.id, this.me, "secret:" + label, value, entry.salt) });
+    }
     // A second lock would replace the salt of the first one, which is still travelling.
     if (this.core.locks[this.me] || this.#onItsWay("$lock")) return;
     const entry = { value, salt: newSalt() };
@@ -192,8 +201,15 @@ export class Match {
     this.act("$lock", { hash: lockHash(this.meta.id, this.me, "secret", value, entry.salt) });
   }
   get mySecret() { return this.vault.get("secret")?.value ?? null; }
+  secretOf(label) { return this.vault.get("secret:" + label)?.value ?? null; }
 
-  revealSecret() {
+  /** A named secret can be revealed at any time after its lock. The rules of the game decide when. */
+  revealSecret(label) {
+    if (label !== undefined) {
+      const entry = this.vault.get("secret:" + label), lock = this.core.more[label]?.[this.me];
+      if (entry && lock && lock !== 1 && !this.#onItsWay("$reveal", label)) this.act("$reveal", { label, secret: entry.value, salt: entry.salt });
+      return;
+    }
     const entry = this.vault.get("secret");
     if (!entry || this.core.reveals[this.me] || this.#onItsWay("$reveal")) return;
     this.act("$reveal", { secret: entry.value, salt: entry.salt });
@@ -245,8 +261,8 @@ export class Match {
     if (typeof type !== "string" || !(GAME_TYPE.test(type) || GUEST_SYSTEM_TYPES.has(type))) return false;
     try { return (JSON.stringify(data) ?? "null").length <= MAX_DATA; } catch { return false; }
   }
-  #onItsWay(type) {
-    return (this.isHost ? this.queue : this.pending).some((m) => m.type === type);
+  #onItsWay(type, label) {
+    return (this.isHost ? this.queue : this.pending).some((m) => m.type === type && m.data?.label === label);
   }
 
   #order(from, type, data, a) {
@@ -291,10 +307,22 @@ export class Match {
     const tell = (type, data) => this.#tell({ ...m, type, data });
     switch (m.type) {
       case "$lock":
+        if (d.label !== undefined) {
+          if (!LABEL.test(d.label) || !isHash(d.hash) || core.more[d.label]?.[m.from] || Object.keys(core.more).length >= MAX_LABELS) return;
+          core.more[d.label] = { ...core.more[d.label], [m.from]: d.hash };
+          return tell("$lock", { label: d.label });
+        }
         if (core.locks[m.from] || !isHash(d.hash)) return;
         core.locks[m.from] = d.hash;
         return tell("$lock", {});
       case "$reveal": {
+        if (d.label !== undefined) {
+          const lock = LABEL.test(d.label) && Object.hasOwn(core.more, d.label) ? core.more[d.label][m.from] : null;
+          if (!lock || lock === 1) return;
+          const valid = isSalt(d.salt) && lockHash(this.meta.id, m.from, "secret:" + d.label, d.secret, d.salt) === lock;
+          core.more[d.label][m.from] = 1; // revealed: the lock is not needed any more
+          return tell("$reveal", { label: d.label, secret: d.secret ?? null, valid });
+        }
         if (!core.locks[m.from] || core.reveals[m.from] || !PLAYERS.every((p) => core.locks[p])) return;
         const valid = isSalt(d.salt) && lockHash(this.meta.id, m.from, "secret", d.secret, d.salt) === core.locks[m.from];
         core.reveals[m.from] = true;

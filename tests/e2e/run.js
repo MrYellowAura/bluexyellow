@@ -13,10 +13,12 @@ import { fileURLToPath } from "node:url";
 import { openBrowser, sleep } from "../../tools/browser.js";
 import { startBroker } from "../../tools/local-broker.js";
 import { startStaticSite } from "../../tools/static-site.js";
-import { gameParts } from "./games.js";
+import { gameParts as pictureParts } from "./games.js";
+import { textParts } from "./text-games.js";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const pictures = path.join(root, "screenshots");
+const gameParts = { ...pictureParts, ...textParts };
 const PARTS = ["lobby", "match", "series", "many", "slow", ...Object.keys(gameParts)];
 const part = process.argv[2];
 if (!part) {

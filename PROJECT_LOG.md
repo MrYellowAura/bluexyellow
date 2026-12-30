@@ -232,3 +232,13 @@ New format: raise `DATA_VERSION` in `server/database.js` and add a function to `
 **Tested:** `npm test` (91 pass). All ten browser parts and `public`, laptop window with a phone-sized window. Every map with three seeds: nothing overlaps too much, also behind tables. The glow disappears where somebody paints and returns after undo. All scenes, the paintings for two and the main screens of each game were looked at. First page 290 KB, all files of Hide & Seek together about 580 KB
 **Not tested / problems:** two different networks, a real phone (also the speed of the glow there), Firefox, Safari, sound by ear
 **Next:** the owner decides about the other 110 paintings
+
+---
+
+### Unreleased (still 0.4.0) - 2026-12-30 - Three of the five new games (stopped by the owner)
+**Task:** `NEW_GAMES.md`. **Finished:** the shared parts, Same Brain, Poisoned Cupcake, Two Lies One Us. **Not started:** Finish My Sentence, Don't Say It
+**Added:** `docs/js/shared/text.js` (compare Kurdish and English), `text-game.js` (same start, end and automatic steps), `text-page.js` (frame with reactions, fields that survive a refresh, "Keep this", pictures with text), `docs/css/text-games.css`. Named secrets: `api.secret.lock(value, label)`, `of(label)`, `reveal(label)`; the rules of the game decide when to reveal. `api.device`: numbers that stay on this device. `manifest.result` may be a function of the settings. New sounds. `KURDISH_REVIEW.md`
+**Files:** `docs/js/shared/`, `docs/js/app/game-runner.js`, `docs/js/lobby/lobby-host.js`, `docs/games/{same-brain,poisoned-cupcake,two-lies}/`, `tools/`, `tests/text*.js`, `tests/games/`, `tests/e2e/text-games.js`
+**Tested:** `npm test` (126 pass). Browser parts `same-brain`, `poisoned-cupcake`, `two-lies` (laptop window and phone-sized window, refresh of both, secrets in the real messages, nothing written on the server) and the older parts `lobby`, `match`, `all`
+**Not tested / problems:** the three new games are not in the browser part `all` yet. The other older parts and `public` were not run again. `manifest.result` as a function and `api.device` are not used or tested yet. The Kurdish words are not checked. A real phone, two networks, Firefox, Safari, sound by ear
+**Next:** 1. Finish My Sentence (make `sentences.js` by script from section 7; Kurdish stays hidden until checked). 2. Don't Say It (parrot check with `rootsOf` from `text.js`; the describer's device picks the card with `randomInt` and locks it with a label). 3. Add all five to the part `all`. 4. Update `GAMES.md`, `RULES.md` (text only), `ADD_A_GAME.md`, `README.md`, sections 2 to 7 of this file, and version 0.5.0. Neither 0.4.0 nor this is pushed

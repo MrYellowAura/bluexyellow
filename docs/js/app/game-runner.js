@@ -11,6 +11,17 @@ import { sound } from "../shared/sound.js";
 import { preferences } from "../storage/preferences.js";
 import { tabMemory } from "../storage/tab-memory.js";
 
+/** Numbers that a game keeps on this device. Anything else is refused, so written answers can never be stored here. */
+function numbersFor(id) {
+  const key = "duo-arcade.numbers." + id;
+  const isNumbers = (v) => Number.isFinite(v) || (Array.isArray(v) && v.length <= 5000 && v.every(Number.isFinite));
+  const all = () => { try { const v = JSON.parse(localStorage.getItem(key)); return v && typeof v === "object" ? v : {}; } catch { return {}; } };
+  return {
+    get: (name) => { const v = all()[name]; return isNumbers(v) ? v : null; },
+    set: (name, value) => { if (isNumbers(value)) try { localStorage.setItem(key, JSON.stringify({ ...all(), [name]: value })); } catch { /* storage is blocked */ } }
+  };
+}
+
 export class GameRunner {
   /** @param {HTMLElement} bar the middle part of the top bar */
   constructor(lobby, match, bar) {
@@ -45,7 +56,7 @@ export class GameRunner {
       if (this.stopped) return;
       this.loading.remove();
       const api = createGameApi(this.match, {
-        names: this.names, sound, toast, memory: this.#memory(), hint: (text) => { this.hint.textContent = text; },
+        names: this.names, sound, toast, memory: this.#memory(), device: numbersFor(id), hint: (text) => { this.hint.textContent = text; },
         // The game's area begins below the bar, and shrinks when the chat opens. Nothing covers it.
         safeArea: () => ({ top: 0, right: 0, bottom: 0, left: 0 })
       });

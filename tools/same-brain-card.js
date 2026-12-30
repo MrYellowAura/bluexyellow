@@ -1,0 +1,9 @@
+/** Draws the menu card of Same Brain. Run: node tools/same-brain-card.js */
+import fs from "node:fs";
+import { jelly } from "../docs/games/same-brain/art.js";
+const at = (who, x, turn) => jelly(who).replace("<svg", `<svg x="${x}" y="34" width="118" height="162"`).replace(/^/, `<g transform="rotate(${turn} ${x + 59} 110)">`) + "</g>";
+let bubbles = "";
+for (const [x, y, r] of [[34, 60, 7], [62, 206, 5], [366, 50, 9], [342, 214, 6], [200, 30, 5], [388, 140, 4], [14, 140, 4], [120, 236, 8], [286, 240, 4]]) bubbles += `<circle cx="${x}" cy="${y}" r="${r}"/>`;
+fs.writeFileSync(new URL("../docs/games/same-brain/assets/card.svg", import.meta.url), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260" width="400" height="260"><defs><radialGradient id="sea" cx=".5" cy="0" r="1"><stop offset="0" stop-color="#3f63b8"/><stop offset=".5" stop-color="#1c2769"/><stop offset="1" stop-color="#0b0e33"/></radialGradient><radialGradient id="glow"><stop offset="0" stop-color="#fff3cf"/><stop offset=".4" stop-color="#ffd98f" stop-opacity=".6"/><stop offset="1" stop-color="#ffd98f" stop-opacity="0"/></radialGradient></defs>
+<path fill="url(#sea)" d="M0 0h400v260H0z"/><g fill="#bcd8ff" opacity=".13"><path d="M70-10h50l60 280H60zM250-10h30l60 280h-90z"/></g><g fill="none" stroke="#bcd8ff" stroke-width="2" opacity=".6">${bubbles}</g><circle cx="200" cy="118" r="120" fill="url(#glow)"/>${at("host", 66, 9)}${at("guest", 216, -9)}
+<path d="M176 104q24-26 48 0" fill="none" stroke="#fff6d8" stroke-width="4" stroke-linecap="round" stroke-dasharray="1 9"/><path fill="#fff6d8" d="M200 74c-14-9-8-20 0-14 8-6 14 5 0 14z"/><rect x="128" y="204" width="144" height="38" rx="19" fill="#fff6d8"/><g fill="none" stroke="#2a1c4d" stroke-width="5" stroke-linecap="round"><path d="M150 223h.1M170 223h.1M190 223h.1"/><path d="M212 217h18M212 229h18"/><path d="M250 223h.1" stroke="#d9577f" stroke-width="12"/></g></svg>\n`);

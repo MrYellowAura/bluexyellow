@@ -1,0 +1,144 @@
+/** Browser tests of the text games. The two players cannot hear each other: everything happens in the game itself. */
+import fs from "node:fs";
+import path from "node:path";
+import assert from "node:assert/strict";
+
+const savedMatches = (data) => JSON.parse(fs.readFileSync(path.join(data, "players.json"), "utf8")).matches;
+const serverText = (data) => fs.readFileSync(path.join(data, "players.json"), "utf8");
+const playing = "document.querySelector('#overlay').hidden";
+const memory = (page) => page.run("JSON.stringify({ ...sessionStorage }) + JSON.stringify({ ...localStorage }) + document.body.innerText");
+
+/** Both pages refresh, one after the other. The match must continue. */
+export async function refreshBoth({ host, guest, sleep }, ready = "!!document.querySelector('.tg-main > *')") {
+  for (const [page, other] of [[guest, host], [host, guest]]) {
+    await sleep(300);
+    await page.refresh();
+    await page.until(ready, 25000);
+    for (const p of [page, other]) await p.until(playing, 25000);
+  }
+}
+/** Nothing is wider than the page, and every button has a name and enough space. */
+async function tidy(page, name) {
+  const bad = await page.run(`[...document.querySelectorAll(".game button, .game input, .game textarea")].filter((e) => e.checkVisibility()).map((e) => ({ e, b: e.getBoundingClientRect() })).filter(({ e, b }) => !(e.innerText?.trim() || e.ariaLabel || e.title || e.placeholder) || (e.tagName === "BUTTON" && Math.min(b.width, b.height) < 39)).map(({ e, b }) => e.outerHTML.slice(0, 100) + " " + Math.round(b.width) + "x" + Math.round(b.height))`);
+  assert.deepEqual(bad.slice(0, 4), [], name);
+  assert.ok(await page.run("document.querySelector('.game').scrollWidth <= document.querySelector('.game').clientWidth + 1 && (document.querySelector('.tg-main')?.scrollWidth ?? 0) <= (document.querySelector('.tg-main')?.clientWidth ?? 0) + 1"), name + " is wider than the page");
+}
+const look = async (t, name) => { await t.sleep(350); await t.shot(t.host, name + "-laptop"); await t.shot(t.guest, name + "-phone"); for (const p of t.both) await tidy(p, name); };
+const turned = async (t, name) => { await t.guest.size(740, 360, true); await t.sleep(450); await t.shot(t.guest, name + "-turned-phone"); await tidy(t.guest, name + " turned"); await t.guest.size(360, 740, true); await t.sleep(200); };
+const finishBoth = async ({ host, guest, both }) => { for (const p of both) await p.click(".tg-finish button", "Finish"); };
+const stop = async ({ host, guest }) => { await host.click("button", "Leave the game"); await host.click("dialog button", "Stop game"); await guest.sees("picks the game"); };
+/** Notes the names of downloaded files instead of saving them. */
+const catchDownloads = (page) => page.run("(() => { HTMLAnchorElement.prototype.click = function () { (window.__saved ??= []).push(this.download); }; })()");
+
+export const textParts = {
+  async "same-brain"(t) {
+    const { host, guest, both, step, shot, sleep, startMatch, data } = t;
+    const lock = async (page, word) => { await page.type(".sb-panel .tg-input", word); await page.click("button", "Lock my word"); };
+    await step("both write at the same time; nobody sees anything early; a refresh keeps the text", async () => {
+      await startMatch("Same Brain");
+      await host.sees("Write any word"); await guest.sees("Write any word");
+      await host.type(".tg-input", "Sea"); await guest.sees("is writing"); await look(t, "80-brain-start");
+      await refreshBoth(t); assert.equal(await host.run("document.querySelector('.tg-input').value"), "Sea");
+      await host.click("button", "Lock my word"); await guest.sees("is ready");
+      assert.ok(!/\bSea\b/.test(await memory(guest)));
+      await refreshBoth(t);
+      await lock(guest, "قاوە"); for (const p of both) { await p.sees("next clue"); await p.sees("قاوە"); await p.sees("Sea"); }
+      await sleep(900); await look(t, "81-brain-show"); await turned(t, "81-brain-show");
+    });
+    await step("reactions, warmer, almost, and used words", async () => {
+      await guest.click(".tg-react", "NO WAY"); await host.sees("NO WAY"); await host.click(".tg-react", "😂");
+      await host.click("button", "Warmer"); await guest.click("button", "Warmer");
+      await host.type(".sb-tell .tg-input", "Ship"); await host.click("button", "Tell"); await guest.sees("almost wrote: Ship"); await refreshBoth(t); await guest.sees("Ship");
+      for (const p of both) await p.click("button", "Next round");
+      await host.sees("connects these two"); await host.type(".sb-panel .tg-input", "قاوه\u200c"); await host.sees("already used that one"); assert.equal(await host.run("document.querySelector('.sb-panel .primary').disabled"), true);
+      await lock(host, "Cups"); await lock(guest, "Cup"); await host.sees("Is this the same word?"); await sleep(900); await look(t, "82-brain-close");
+      await host.click("button", "Yes, the same"); await guest.click("button", "No, different"); for (const p of both) await p.click("button", "Next round");
+      await lock(host, "چایخانە"); await lock(guest, "Tea house"); await guest.sees("We mean the same thing"); await guest.click("button", "We mean the same thing"); await host.sees("Do you?"); await host.click("button", "Yes, the same");
+      await host.sees("found each other after 3 rounds"); await sleep(3200); await look(t, "83-brain-end");
+      await turned(t, "83-brain-end");
+    });
+    await step("keep it, finish together, and no word is on the server", async () => {
+      for (const p of both) await catchDownloads(p);
+      await host.click("button", "Keep this as a picture"); await guest.sees("kept this as a picture"); await guest.click("button", "Keep this as text"); await host.sees("kept this as a text file");
+      assert.deepEqual([await host.run("window.__saved"), await guest.run("window.__saved")], [["same-brain.png"], ["same-brain.txt"]]);
+      await finishBoth(t); await host.sees("You did it together!"); await guest.sees("One brain, two bodies"); await shot(guest, "84-brain-result-phone");
+      assert.deepEqual(savedMatches(data).map((m) => [m.game, m.kind, m.winner]), [["same-brain", "team", null]]); assert.ok(!/Cup|چای|قاو/.test(serverText(data)));
+    });
+    await step("a Kurdish surprise word, and the time is extended once", async () => {
+      await host.click("button", "Change settings"); for (const c of ["surprise word", "کوردی", "30 s"]) await host.click(".choice", c); await guest.sees("30 s"); for (const p of both) await p.click("button", "Ready");
+      await guest.sees("Both start from"); await guest.type(".sb-panel .tg-input", "خۆر"); await host.sees("some more time", 40000); await host.sees("still a clue", 40000); await guest.sees("no word this time"); await host.sees("خۆر");
+      await stop(t);
+    });
+  },
+
+  async "poisoned-cupcake"(t) {
+    const { host, guest, both, step, shot, sleep, startMatch, hostStarts, data } = t;
+    const spot = (page, k) => page.click(`.pc-spot:nth-child(${k + 1})`);
+    const poison = async (page, k) => { await spot(page, k); await page.click("button", "Add the poison"); await page.until("!document.body.innerText.includes('Add the poison')"); };
+    const eat = async (page, k) => { await page.until("document.querySelector('.turn-text').textContent === 'Your turn' && !document.querySelector('.pc-bitten')"); await spot(page, k); await page.until("!document.querySelector('.pc-actions .primary').disabled"); await page.click(".pc-actions .primary"); };
+    await step("both poison one cupcake; the other device learns nothing", async () => {
+      await startMatch("Poisoned Cupcake", ["9, quick", "Tricks", "1", "60 s"].filter((c) => c !== "Tricks" && c !== "1"));
+      await host.sees("want to poison"); await look(t, "85-cake-table");
+      await poison(host, 0); await guest.sees("already poisoned one"); assert.equal(await guest.run("document.querySelectorAll('.pc-mark').length"), 0);
+      await refreshBoth(t); assert.equal(await host.run("document.querySelectorAll('.pc-mark').length"), 1); assert.ok(!/"secret:poison-1"/.test(await guest.run("JSON.stringify({ ...sessionStorage })")));
+      await poison(guest, 1); await hostStarts();
+    });
+    await step("whispers, looks and bites", async () => {
+      await guest.sees("Whisper one thing"); await guest.type(".pc-write .tg-input", "باوەڕم پێ بکە <b>"); await spot(host, 4); await guest.sees("is looking at"); assert.equal(await guest.run("document.querySelector('.pc-write .tg-input').value"), "باوەڕم پێ بکە <b>");
+      await guest.click("button", "Whisper"); await host.sees("باوەڕم پێ بکە <b>"); await guest.sees("Now smile"); await sleep(400); assert.equal(await guest.run("document.querySelector('.game').scrollTop + document.querySelector('.tg').scrollTop"), 0); await guest.click(".pc-face", "😏"); await host.sees("😏"); await look(t, "86-cake-eat"); await turned(t, "86-cake-eat");
+      await refreshBoth(t); await host.click(".pc-actions .primary", "Eat it"); await guest.sees("Your turn"); await host.click(".pc-point"); await spot(host, 2); await guest.sees("shakes"); await shot(guest, "87-cake-shake-phone");
+      await eat(guest, 3); await eat(host, 1); for (const p of both) await p.sees("Next round"); await look(t, "88-cake-round");
+    });
+    await step("the same cupcake twice is a draw; then the end", async () => {
+      await refreshBoth(t); for (const p of both) await p.click("button", "Next round");
+      await poison(host, 4); await poison(guest, 4);
+      let turn = guest; for (const k of [0, 1, 2, 3, 5, 6, 7, 8]) { await eat(turn, k); turn = turn === guest ? host : guest; }
+      await host.sees("Great minds poison alike"); await sleep(600); await shot(host, "89-cake-draw-laptop"); for (const p of both) await p.click("button", "Next round");
+      await poison(host, 0); await poison(guest, 8); await host.sees("Your turn"); await spot(host, 0); await host.sees("That is your own poison"); await spot(host, 7); await host.click(".pc-actions .primary", "Eat it"); await eat(guest, 0);
+      await host.sees("See how it went"); await sleep(600); for (const p of both) await p.click("button", "See how it went"); await host.sees("Closest escape"); await host.click(".pc-votes button", "باوەڕم"); await guest.sees("chose yours"); await look(t, "89-cake-end");
+      await finishBoth(t); await host.sees("Rounds won"); assert.deepEqual(savedMatches(data).map((m) => [m.game, m.kind, m.winner]), [["poisoned-cupcake", "winner", null]]); assert.ok(!serverText(data).includes("باوەڕم"));
+    });
+    await step("tricks", async () => {
+      await host.click("button", "Change settings"); await host.click(".choice", "13, a baker"); await host.run("[...document.querySelectorAll('.setting')].find((e) => e.textContent.includes('Tricks')).querySelector('input, button, [role=switch]').click()"); await guest.sees("13, a baker"); for (const p of both) await p.click("button", "Ready");
+      await poison(host, 0); await poison(guest, 1); await hostStarts();
+      await host.click("button", "Sniff 4"); for (const k of [1, 2, 3, 4]) await spot(host, k); await host.click("button", "Sniff these"); await host.sees("smells strange"); await guest.sees("smells strange");
+      await host.click("button", "Swap two"); await spot(host, 0); await spot(host, 12); await host.click("button", "Swap these"); await host.until("!!document.querySelector('.pc-spot:nth-child(13) .pc-mark')");
+      await guest.click("button", "Dare"); for (const k of [2, 3, 4]) await spot(guest, k); await guest.click(".pc-actions button", "Dare"); await host.sees("only these three"); await look(t, "89-cake-dare"); await stop(t);
+    });
+  },
+
+  async "two-lies"(t) {
+    const { host, guest, both, step, shot, sleep, startMatch, data } = t;
+    const HOST = ["I ate a whole cake <b>once</b>", "من لە ماسی دەترسم", "I slept on a roof"], GUEST = ["دەتوانم عوود لێ بدەم", "I lost a shoe at sea", "I won a goose"];
+    const fillPapers = async (page, texts, truth) => { for (let i = 0; i < 3; i++) await page.type(`.tl-paper:nth-child(${i + 1}) .tg-input`, texts[i]); await page.click(`.tl-paper:nth-child(${truth + 1}) .tl-truth`); };
+    const touch = (page, text) => page.click(".tl-press", text);
+    await step("both write three papers; a refresh keeps them, and nothing is sent early", async () => {
+      await startMatch("Two Lies, One Us"); await host.sees("Three things about you"); await look(t, "90-lies-empty"); await guest.click("button", "Surprise topic"); await guest.sees("Another topic");
+      await fillPapers(host, HOST, 1); await refreshBoth(t); assert.deepEqual(await host.run("[...document.querySelectorAll('.tl-paper .tg-input')].map((e) => e.value)"), HOST); assert.equal(await host.run("document.querySelectorAll('.tl-truth[aria-pressed=true]').length"), 1);
+      await look(t, "90-lies-write"); await host.click("button", "Lock my papers"); await guest.sees("is ready"); assert.ok(!/roof|ماسی/.test(await memory(guest)));
+      await refreshBoth(t); await fillPapers(guest, GUEST, 2); await guest.click("button", "Lock my papers");
+    });
+    await step("one question each, and answers that may be lies", async () => {
+      await guest.sees("The papers of"); await touch(guest, "roof"); await guest.type(".tl-form .tg-input", "Which roof?"); await guest.click("button", "Ask"); await host.sees("Which roof?");
+      await touch(host, "عوود"); await host.type(".tl-form .tg-input", "کەی فێربوویت؟"); await host.click("button", "Ask"); await look(t, "91-lies-ask"); await refreshBoth(t); await turned(t, "91-lies-ask");
+      await host.type(".tl-note:last-child .tg-input", "The one at my school"); await host.click("button", "Answer"); await guest.click("button", "Leave it open");
+      for (const p of both) await p.sees("Which one is true?"); assert.ok(!/"truth":2/.test((await memory(host)).replaceAll("\\", "")));
+    });
+    await step("string, hearts, stamp, and the truth", async () => {
+      await touch(host, "goose"); await host.click(".tl-bet:nth-child(4)"); await look(t, "92-lies-guess"); await host.click("button", "Stamp it TRUE"); await guest.sees("already guessed"); await refreshBoth(t); assert.equal(await host.run("document.querySelectorAll('.tl-stamped').length"), 1);
+      await touch(guest, "cake"); await guest.click(".tl-bet:nth-child(3)"); await guest.click("button", "Stamp it TRUE"); await host.sees("You found it! You win 3"); await guest.sees("You believed a lie. 2"); await sleep(800); await look(t, "93-lies-truth");
+      await host.type(".tl-notes .tl-note:last-child .tg-input", "A big fish looked at me.\nTwice."); await host.click(".tl-note:last-child button", "Tell it"); await guest.sees("A big fish"); await guest.type(".tl-note:first-child .tg-input", "Explain!"); await guest.click(".tl-note:first-child button", "Send"); await host.sees("Explain!"); await refreshBoth(t); await guest.sees("A big fish"); await look(t, "94-lies-story");
+      for (const p of both) await p.click("button", "Next round");
+    });
+    await step("two more rounds and the case file", async () => {
+      for (const last of [false, true]) {
+        await host.until("!!document.querySelector('.tl-writing')"); await guest.until("!!document.querySelector('.tl-writing')");
+        await fillPapers(host, HOST, 0); await host.click("button", "Lock my papers"); await fillPapers(guest, GUEST, 1); await guest.click("button", "Lock my papers");
+        for (const p of both) await p.click("button", "No question"); await touch(host, "goose"); await host.click("button", "Stamp it TRUE"); await touch(guest, "cake"); await guest.click("button", "Stamp it TRUE");
+        await host.sees("Story time"); for (const p of both) await p.click("button", last ? "Close the case" : "Next round");
+      }
+      await host.sees("Best Liar"); await host.click(".tl-file", "shoe"); await guest.sees("did not expect this"); await sleep(500); await look(t, "95-lies-end"); await catchDownloads(host); await host.click("button", "as a picture"); await guest.sees("kept this as a picture");
+      await finishBoth(t); await guest.sees("Best Detective"); await shot(guest, "95-lies-result-phone"); const [m] = savedMatches(data); assert.deepEqual([m.game, m.kind, m.winner], ["two-lies", "winner", 0]); assert.ok(!/goose|cake|fish/.test(serverText(data)));
+    });
+  }
+};

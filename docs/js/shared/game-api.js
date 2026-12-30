@@ -12,7 +12,7 @@ const silent = { play() {} };
  * @param {object} [page] parts that need a browser: { names, sound, toast, hint, safeArea }
  */
 export function createGameApi(match, page = {}) {
-  const { names = { host: "Host", guest: "Guest" }, sound = silent, toast = () => {}, hint = () => {}, safeArea, memory = { get: () => null, set() {} } } = page;
+  const { names = { host: "Host", guest: "Guest" }, sound = silent, toast = () => {}, hint = () => {}, safeArea, memory = { get: () => null, set() {} }, device = { get: () => null, set() {} } } = page;
   const friend = other(match.me);
   return {
     /** id is "host" or "guest". Messages and rules use these ids. */
@@ -37,19 +37,23 @@ export function createGameApi(match, page = {}) {
     /** Starts Rock Paper Scissors. The game then receives "$rps". Safe to call again. */
     rps() { match.startRps(); },
     secret: {
-      /** Locks a secret. Both games receive "$lock". */
-      lock(value) { match.lockSecret(value); },
+      /** Locks a secret. Both games receive "$lock". With a label, a game can lock many, for example one per round: "word-3". */
+      lock(value, label) { match.lockSecret(value, label); },
       /** Keeps a private value in this tab before it is locked, for example a text that may still change. */
       keep(value) { match.vault.set("kept", value); },
       get kept() { return match.vault.get("kept"); },
       /** This player's own secret, also after a refresh. */
       get mine() { return match.mySecret; },
+      /** The same for a secret with a label. */
+      of(label) { return match.secretOf(label); },
       /** Shows it to the other player. Both games receive "$reveal" with { secret, valid }. */
-      reveal() { match.revealSecret(); }
+      reveal(label) { match.revealSecret(label); }
     },
     sound, toast,
     /** One small value that this tab keeps from match to match, until the lobby ends: get() and set(value). */
     memory,
+    /** Numbers that this device remembers for ever, for example a record: get(key) and set(key, number or list of numbers). Never text. */
+    device,
     /** Writes one short sentence in the shared bar: what to do now. */
     hint,
     /** Pixels at each edge that shared controls cover. */

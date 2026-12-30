@@ -7,7 +7,7 @@ import { Channel } from "../net/channel.js";
 import { PROTOCOL, compareVersions } from "../net/protocol.js";
 import { randomCode, randomId } from "../shared/random.js";
 import { cleanName, isValidName, nameKey } from "../shared/names.js";
-import { defaultSettings, isValidSetting } from "../shared/settings.js";
+import { defaultSettings, isValidSetting, resultKind } from "../shared/settings.js";
 import { other } from "../shared/turns.js";
 import { recordAgainst } from "../shared/stats.js";
 import { tabMemory } from "../storage/tab-memory.js";
@@ -258,7 +258,7 @@ export class HostLobby extends LobbyBase {
   #finished(match, { winner, verified }) {
     const { meta } = match;
     const manifest = manifests.get(meta.gameId);
-    const kind = manifest.result;
+    const kind = resultKind(manifest, meta.settings);
     const names = this.state.names;
     this.state.result = {
       gameId: meta.gameId, kind, winner, verified,

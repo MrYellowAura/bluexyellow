@@ -1,0 +1,6 @@
+/** Draws the menu card of Poisoned Cupcake. Run: node tools/poisoned-cupcake-card.js */
+import fs from "node:fs";
+import { cupcakeShapes, POISON, SHOP } from "../docs/games/poisoned-cupcake/art.js";
+const cake = (i, x, y, s, turn = 0) => `<g transform="translate(${x} ${y}) rotate(${turn}) scale(${s})">${cupcakeShapes(i)}</g>`;
+fs.writeFileSync(new URL("../docs/games/poisoned-cupcake/assets/card.svg", import.meta.url), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260" width="400" height="260">${SHOP.replace("<svg", '<svg x="-60" y="-14" width="520" height="190"')}<path fill="#d98fa5" d="M0 168h400v92H0z"/><rect x="14" y="158" width="372" height="34" rx="17" fill="#fffaf4"/><path fill="#b96781" d="M0 238h400v22H0z"/><g fill="#eab9c4"><circle cx="50" cy="216" r="7"/><circle cx="110" cy="216" r="7"/><circle cx="170" cy="216" r="7"/><circle cx="230" cy="216" r="7"/><circle cx="290" cy="216" r="7"/><circle cx="350" cy="216" r="7"/></g>
+${cake(1, 14, 66, 0.88, -3)}${cake(4, 284, 66, 0.88, 2)}<circle cx="200" cy="104" r="86" fill="#fff" opacity=".45"/>${cake(0, 116, 6, 1.4)}<g fill="#5a2f3f"><circle cx="184" cy="128" r="5"/><circle cx="216" cy="128" r="5"/></g><path d="M191 138q9 10 18 0" stroke="#5a2f3f" stroke-width="4" fill="none" stroke-linecap="round"/>${POISON.replace("<svg", '<svg x="232" y="116" width="50" height="60"')}</svg>\n`);

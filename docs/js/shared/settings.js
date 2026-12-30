@@ -13,6 +13,9 @@ export function defaultSettings(manifest) {
   return Object.fromEntries(manifest.settings.map((s) => [s.id, s.default]));
 }
 
+/** "winner" or "team". A game with both kinds has a function of its settings. */
+export const resultKind = (manifest, settings) => (typeof manifest.result === "function" ? manifest.result(settings) : manifest.result);
+
 /** @param {Setting} setting */
 export function isValidSetting(setting, value) {
   if (setting.type === "toggle") return typeof value === "boolean";
