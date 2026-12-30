@@ -34,9 +34,15 @@
   .tg-reactions > :first-child { margin-inline-start: 0; }
   .tg-react { height: 40px; }
 }
-@media (max-height: 480px) {
+@media (max-height: 480px) and (min-width: 500px) {
   .tg-social { flex-wrap: nowrap; padding-block: 1px; }
   .tg-status { flex: 0 1 auto; }
   .tg-react { height: 40px; }
+  .tg-air { bottom: 48px; }
+}
+/* A phone with an open keyboard: only half of the height is left for reading and writing. */
+@media (max-height: 520px) and (max-width: 499px) {
+  .tg-social { flex-wrap: nowrap; padding-block: 0; }
+  .tg-status { flex: 0 1 auto; min-width: 0; max-width: 46%; }
   .tg-air { bottom: 48px; }
 }

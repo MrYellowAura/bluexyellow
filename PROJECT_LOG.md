@@ -12,9 +12,9 @@ The goal: a new agent can understand the project from here **without reading all
 |---|---|
 | **Name** | Sunflowers and Dolphins (until 0.2.0 the working title was "Duo Arcade") |
 | **What it is** | A website for a couple, who connect once and play many games. Brand: `BRAND.md` |
-| **Website version** | 0.4.0 (in `docs/js/config.js` and `package.json`) |
+| **Website version** | 0.5.0 (in `docs/js/config.js` and `package.json`) |
 | **GitHub Pages address** | https://mryellowaura.github.io/bluexyellow/ (`publicUrl` in `docs/js/config.js`), published from `main`, folder `/docs` |
-| **Current task** | `PROMPT.md`: steps 1 to 10 are done, except: **step 8 stops at 18 paintings (8 for approval, 10 for two) until the owner decides about the other 110**, and step 4, the owner's test with a friend on a different Wi-Fi |
+| **Current task** | `PROMPT.md`: steps 1 to 10 are done, except: **step 8 stops at 18 paintings (8 for approval, 10 for two) until the owner decides about the other 110**. `NEW_GAMES.md` is done, except the owner's check of `KURDISH_REVIEW.md`. In `PROMPT.md` step 4 is also open: the owner's test with a friend on a different Wi-Fi |
 
 ---
 
@@ -34,6 +34,7 @@ Status: **Planned**, **In progress**, **Playable** or **Finished**.
 | Player history | Playable | `docs/js/shared/stats.js`, `docs/js/app/dialogs.js` |
 | Turns, secrets, Rock Paper Scissors | Playable | `docs/js/shared/match.js`, `rps.js`, `turns.js`, `secrets.js`, `docs/js/app/rps-view.js` |
 | Drawing tools, live board, gallery | Playable | `docs/js/shared/drawing/`, `docs/css/drawing.css` |
+| Text games: comparing, frame, fields, "Keep this" | Playable | `docs/js/shared/text.js`, `text-game.js`, `text-page.js`, `docs/css/text-games.css` |
 | Zoom and drag for pictures | Playable | `docs/js/shared/zoom.js` |
 
 | Game | Status | Version | Folder |
@@ -43,6 +44,11 @@ Status: **Planned**, **In progress**, **Playable** or **Finished**.
 | Secret Sentence | Playable | 1.1.0 | `docs/games/secret-sentence/` |
 | Pass the Drawing | Playable, 100 themes | 1.1.0 | `docs/games/pass-drawing/` |
 | Paint Together | In progress: complete game, **18 of 128 paintings (10 of them for two)** | 1.1.0 | `docs/games/paint-together/` |
+| Same Brain | Playable, 200 English and 200 unchecked Kurdish start words | 1.0.0 | `docs/games/same-brain/` |
+| Poisoned Cupcake | Playable | 1.0.0 | `docs/games/poisoned-cupcake/` |
+| Two Lies, One Us | Playable, 80 topics | 1.0.0 | `docs/games/two-lies/` |
+| Finish My Sentence | Playable, 256 sentences in English | 1.0.0 | `docs/games/finish-my-sentence/` |
+| Don't Say It | Playable, 256 cards | 1.0.0 | `docs/games/dont-say-it/` |
 
 ---
 
@@ -81,6 +87,10 @@ Also in the API: `memory.get/set` (one small value per game, kept in this tab un
 
 **Secrets.** `api.secret.lock/reveal`. Hash = SHA-256 of `[matchId, player, label, secret, salt]` as JSON. The own SHA-256 is synchronous, so messages cannot overtake each other. Rock Paper Scissors uses the same lock.
 
+**Secrets with a label.** A game can lock many secrets in one match: `lock(value, "word-3")`. Only the hash is in the match state. The game's rules say when `$reveal` is accepted; both devices then check the hash.
+
+**Text games.** `text-game.js` gives all five the same life: `start` (both pages loaded) → the game → `end` → `over`. `auto({state, me, api, once})` in each `rules.js` runs after every change and does the steps of this device: revealing, answering for the own poison, choosing the next card. `once(key)` is forgotten after a reconnect, so every step must be harmless when it is repeated. `doing`, `react` and `kept` are messages outside the rules. `frame.show(key, build)` builds a screen once per key and only updates it afterwards, so a text field keeps its focus. Drafts are in `secret.keep`. When the time is over, `frame.atEnd` sends the text that is already there. `text.js` never changes ڕ ڵ ۆ ێ ە by itself; it says "close" and the game asks both.
+
 **Timers.** The host ends a turn with `$timeout`, 1.5 s after the deadline, and only if the guest was heard recently. A pause gives the time back (`$resume`).
 
 **Chat.** `chat/chat-log.js` keeps messages in memory only. After a refresh the friend's page sends them back.
@@ -96,13 +106,15 @@ Also in the API: `memory.get/set` (one small value per game, kept in this tab un
 | Start the Node.js version | `npm start`, then http://localhost:3000 |
 | Start the static version like GitHub Pages | `npm run static`, then http://duo.localhost:4000/repo/ |
 | Two test players without internet | also `npm run broker`, and add `?broker=local` to both addresses |
-| Run the tests | `npm test`, `npm run test:browser` (needs Chrome; about 80 seconds; ten parts run at the same time) |
+| Run the tests | `npm test`, `npm run test:browser` (needs Chrome; about two minutes; fifteen parts run at the same time) |
 | One part only | `npm run test:browser -- lobby` (or `match`, `series`, `many`, `slow`, `all`, a game ID, `public`) |
 | Screenshots | the browser test writes them to `screenshots/` |
 | Add a game | `node tools/new-game.js <game-id>`, then one line in `docs/games/registry.js` |
 | Redraw a menu card | `node tools/<game-id>-card.js` |
 | Change the logo or icons | `docs/js/brand/art.js`, then `node tools/brand.js` |
 | Redraw the small pictures of the Hide & Seek maps | `node tools/hide-seek-card.js` (after changing a map) |
+| Write the Kurdish words to check again | `node tools/kurdish-review.js` (**replaces** `KURDISH_REVIEW.md`, so first copy the owner's answers) |
+| Make the sentences again | `node tools/finish-my-sentence-data.js` (keeps the Kurdish texts) |
 | Look at all paintings and guides | `node tools/painting-sheets.js` (add `duo` for the paintings for two), then `screenshots/paintings-*.png` |
 | Add a painting | one entry in `docs/games/paint-together/paintings/{easy,medium,hard,duo}.js`; the format is explained in `easy.js` |
 | Back up player data | http://localhost:3000/api/export, or copy `data/` |
@@ -120,7 +132,7 @@ Also in the API: `memory.get/set` (one small value per game, kept in this tab un
 
 **`data/backups/`**: the last 5 copies, at most one per day, plus one before a format upgrade. A damaged file is kept as `players.damaged-<time>.json`.
 
-**Browser localStorage:** `duo-arcade.preferences` (version 1), `duo-arcade.unsaved-matches` (results waiting for the local server).
+**Browser localStorage:** `duo-arcade.preferences` (version 1), `duo-arcade.unsaved-matches` (results waiting for the local server), `duo-arcade.numbers.<game>` (only numbers: used sentences and cards, records).
 **Browser sessionStorage:** `duo-arcade.session`, `.match`, `.match-secret.<match>.*`, `.history` (only without a server).
 
 New format: raise `DATA_VERSION` in `server/database.js` and add a function to `UPGRADES`.
@@ -149,6 +161,9 @@ New format: raise `DATA_VERSION` in `server/database.js` and add a function to `
 | Dark mode stays, as the sea at night | It existed before, and follows the device |
 | The games got new colours in 0.4.0 | The owner asked for cuter games. The website theme still does not reach them |
 | Hide & Seek has 25 maps, although a **[LOCKED]** rule said 10 | The owner asked for at least 10 more, and black and white versions |
+| Eating your own poison also loses, after a warning | Otherwise it would be a free safe bite, and the other could not be sure |
+| Skip uses up a page and "Another sentence" does not; one player is enough | "Skip" and "swap" are both in `NEW_GAMES.md`; nobody must explain it |
+| The Kurdish sentences are empty | The owner wants to check a translation before it appears |
 | No library for browser tests | `tools/browser.js` controls the installed Chrome |
 
 ---
@@ -162,6 +177,9 @@ New format: raise `DATA_VERSION` in `server/database.js` and add a function to `
 - If the host closes the tab (not a refresh), the lobby is lost. The guest keeps waiting until they press Leave.
 - The player who starts Number Hunt has a small advantage (first to find wins is **[LOCKED]**).
 - Only 18 of the 128 paintings exist. The others wait for the owner's decision about the style.
+- All Kurdish words of Same Brain and the Kurdish word endings are unchecked (`KURDISH_REVIEW.md`). The cards of "Kurdish Life" in Don't Say It also need the owner's eye.
+- The parrot cannot see translations or drawings with signs. That is what "Cheeky!" is for.
+- The handwriting of Finish My Sentence is a font of the device, so it looks different on each one.
 - Number Hunt needs a little scrolling on a turned phone.
 
 **Ideas for later (do not build without a request):**
@@ -242,3 +260,15 @@ New format: raise `DATA_VERSION` in `server/database.js` and add a function to `
 **Tested:** `npm test` (126 pass). Browser parts `same-brain`, `poisoned-cupcake`, `two-lies` (laptop window and phone-sized window, refresh of both, secrets in the real messages, nothing written on the server) and the older parts `lobby`, `match`, `all`
 **Not tested / problems:** the three new games are not in the browser part `all` yet. The other older parts and `public` were not run again. `manifest.result` as a function and `api.device` are not used or tested yet. The Kurdish words are not checked. A real phone, two networks, Firefox, Safari, sound by ear
 **Next:** 1. Finish My Sentence (make `sentences.js` by script from section 7; Kurdish stays hidden until checked). 2. Don't Say It (parrot check with `rootsOf` from `text.js`; the describer's device picks the card with `randomInt` and locks it with a label). 3. Add all five to the part `all`. 4. Update `GAMES.md`, `RULES.md` (text only), `ADD_A_GAME.md`, `README.md`, sections 2 to 7 of this file, and version 0.5.0. Neither 0.4.0 nor this is pushed
+
+---
+
+### 0.5.0 - 2026-12-30 - All five new games
+**Task:** `NEW_GAMES.md`, continued after the entry above. **Added:** Finish My Sentence (three modes, 16 kinds of pages, own sentences) and Don't Say It (256 cards, parrot, own cards). The text games are in the browser part `all`
+**Changed:** `RULES.md` (text only **[LOCKED]** by the owner's `NEW_GAMES.md`, written answers, Skip), `GAMES.md`, `ADD_A_GAME.md`, `README.md`, `KURDISH_REVIEW.md`
+**Not changed:** rules of the five earlier games, connection, saved data on the server
+**Fixed:** on a phone with an open keyboard the bar got the layout of a turned phone. That layout now needs a width of 500 px (all games and the chat). The browser test `match` searched for a bare "64" and could find the connection time
+**Files:** `docs/games/{finish-my-sentence,dont-say-it}/`, `docs/css/`, `docs/js/config.js`, `tools/`, `tests/`
+**Tested:** `npm test` (149 pass). All fifteen browser parts and `public`, laptop window with a phone-sized window: every new game from beginning to end by text only, refresh of both players at its stages, secrets in the real messages, no written answer on the server, all ten games in one lobby without reconnecting, turned phone, phone with half of the height. The main screens of every new game were looked at. First page 309 KB, each new game under 115 KB
+**Not tested / problems:** two different networks, a real phone with a real keyboard, Firefox, Safari, sound by ear. Kurdish words are unchecked
+**Next:** the owner checks `KURDISH_REVIEW.md` and decides about pushing 0.4.0 and 0.5.0, and about the other 110 paintings

@@ -94,7 +94,7 @@
 }
 
 /* A turned phone: the page on the left, everything else on the right. */
-@media (max-height: 480px) {
+@media (max-height: 480px) and (min-width: 500px) {
   .game-paint-together .pt-studio:not([hidden]) { display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) 236px; }
   .game-paint-together .pt-easel { grid-row: 1 / 3; }
   .game-paint-together .pt-top { grid-column: 2; flex-wrap: wrap; gap: 4px 8px; padding: 6px 8px; }

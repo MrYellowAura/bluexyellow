@@ -15,6 +15,13 @@ A website for a couple: connect once and play many games together. The connectio
 | **Secret Sentence** | Uncover your friend's sentence, letter by letter |
 | **Pass the Drawing** | Draw, swap, and continue what your friend began |
 | **Paint Together** | Paint one picture together, live and step by step; some paintings have one part for each of you |
+| **Same Brain** | Two words become one clue, until you both write the same word |
+| **Poisoned Cupcake** | Poison one cupcake, smile, and let your friend choose |
+| **Two Lies, One Us** | Write two lies and one truth, and find your friend's true one |
+| **Finish My Sentence** | The notebook begins 256 sentences. You two write the endings |
+| **Don't Say It** | Describe a secret word without the forbidden ones. The parrot is listening |
+
+The last five are played only with text, in Kurdish Sorani, English or both. No call is needed.
 
 ## Start it on your laptop (Node.js version)
 
@@ -72,7 +79,7 @@ That file is public. Use credentials that expire or have a small limit, and neve
 | Command | What it does |
 |---|---|
 | `npm test` | Rules, secrets, reconnecting, storage and server |
-| `npm run test:browser` | Two real Chrome windows, one per version. About 80 seconds. Pictures go to `screenshots/` |
+| `npm run test:browser` | Two real Chrome windows, one per version. About two minutes. Pictures go to `screenshots/` |
 | `npm run test:browser -- public` | One match through the real public broker |
 
 To try it alone: run `npm start`, `npm run static` and `npm run broker` in three terminals. Then open `http://localhost:3000/?broker=local` and `http://duo.localhost:4000/repo/?broker=local`.

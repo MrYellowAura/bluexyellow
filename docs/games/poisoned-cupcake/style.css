@@ -66,4 +66,4 @@
   .game-poisoned-cupcake .pc-say { font-size: 1rem; }
   .game-poisoned-cupcake .pc-line { padding: 5px 11px; font-size: 0.88rem; }
 }
-@media (max-height: 480px) { .game-poisoned-cupcake .pc-room { align-content: start; } .game-poisoned-cupcake .pc-spot { width: 58px !important; } }
+@media (max-height: 480px) and (min-width: 500px) { .game-poisoned-cupcake .pc-room { align-content: start; } .game-poisoned-cupcake .pc-spot { width: 58px !important; } }

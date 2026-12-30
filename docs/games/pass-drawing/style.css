@@ -64,7 +64,7 @@
 }
 
 /* A turned phone: the page on the left, everything else on the right. */
-@media (max-height: 480px) {
+@media (max-height: 480px) and (min-width: 500px) {
   .game-pass-drawing .pd-desk:not([hidden]) { display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) 236px; }
   .game-pass-drawing .pd-sheet { grid-row: 1 / 3; }
   .game-pass-drawing .pd-top { grid-column: 2; flex-wrap: wrap; justify-content: center; padding: 6px; gap: 6px; background: #fff8ef; }

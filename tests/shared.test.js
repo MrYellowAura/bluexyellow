@@ -116,3 +116,8 @@ test("the website uses only relative paths and no innerHTML for outside text", (
     if (f.startsWith("js/") && f !== "js/shared/dom.js") assert.ok(!/innerHTML|insertAdjacentHTML|outerHTML/.test(text), f + " uses innerHTML");
   }
 });
+
+test("a game can have a winner or be a team game, depending on its settings", async () => {
+  const { resultKind } = await import("../docs/js/shared/settings.js"), { default: m } = await import("../docs/games/dont-say-it/manifest.js");
+  assert.equal(resultKind({ result: "team" }, {}), "team"); assert.equal(resultKind(m, { mode: "against" }), "winner"); assert.equal(resultKind(m, { mode: "together" }), "team");
+});

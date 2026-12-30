@@ -349,10 +349,37 @@ assert.ok(await glow(host) > 5000 && await glow(guest) > 5000, "both see the glo
     await step("Number Hunt", async () => {
       await startMatch("Number Hunt"); await hide(host, 5); await hide(guest, 6); await hostStarts(); await check("number"); await guess(host, 6); await host.sees("You win!", 9000); await next();
     });
-    await step("the same connection, page and chat all the time; four results; the history shows them", async () => {
+    // ---- the text games ----
+    const lockBoth = async (selector, words, text) => { for (const [i, p] of both.entries()) { await p.until(`!!document.querySelector(${JSON.stringify(selector)})`); await p.type(selector, words[i]); await p.click("button", text); } };
+    /** With the keyboard open, a phone has about half of its height left. The field must stay visible. */
+    const keyboard = async (name, selector) => {
+      await guest.size(360, 400, true); await guest.run(`document.querySelector(${JSON.stringify(selector)}).focus()`); await sleep(350); await shot(guest, `72-keyboard-${name}-phone`);
+      const spot = await guest.run(`(() => { const e = document.querySelector(${JSON.stringify(selector)}); e.scrollIntoView({ block: "nearest" }); const b = e.getBoundingClientRect(); return document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2) === e; })()`);
+      if (!spot) log.push(name + ": the text field is covered when the keyboard is open");
+      await guest.size(360, 740, true); await sleep(150);
+    };
+    await step("Same Brain", async () => {
+      await startMatch("Same Brain"); await host.sees("Write any word"); await check("brain"); await keyboard("brain", ".sb-panel .tg-input"); await lockBoth(".sb-panel .tg-input:not(:disabled)", ["Sea", "sea"], "Lock my word"); await host.sees("very first round"); await sleep(2500);
+      for (const p of both) await p.click(".tg-finish button", "Finish"); await host.sees("You did it together!"); await next();
+    });
+    await step("Poisoned Cupcake, stopped by the host", async () => {
+      await startMatch("Poisoned Cupcake", ["9, quick"]); await host.sees("want to poison"); for (const [p, k] of [[host, 1], [guest, 2]]) { await p.click(`.pc-spot:nth-child(${k})`); await p.click("button", "Add the poison"); } await hostStarts(); await check("cupcake");
+      await host.click(".pc-spot:nth-child(2)"); await host.until("!document.querySelector('.pc-actions .primary').disabled"); await host.click(".pc-actions .primary"); await guest.sees("ate your poison"); await host.sees("Next round"); await host.click("button", "Leave the game"); await host.click("dialog button", "Stop game"); await guest.sees("picks the game");
+    });
+    await step("Two Lies, One Us, stopped by the host", async () => {
+      await startMatch("Two Lies, One Us"); await guest.sees("Three things"); await check("lies"); await keyboard("lies", ".tl-paper:nth-child(3) .tg-input"); await host.click("button", "Leave the game"); await host.click("dialog button", "Stop game"); await guest.sees("picks the game");
+    });
+    await step("Finish My Sentence", async () => {
+      await startMatch("Finish My Sentence"); for (const p of both) await p.click("button", "Open the notebook"); await guest.until("!!document.querySelector('.fs-writing')"); await check("sentences"); await keyboard("sentences", ".fs-writing .tg-input"); await lockBoth(".fs-writing .tg-input", ["my tea", "your tea"], "Ready");
+      await host.sees("Next page"); await host.click("button", "Close the book"); await guest.click("button", "Yes, close the book"); await host.sees("Tonight's pages"); await sleep(500); for (const p of both) await p.click(".tg-finish button", "Finish"); await host.sees("You did it together!"); await next();
+    });
+    await step("Don't Say It, stopped by the host", async () => {
+      await startMatch("Don't Say It", ["2 min"]); for (const p of both) await p.click("button", "Start without"); for (const p of both) await p.click("button", "I'm ready"); await guest.sees("? ? ?"); await check("parrot"); await keyboard("parrot", ".ds-say .tg-input"); await host.click("button", "Leave the game"); await host.click("dialog button", "Stop game"); await guest.sees("picks the game");
+    });
+    await step("the same connection, page and chat all the time; six results; the history shows them", async () => {
       for (const p of both) assert.equal(await p.run("window.__same"), true);
       await host.click(".chat-button"); await host.sees("Let us play everything"); await host.click(".chat-button");
-      assert.deepEqual(savedMatches(data).map((m) => [m.game, m.kind]), [["pass-drawing", "team"], ["secret-sentence", "winner"], ["paint-together", "team"], ["number-hunt", "winner"]]);
+      assert.deepEqual(savedMatches(data).map((m) => [m.game, m.kind]), [["pass-drawing", "team"], ["secret-sentence", "winner"], ["paint-together", "team"], ["number-hunt", "winner"], ["same-brain", "team"], ["finish-my-sentence", "team"]]);
       await host.click("button.player"); await host.sees("Team games"); await sleep(300); await shot(host, "71-history-laptop"); await host.press("Escape");
       await guest.click("button.player"); await guest.until("document.querySelector('dialog[open]')"); await sleep(300); await shot(guest, "71-history-phone"); await guest.press("Escape");
     });

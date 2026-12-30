@@ -188,6 +188,22 @@ Wrong objects are marked for the player who tried them. Turn time: 20 s, 40 s (d
 
 ---
 
+# 6 to 10. The text games
+
+The owner's complete rules are in **`NEW_GAMES.md`**. What was decided while building is in the `README.md` of each game.
+
+| Game | Style | Rules **[LOCKED]** in short |
+|---|---|---|
+| **6. Same Brain** | Two glowing jellyfish minds in a dark sea | Both write one word. It continues until the words match. Used words are refused |
+| **7. Poisoned Cupcake** | A pastel bakery at night | Both poison one cupcake. Whoever eats the other's loses. Always an odd number |
+| **8. Two Lies, One Us** | A cosy detective desk | Two lies and one truth. The other finds the true one |
+| **9. Finish My Sentence** | An old notebook, a different page for each category | At least 256 sentences, exactly those of the owner |
+| **10. Don't Say It** | A paper-puppet show with a strict parrot | A secret word and 5 forbidden words |
+
+All five: only text, Kurdish Sorani or English or both, and no answer is saved on the server.
+
+---
+
 ## Checks for every game
 
 - [ ] All **[LOCKED]** rules have automated tests.

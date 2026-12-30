@@ -57,7 +57,7 @@
 @keyframes ss-pop { from { transform: scale(0.92); } }
 
 /* A turned phone: smaller rows, so all letters are visible. */
-@media (max-height: 480px) {
+@media (max-height: 480px) and (min-width: 500px) {
   .game-secret-sentence .ss-page { padding: 6px; }
   .game-secret-sentence .ss-felt { padding: 7px 8px; gap: 5px; border-width: 5px; max-height: 38dvh; overflow-y: auto; }
 }

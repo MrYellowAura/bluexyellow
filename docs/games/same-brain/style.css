@@ -59,8 +59,13 @@
 .game-same-brain .sb-late { animation: sb-late 1s 1.8s both; }
 @keyframes sb-late { from { opacity: 0; transform: translateY(30px); } }
 .game-same-brain .sb-map { width: min(100%, 430px); height: auto; border-radius: 22px; box-shadow: 0 0 0 3px #ffd98f; }
-@media (max-height: 480px) {
+@media (max-height: 480px) and (min-width: 500px) {
   .game-same-brain .sb-in { grid-template-columns: 0.8fr 1fr; align-items: center; width: calc(100% - 16px); padding: 6px 0; }
   .game-same-brain .sb-minds { min-height: 0; }
   .game-same-brain .sb-panel { padding: 8px 12px; gap: 6px; }
+}
+@media (max-height: 520px) and (max-width: 499px) {
+  .game-same-brain .sb-minds { min-height: 0; }
+  .game-same-brain .sb-jelly { height: 52px; }
+  .game-same-brain .sb-empty .sb-word { display: none; }
 }

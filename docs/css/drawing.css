@@ -56,7 +56,7 @@
 }
 
 /* A turned phone: the tools stand beside the picture. The game's column has the class "dt-side". */
-@media (max-height: 480px) {
+@media (max-height: 480px) and (min-width: 500px) {
   .dt { align-content: start; grid-template-columns: minmax(0, 1fr); overflow-y: auto; }
   .dt-tools { flex-wrap: wrap; justify-content: center; overflow: visible; }
   .dt-tool { flex: 0 0 42px; }

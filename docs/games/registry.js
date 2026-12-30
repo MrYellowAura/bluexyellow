@@ -7,5 +7,7 @@ export const games = [
   "paint-together",
   "same-brain",
   "poisoned-cupcake",
-  "two-lies"
+  "two-lies",
+  "finish-my-sentence",
+  "dont-say-it"
 ];

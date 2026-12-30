@@ -207,8 +207,10 @@ try {
     await guess(guest, 50); await guest.sees("Lower!"); await sleep(400); await shot(guest, "14-lower-phone");
     // The friend's number must not be anywhere in this browser.
     const everything = "JSON.stringify({ ...sessionStorage, ...localStorage }) + document.documentElement.outerHTML.replace(/<svg[\\s\\S]*?<\\/svg>/g, '')";
-    assert.ok(!/\b64\b/.test((await host.run(everything)).replace(/[a-f0-9]{16,}/g, "")), "the guest's number is on the host's device");
-    assert.ok(!/\b37\b/.test((await guest.run(everything)).replace(/[a-f0-9]{16,}/g, "")), "the host's number is on the guest's device");
+    // Without long random codes, and without the connection time, which can also be "64 ms".
+    const found = async (page, n) => (await page.run(everything)).replace(/[a-f0-9]{16,}/g, "").replace(/\b\d+ ms\b/g, "").match(new RegExp(`.{0,50}\\b${n}\\b.{0,30}`))?.[0];
+    assert.equal(await found(host, 64), undefined, "the guest's number is on the host's device"); assert.equal(await found(guest, 37), undefined, "the host's number is on the guest's device");
+    assert.ok(await found(host, 37) && await found(guest, 64), "the check itself works: the own number is found");
   });
   if (!usePublic) {
     await step("chat in a game covers nothing and starts no guess", async () => {

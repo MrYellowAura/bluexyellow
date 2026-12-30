@@ -58,7 +58,7 @@ export default {
   players: 2,
   type: "turns",            // "turns", "live" or "creative"
   minutes: [2, 6],
-  result: "winner",         // "winner" or "team"
+  result: "winner",         // "winner" or "team", or a function: (settings) => "winner" or "team"
   card: "./assets/card.svg",
   settings: [
     { id: "max", label: "Highest number", type: "choice",
@@ -97,10 +97,24 @@ export function createGame(api) {
 | `api.random` | Shared random numbers from the match seed. **Never use it for secrets** |
 | `api.turns.show(turn)` | Shows a turn and its timer. Turn order: `js/shared/turns.js` |
 | `api.rps()` | Fair Rock Paper Scissors |
-| `api.secret` | Lock, reveal and check a secret |
+| `api.secret` | Lock, reveal and check a secret. With a label for many secrets in one match: `lock(value, "word-3")`, `of(label)`, `reveal(label)`. The game gets `$lock {label}` and `$reveal {label, secret, valid}`, and its rules must ignore a reveal that comes too early |
+| `api.secret.keep`, `api.secret.kept` | A draft that survives a refresh, only in this tab |
+| `api.memory` | One small value for each game, in this tab until the lobby ends |
+| `api.device` | Numbers that this device remembers for ever, such as a record. Text is refused |
 | `api.sound`, `api.toast` | Sound and short messages |
 | `api.safeArea` | Space reserved for the shared bar and chat |
 | `api.finish(result)` | Ends the match and shows the results |
+
+**Text games.** Use the shared parts, so that every text game behaves in the same way:
+
+| File | What it gives |
+|---|---|
+| `js/shared/text.js` | `compare` (same, close, different), `normalize`, `cleanText` before sending, `isText` when receiving |
+| `js/shared/text-game.js` | `createTextGame(api, rules, createView)`: start when both pages are ready, `auto` steps, finish |
+| `js/shared/text-page.js` | Frame with status and quick reactions, fields with drafts, "Keep this", pictures with text |
+| `css/text-games.css` | Their style. The game sets the colours `--tg-...` |
+
+Test them with `tests/text-pair.js` (two devices, every sent message in `wire`). A plate or page with buttons must not move while it appears, or quick taps miss.
 
 A game must **not**: use PeerJS, save data, change the page outside its own element, create its own chat, or keep running after `destroy()`.
 

@@ -16,6 +16,7 @@ For **every agent and every task** in this project.
 8. The chat stays at the top right, can be opened and closed, and includes quick texts.
 9. The website is made to grow. Adding a game must not require changing the lobby or another game.
 10. `PROJECT_LOG.md` is updated after every task.
+11. **Every game can be played with only text inside the game.** The couple may not be on a call. Never require a voice, microphone, camera or another app, and do not depend on the chat. The other player's status ("is writing", "is ready") is visible, but never unfinished secret text.
 
 ### Name, colours and roles [LOCKED]
 
@@ -108,6 +109,7 @@ Use this shared method for Rock Paper Scissors, hidden objects, sentences and nu
 - If the check fails, show "This match could not be verified" and do not save it.
 - Never put a secret into logs, the page's code or chat.
 - Keep the secret in `sessionStorage` during a match, so a refresh does not lose it.
+- A game can lock several secrets with a label (`api.secret.lock(value, label)`). The game's rules decide when a label may be revealed, and ignore it earlier.
 - Do not claim that this stops every form of cheating.
 
 ---
@@ -126,6 +128,9 @@ Use this shared method for Rock Paper Scissors, hidden objects, sentences and nu
 - Never serve `data/` or files outside `docs/`.
 
 **Privacy**
+- Written answers never go to the server and never to `localStorage`. A device may remember only numbers (`api.device`).
+- Personal questions always have **Skip**, without a reason, a penalty or a message about who pressed it.
+- Kurdish text written by an agent is listed in `KURDISH_REVIEW.md` until the owner has checked it.
 - Save only what the stats need. Do not save chat, IP addresses or secrets.
 - Each player receives only their own history and their shared record.
 - Never commit player data, passwords or TURN credentials to GitHub.

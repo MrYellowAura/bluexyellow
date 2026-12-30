@@ -240,5 +240,14 @@ Used by `docs/js/shared/text.js` only to ask "Is this the same word?". Is one mi
 
 ەکە, ەکان, ەکەی, ەکانی, یەکە, یەکان, کە, کان, ێک, یەک, ان, یان, مان, تان, م, ت, ی, ە, یە, دا, ەوە, یش, ش, انە
 
+## Don't Say It
+
+- The parrot stops "٤ پیت" and "پیتی یەکەم" (a number of letters, the first letter). Is that how people write it?
+- The cards of "Kurdish Life" have English letters, such as Yaprax, Halparke, Jli Kurdi, Mastaw, Daf, Kolera bread and Sharbazher. They are in `docs/games/dont-say-it/cards.js`. Are the names and the forbidden words right?
+
+## Finish My Sentence
+
+There are no Kurdish sentences yet. To add one, write it at `ckb` in `docs/games/finish-my-sentence/sentences.js`, with `{answer}` where the ending belongs. An agent must then add the language setting.
+
 ## Test words
 The pairs in `tests/text.test.js` are also written by an agent. They are never shown to players.
