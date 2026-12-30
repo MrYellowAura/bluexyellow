@@ -1,0 +1,63 @@
+/* The shared bar and Rock Paper Scissors during a game. */
+.play { position: absolute; inset: 0; display: flex; }
+.game { flex: 1; min-width: 0; position: relative; overflow: auto; }
+.loading { position: absolute; inset: 0; display: grid; place-items: center; font-weight: 650; }
+
+.in-game #bar-left { display: none; }
+#bar-middle:empty { display: none; }
+#bar-middle { flex: 1; min-width: 0; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 4px 18px; }
+.bar-tools { display: flex; }
+.bar-players { display: flex; align-items: center; gap: 8px; grid-column: 3; }
+.bar-turn { grid-column: 2; grid-row: 1; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; line-height: 1.25; }
+.turn-text { font: 800 1.1rem/1.25 var(--display); }
+.hint { color: var(--soft); }
+.bar-player { display: flex; align-items: center; gap: 7px; min-width: 0; padding: 4px 11px 4px 5px; border-radius: 14px; border: 2px solid transparent; font-weight: 650; }
+.bar-player .badge { font-size: 32px; }
+.bar-player .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 11em; }
+.bar-player.active { background: var(--sun); color: var(--on-sun); border-color: light-dark(#d79c08, #fff); }
+.clock { min-width: 2.1em; text-align: center; font: 800 1.25rem/1 var(--display); font-variant-numeric: tabular-nums; }
+.clock.hurry { color: var(--danger); animation: beat 1s infinite; }
+@keyframes beat { 30% { transform: scale(1.25); } }
+
+.rps { position: absolute; inset: 0; z-index: 10; display: grid; place-items: center; padding: 14px; background: rgb(12 32 44 / 0.62); overflow: auto; }
+.rps-card { width: min(600px, 100%); padding: 24px; border-radius: 28px; background: var(--card); text-align: center; animation: rise 0.2s ease-out; }
+.rps-card h2 { font-size: 1.8rem; }
+.rps-middle { min-height: 210px; display: grid; place-items: center; }
+.count { font: 800 8rem/1 var(--display); color: var(--host); animation: pop 0.4s cubic-bezier(0.3, 1.7, 0.5, 1); }
+@keyframes pop { from { transform: scale(0.3); opacity: 0; } }
+.hands { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; width: 100%; }
+.hand { width: min(100px, 100%); display: block; margin: 0 auto; color: #17324a; }
+.hand .skin { fill: #ffdf9a; }
+.hand-button { padding: 12px 6px; border-radius: 22px; border: 3px solid var(--line); background: var(--sunk); font-weight: 700; transition: transform 0.15s; }
+.hand-button:hover:not(:disabled) { transform: translateY(-4px) rotate(-3deg); border-color: var(--ink); }
+.hand-button.chosen { opacity: 1; border-color: var(--guest); background: var(--card); transform: scale(1.05); }
+.hand-button .hand, .duel .hand { background: #cfe6ea; border-radius: 50%; padding: 10px; margin-bottom: 6px; }
+.duel { display: flex; align-items: center; gap: 16px; font-weight: 700; }
+.duel figure { animation: from-left 0.35s cubic-bezier(0.3, 1.5, 0.5, 1); }
+.duel .friend { animation-name: from-right; }
+.duel .hand { width: 120px; }
+.duel .friend .hand { transform: scaleX(-1); }
+.versus { font-size: 2rem; color: var(--soft); }
+@keyframes from-left { from { transform: translateX(-80px); opacity: 0; } }
+@keyframes from-right { from { transform: translateX(80px); opacity: 0; } }
+.rps-time { height: 10px; border-radius: 5px; background: var(--sunk); overflow: hidden; margin-top: 14px; }
+.rps-time i { display: block; height: 100%; background: var(--host); border-radius: 5px; }
+
+@media (max-width: 900px) {
+  :root:has(.in-game) { --bar: 108px; }
+  .in-game #bar { align-items: flex-start; }
+  #bar-middle { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  .bar-players { grid-column: 1; grid-row: 2; margin-inline-end: -56px; }
+  .bar-player { flex: 0 1 auto; }
+  .bar-player .name { max-width: 8em; }
+  .bar-tools { grid-column: 1; grid-row: 1; justify-self: start; }
+  .bar-turn { grid-column: 1; grid-row: 1; margin-inline-start: 136px; flex-direction: column; min-height: 44px; justify-content: center; }
+  .turn-text { font-size: 1rem; line-height: 1.1; }
+  .hint { font-size: 0.85rem; line-height: 1.15; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .in-game .signal small { display: none; }
+  .in-game .signal { height: 44px; padding: 0; align-items: center; display: none; }
+}
+@media (max-width: 460px) {
+  .duel .hand { width: 92px; }
+  .rps-card { padding: 18px 14px; }
+}

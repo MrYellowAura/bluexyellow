@@ -1,0 +1,198 @@
+# Games in version 1
+
+**[LOCKED]** rules come from the owner. **[DEFAULT]** items fill gaps, and most can be changed by the host.
+
+**Shared by all games**
+- Every game has a short "How to play", a rules button, sounds and a results screen.
+- The names below are working titles.
+- Every game must have a **different art style**. All art is created in this project.
+
+**Who goes first [DEFAULT for all turn-based games]:** a live **Rock Paper Scissors** round. After "Play again", the player who lost goes first.
+
+### Fair Rock Paper Scissors [LOCKED: live and fair]
+1. A 3-2-1 countdown starts for both players.
+2. Each player secretly chooses within 5 seconds. The other sees only "Ready".
+3. Choices are locked with the secret method in `RULES.md`, section 5, then shown **at the same moment**.
+4. A draw repeats. If a player does not choose, the game picks randomly for them.
+5. The winner starts, and then players take turns.
+
+Build this as one shared part for every game.
+
+---
+
+# 1. Hide & Seek Mess
+
+**Style:** different for every map.
+
+### Rules [LOCKED]
+- The screen is a **messy, very noisy picture full of random objects**. Both players see the same picture.
+- Each player **hides by secretly selecting one object** in the picture.
+- Rock Paper Scissors decides who starts. Players then **take turns** searching.
+- On each turn, a player selects one object. **The first to find the other player's object wins.**
+- There are **10 maps** in different themes, each rated from **1 to 5 stars** for difficulty.
+
+### Clues [DEFAULT, host can change]
+Both players see the same picture, so without clues every search is a blind guess. Offer:
+
+| Setting | After a wrong guess |
+|---|---|
+| **Hot and cold** (default) | "Freezing", "Cold", "Warm", "Hot" or "Burning", based on distance |
+| **Secret hints** | The game reveals one fact, such as "It has something red", every 3 turns |
+| **No clues** | Only "Not here". Pure luck and mind games |
+
+Wrong objects are marked for the player who tried them. Turn time: 20 s, 40 s (default) or unlimited. If time runs out, the turn passes.
+
+### Maps
+
+| # | Map | Style | Stars | Objects |
+|---|---|---|---|---|
+| 1 | **Toy Box Explosion** | Bright, soft cartoon | ★ | 60 |
+| 2 | **Picnic Disaster** | Colourful cut paper | ★ | 70 |
+| 3 | **Underwater Junk** | Glowing blue-green | ★★ | 90 |
+| 4 | **Grandma's Kitchen** | Warm watercolour | ★★ | 100 |
+| 5 | **Pixel Market** | Pixel art | ★★★ | 130 |
+| 6 | **Wizard's Desk** | Realistic, dark and candle-lit | ★★★ | 140 |
+| 7 | **Neon Night City** | Neon lines on black | ★★★★ | 170 |
+| 8 | **Only Socks** | One type of object, with tiny differences | ★★★★ | 180 |
+| 9 | **Ink Chaos** | Black and white pen drawing | ★★★★★ | 230 |
+| 10 | **White on White** | White paper objects, shadows only | ★★★★★ | 250 |
+
+- Difficulty comes from the number of objects, similar shapes, overlap and colour. Never make objects too small to select.
+- Each map has at least **40 different object designs**. Placement changes every match from a shared seed.
+- At least 40% of every object is visible. Everything can be selected on a phone, using zoom and drag.
+- Selecting needs a second tap to confirm, so accidents do not waste a turn.
+- At the end, the camera flies to both hiding places and shows every guess.
+
+---
+
+# 2. Pass the Drawing
+
+**Style:** cute notebook, with stickers, tape and crayons.
+
+### Rules [LOCKED]
+- Each player receives a **different theme** from a list of **100**, such as "love" for one and "school" for the other.
+- Both draw **at the same time** on their own page.
+- When time ends, they **swap drawings** and continue each other's. The timer starts again.
+- Time: **1 minute**, or **unlimited**. Rounds: **3, 4 or 5**, chosen by the host.
+- At the end, both see the two finished drawings as their work together, and can **examine each one**.
+
+### Details [DEFAULT]
+- Also offer 30 seconds, 2 minutes and 3 minutes. In unlimited time, the swap happens when both press **Done**.
+- One round is one drawing period for both players, so 3 rounds means two swaps.
+- The theme stays visible after a swap. An optional **Mystery** setting hides it until the end.
+- **Tools:** pencil, crayon, marker, watercolour, eraser, fill, 24 colours, custom colour, sizes, undo and redo.
+- The eraser removes only your own marks, but you may draw over your friend's.
+- The swap is a small animation of paper sliding across the desk.
+
+**Results:** zoom, "Who drew what", a slider through the rounds, a fast replay, cute stamps, and **Save as picture**.
+
+**Themes:** write 100 short, friendly themes that are easy to draw in many ways. Mix feelings, places, animals, food, weather, fantasy and silly ideas. The two themes in one match should be from different groups. Do not repeat a theme in the same lobby until most have been used.
+
+---
+
+# 3. Paint Together
+
+**Style:** a calm art studio, where the painting is the star.
+
+### Rules [LOCKED]
+- Both players work **live on one drawing**.
+- The painting is decided at the start, from **128 paintings in different styles**. The host can choose the **difficulty**.
+- The game **highlights each player's task**. It is only a guide: players may draw anywhere, with any colour, line, pencil or art style.
+- Work goes **step by step**. When both players are happy, they continue to the next step.
+- Each painting has **3, 4, 5 or 6 steps**, never more.
+- At the end, they look at and **examine the result together**.
+
+### Details [DEFAULT]
+- The host picks a painting, or presses **Surprise us** within a difficulty.
+- Each player has their own highlight colour with a soft moving outline and a short instruction, such as "Draw the mountain edge". Highlights can be hidden and are never part of the picture.
+- Both tasks in a step should take about the same time. Swap the kinds of tasks, so one player does not always get the background.
+- The next step starts when **both** press **Continue**. Going back one step is allowed.
+- A small picture of the finished example can be opened or closed.
+- Players see each other's cursor and lines live.
+- **Tools:** pencil, ink, marker, chalk, watercolour, oil brush, spray, eraser and fill, with size, softness, transparency, line types, and symmetry.
+- Undo removes only your own last mark.
+
+**Difficulty**
+
+| Level | Paintings | Steps |
+|---|---|---|
+| **Easy** | 40 | 3 to 4 |
+| **Medium** | 48 | 4 to 5 |
+| **Hard** | 40 | 5 to 6 |
+
+**The 128 paintings: 16 styles with 8 paintings each**
+
+| | | | |
+|---|---|---|---|
+| Cute cartoon | Watercolour nature | Ink drawing | Pixel art |
+| Geometric shapes | Night and neon | Paper cut | Children's book |
+| Pop art | Impressionist light | Patterns and tiles | Fantasy |
+| Minimal lines | Still life | City and buildings | Portraits and animals |
+
+- Every painting is an **original composition**. Do not recreate famous paintings, characters or living artists' work.
+- Store each one as data: title, style, difficulty, colours, finished example, and guide shapes for each step and player.
+- Every painting needs its own idea and composition. **Changing colours or moving parts of another painting does not count.**
+- Make picture sheets of all examples and steps, look at them, and replace weak or similar ones.
+
+**Results:** the finished work in a frame beside the example, "Who drew what", replay, zoom, a title chosen together, and **Save as picture**. There is **no score**.
+
+---
+
+# 4. Secret Sentence
+
+**Style:** wooden letter tiles and felt, cosy and tactile.
+
+### Rules [LOCKED]
+- Each player secretly writes a word or sentence. The other must find it.
+- The game shows an empty square for each letter and keeps the spaces. "I love you" becomes `_ ____ ___`.
+- Each player has a board of **26 letters**. On each turn, they choose **one letter**, and every place it appears is shown.
+- A used letter is **disabled**, whether it was right or wrong.
+- **The first to find the other's sentence wins.**
+- The host chooses **One Word**, or **Sentence** with a limit of **64, 128 or 256** characters.
+
+### Details [DEFAULT]
+- On a turn, a player may choose a letter **or** use **Solve it** to type the full answer. A wrong answer ends the turn.
+- Finding every letter also wins.
+- Only the letters A to Z must be guessed. Capital letters do not matter. Numbers and punctuation are shown from the start.
+- One Word: 3 to 20 letters. Sentence: at least 2 words and 10 letters. Show a live character counter.
+- Both players see the length of each other's text before starting. If one is more than twice as long, suggest a change without forcing it.
+- Long sentences wrap between words and stay readable on phones.
+- The game cannot check whether a sentence makes sense, so add a friendly note: "Write something your friend can solve!"
+- Keep the alphabet and its rules in a data file, so other languages can be added later.
+
+**Fun:** letters flip like wooden tiles, several matches ring rising notes, and the solved sentence is read across the board with a small wave.
+
+---
+
+# 5. Number Hunt
+
+**Style:** cute. Two little creatures dig for hidden numbers in a pastel garden.
+
+### Rules [LOCKED]
+- Each player secretly chooses a number for the other to find.
+- The range is **1 to 100, 1 to 1,000, 1 to 1,000,000**, or another limit chosen by the host.
+- Players take turns guessing. After a wrong guess, the game says to try **higher** or **lower** next turn.
+- **The first to find the other's number wins.**
+
+### Details [DEFAULT]
+- The game answers automatically, so nobody can make a mistake or lie.
+- Custom limits: from 10 up to 1,000,000,000.
+- A number line shows what is still possible. It can be turned off for a harder game.
+- Prevent guesses outside the full range. Guesses that earlier answers already rule out show a small warning, but are allowed.
+- Show both players' guess history. Turn time: 15 s, 30 s (default) or unlimited.
+- Creatures point up or down, get excited when a guess is close, and dance when they win. Reactions must not give away more than the rules allow, so "close" reactions are an optional setting that is **off** by default.
+
+---
+
+## Checks for every game
+
+- [ ] All **[LOCKED]** rules have automated tests.
+- [ ] Every setting works, and both players see the same settings.
+- [ ] Both players always agree on the turn, state and winner.
+- [ ] Secrets are not sent early, and are checked at the end.
+- [ ] Refresh and reconnect work at every stage, including during Rock Paper Scissors.
+- [ ] It works with mouse and touch, on a laptop and a phone.
+- [ ] The chat never covers an important control.
+- [ ] The result is saved once, by the host only.
+- [ ] Leaving the game cleans up everything and returns to the lobby.
+- [ ] Screenshots of every stage have been looked at and corrected.

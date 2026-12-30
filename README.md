@@ -1,0 +1,64 @@
+# Duo Arcade
+
+A website where two friends connect once and play many games together. The connection stays open between games.
+
+## Start it on your laptop (Node.js version)
+
+You need Node.js 20 or newer. There is nothing to install.
+
+```
+npm start
+```
+
+Open **http://localhost:3000**. Your player history is saved in the `data/` folder. Another port: `PORT=3001 npm start`.
+
+## Put it on GitHub Pages (for your friend)
+
+1. Create a repository on GitHub and push this project to it. `data/` is ignored, so your player history is not uploaded.
+2. On GitHub, open **Settings > Pages > Deploy from a branch**, choose your branch and the **`/docs`** folder, and save.
+3. After a minute or two your website is at `https://<name>.github.io/<repository>/`.
+4. Write that address in `docs/js/config.js` as `publicUrl`, then commit and push again. **Copy invite link** now works from your laptop too.
+
+Both versions use exactly the same files in `docs/`. After a change, push it, so you and your friend have the same version. The website tells you when the versions differ.
+
+## Play with a friend
+
+1. **You:** open http://localhost:3000, enter a username, press **Host a lobby**.
+2. Send your friend the code or the invite link.
+3. **Your friend:** opens the GitHub Pages website, enters a username and the code, presses **Join**.
+4. You choose a game. When both are ready, it starts.
+
+If someone refreshes or loses the connection, the lobby waits and the game pauses. Only **End lobby** closes it for both.
+
+You may both use GitHub Pages. Then the history lasts only for that lobby.
+
+## Usernames are not protected
+
+There is no password. **Anyone who types a name can see that name's history** when they join you, and results are added to that name. `Miss Blue` and ` miss blue ` are the same player.
+
+## Back up your data
+
+- Open http://localhost:3000/api/export to download one backup file, or copy the `data/` folder.
+- To restore: stop the server, put the backup file in `data/` with the name `players.json`, and start again.
+- The server also keeps the last 5 daily copies in `data/backups/`.
+
+## If the connection is blocked: TURN
+
+Most home networks work. Some mobile and university networks block direct connections, and the website says so. A **TURN** server passes the data on in that case.
+
+1. Get one from a TURN provider, or run your own (for example with *coturn*).
+2. Add it to `iceServers` in `docs/js/config.js`; an example is in the file.
+
+That file is public. Use credentials that expire or have a small limit, and never your main password.
+
+## Tests
+
+| Command | What it does |
+|---|---|
+| `npm test` | Rules, secrets, reconnecting, storage and server |
+| `npm run test:browser` | Two real Chrome windows, one per version. About one minute. Pictures go to `screenshots/` |
+| `npm run test:browser -- public` | One match through the real public broker |
+
+To try it alone: run `npm start`, `npm run static` and `npm run broker` in three terminals. Then open `http://localhost:3000/?broker=local` and `http://duo.localhost:4000/repo/?broker=local`.
+
+PeerJS 1.5.5 (MIT licence) is included in `docs/vendor/`.

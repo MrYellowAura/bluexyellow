@@ -1,0 +1,4 @@
+/** The list of games. One line per game; the lobby reads everything else from its folder. */
+export const games = [
+  "number-hunt"
+];

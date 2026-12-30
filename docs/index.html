@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="auto">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <!-- 127.0.0.1:9000 is only the test broker on your own computer: npm run broker -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://0.peerjs.com wss://0.peerjs.com http://127.0.0.1:9000 ws://127.0.0.1:9000; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="description" content="Connect once with a friend, then play one game after another.">
+  <meta name="theme-color" content="#dfe9ec" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#12232f" media="(prefers-color-scheme: dark)">
+  <title>Duo Arcade</title>
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./css/base.css">
+  <link rel="stylesheet" href="./css/lobby.css">
+  <link rel="stylesheet" href="./css/play.css">
+  <link rel="stylesheet" href="./css/chat.css">
+  <script src="./vendor/peerjs-1.5.5.min.js" defer></script>
+  <script src="./js/app/main.js" type="module"></script>
+</head>
+<body>
+  <header id="bar">
+    <div id="bar-left"></div>
+    <div id="bar-middle"></div>
+    <div id="bar-right"></div>
+  </header>
+  <main id="main"></main>
+  <div id="overlay" hidden></div>
+  <div id="notices"></div>
+  <noscript>This website needs JavaScript.</noscript>
+</body>
+</html>
