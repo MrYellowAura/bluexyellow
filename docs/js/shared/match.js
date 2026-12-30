@@ -26,6 +26,7 @@ const GAME_TYPE = /^[a-z][a-z0-9-]{0,30}$/;
 const MAX_DATA = 12000;
 /** Extra time before a turn is ended, so a slow connection does not steal it. */
 export const GRACE_MS = 1500;
+const SAVE_MS = 2000;
 
 const copy = (x) => (x === undefined ? undefined : JSON.parse(JSON.stringify(x)));
 
@@ -57,6 +58,8 @@ export class Match {
     this.actions = 0;
     this.working = false;
     this.timedOut = null;
+    this.savedAt = 0;     // for games that save less often, see #store()
+    this.unsaved = false;
     /** Set by the owner of this object. */
     this.onChange = () => {};
     this.onFinished = () => {};
@@ -113,7 +116,7 @@ export class Match {
     this.paused = true;
     if (this.isHost) {
       this.pausedAt ??= Math.min(this.now(), Math.max(this.lastAt, this.friendHeardAt()));
-      this.save(this.snapshot());
+      this.#store(true);
     }
     if (this.game) this.#safely(() => this.game.onPause(reason));
     this.onChange();
@@ -135,6 +138,7 @@ export class Match {
   tick() {
     if (this.paused || this.done || !this.game) return;
     const now = this.now();
+    if (this.unsaved && now - this.savedAt > SAVE_MS) this.#store(true);
     const rps = this.core.rps;
     if (rps && !rps.winner && !rps.locks[this.me] && now >= chooseUntil(rps)) this.chooseRps(CHOICES[randomInt(3)], true);
     if (this.isHost && this.turn?.deadline && this.timedOut !== this.turn.number
@@ -181,7 +185,8 @@ export class Match {
   setTurn(turn) { this.turn = turn; }
 
   lockSecret(value) {
-    if (this.core.locks[this.me]) return;
+    // A second lock would replace the salt of the first one, which is still travelling.
+    if (this.core.locks[this.me] || this.#onItsWay("$lock")) return;
     const entry = { value, salt: newSalt() };
     this.vault.set("secret", entry);
     this.act("$lock", { hash: lockHash(this.meta.id, this.me, "secret", value, entry.salt) });
@@ -215,14 +220,26 @@ export class Match {
     return entry.choice;
   }
 
-  /** @param {{winner:"host"|"guest"|null, verified:boolean, lines?:Array<{label:string,value:string}>}} result */
+  /** @param {{winner:"host"|"guest"|null, verified:boolean, lines?:Array<{label:string,value:string}>, pictures?:Array<{src:string,label:string}>}} result  pictures stay on this device */
   finish(result) {
     this.lines = result.lines;
+    this.pictures = result.pictures;
     if (this.core.finish[this.me] || this.#onItsWay("$finish")) return;
     this.act("$finish", { winner: result.winner ?? null, verified: !!result.verified && !this.core.rps?.broken });
   }
 
   // ---- inside ------------------------------------------------------------
+
+  /**
+   * Host: saves a snapshot. A drawing game sends many small messages and has `lazySave: true`; it is saved
+   * every two seconds, and always when the match pauses or the page closes.
+   */
+  #store(now = false) {
+    this.unsaved = !now && !!this.game?.lazySave && !this.paused;
+    if (this.unsaved) return;
+    this.savedAt = this.now();
+    this.save(this.snapshot());
+  }
 
   #allowed(type, data) {
     if (typeof type !== "string" || !(GAME_TYPE.test(type) || GUEST_SYSTEM_TYPES.has(type))) return false;
@@ -251,7 +268,7 @@ export class Match {
         this.#process(m);
         this.queue.shift();
         if (this.isHost) {
-          this.save(this.snapshot());
+          this.#store();
           if (!this.paused) this.send("ord", m);
         }
         this.react();

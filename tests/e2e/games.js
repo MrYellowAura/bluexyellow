@@ -81,5 +81,61 @@ export const gameParts = {
       await host.sees("Score in this lobby"); await guest.sees("Score in this lobby");
     });
     await step("back to the menu", async () => { await host.click("button", "Back to games"); await guest.sees("picks the game"); assert.equal(savedMatches(data).length, 3); await sleep(800); await shot(host, "37-menu-laptop"); });
+  },
+
+  async "secret-sentence"(t) {
+    const { host, guest, both, step, shot, sleep, startMatch, hostStarts, data } = t;
+    const turn = (page) => page.until("document.querySelector('.turn-text').textContent === 'Your turn' && document.querySelector('.rps').hidden && !document.querySelector('.ss-keys').classList.contains('ss-idle')");
+    const letter = async (page, l) => { await turn(page); await page.click(".ss-key", l); };
+    await step("write, compare, change and refresh", async () => {
+      await startMatch("Secret Sentence");
+      await host.type(".ss-input", "hi"); await host.sees("at least 2 words");
+      await host.type(".ss-input", "I love our silly games!"); await sleep(200); await shot(host, "40-sentence-write-laptop");
+      await guest.type(".ss-input", "Ice cream"); await guest.sees("at least 10 letters");
+      await guest.type(".ss-input", "Ice cream for breakfast, lunch and dinner is my plan"); await sleep(200); await shot(guest, "40-sentence-write-phone");
+      await host.click(".ss-button", "Hide it"); await host.sees("still writing");
+      await refreshBoth(t, "document.querySelector('.ss-page')");
+      await guest.type(".ss-input", "Ice cream for breakfast, lunch and dinner is my plan");
+      await guest.click(".ss-button", "Hide it"); await host.sees("twice as long"); await sleep(200); await shot(guest, "41-sentence-compare-phone");
+      await guest.click(".ss-button", "Change mine"); await guest.until("document.querySelector('.ss-input').checkVisibility()"); assert.ok((await guest.run("document.querySelector('.ss-input').value")).startsWith("Ice cream"));
+      await guest.type(".ss-input", "Ice cream for breakfast, please"); await guest.click(".ss-button", "Hide it");
+      await shot(host, "41-sentence-compare-laptop");
+      for (const p of both) await p.click(".ss-button", "Play with these");
+      await hostStarts();
+    });
+    await step("letters turn over, a wrong solution ends the turn, both refresh", async () => {
+      await letter(host, "E"); await host.sees("places!"); await sleep(900);
+      await letter(guest, "L"); await sleep(900); await letter(host, "Z"); await letter(guest, "S"); await sleep(1000);
+      await shot(host, "42-sentence-play-laptop"); await shot(guest, "42-sentence-play-phone");
+      await turn(host); await host.press("Escape"); await host.run("document.activeElement.blur()");
+      assert.ok(!/ice cream/i.test(await host.run("JSON.stringify({ ...sessionStorage }) + document.body.innerText")));
+      assert.ok(!/silly games/i.test(await guest.run("JSON.stringify({ ...sessionStorage }) + document.body.innerText")));
+      await host.click(".ss-button", "Solve it"); await host.type(".ss-solve .ss-input", "Ice cream is good"); await sleep(200); await shot(host, "43-sentence-solve-laptop"); await host.click(".ss-button", "This is it!");
+      await guest.sees("Wrong"); await turn(guest);
+      await refreshBoth(t, "document.querySelectorAll('.ss-hit').length + document.querySelectorAll('.ss-miss').length === 2");
+      await guest.click(".chat-button"); await sleep(300); await shot(guest, "44-sentence-chat-phone"); await guest.click(".chat-button");
+      await letter(guest, "O");
+    });
+    await step("solving wins, and the result is saved once", async () => {
+      await turn(host); await host.click(".ss-button", "Solve it"); await host.type(".ss-solve .ss-input", "ice cream for breakfast please"); await host.click(".ss-button", "This is it!");
+      await sleep(2600); await shot(host, "45-sentence-found-laptop"); await shot(guest, "45-sentence-found-phone");
+      await host.sees("You win!", 9000); await guest.sees("wins!"); await shot(guest, "46-sentence-result-phone");
+      assert.equal(savedMatches(data).length, 1);
+      assert.ok(!fs.readFileSync(path.join(data, "players.json"), "utf8").includes("cream"));
+    });
+    await step("One Word, and 256 characters on a phone", async () => {
+      await host.click("button", "Change settings"); await host.click(".choice", "256"); await guest.sees("256");
+      for (const p of both) await p.click("button", "Ready");
+      const long = "The quick brown fox jumps over the lazy dog, and then it sleeps under a big old tree until the evening. ".repeat(3).slice(0, 250).trim();
+      for (const p of both) { await p.type(".ss-input", long); await p.click(".ss-button", "Hide it"); }
+      for (const p of both) await p.click(".ss-button", "Play with these");
+      await letter(guest, "E"); await sleep(1500); await shot(guest, "47-sentence-long-phone");
+      assert.ok(await guest.run("document.querySelector('.game').scrollWidth <= document.querySelector('.game').clientWidth"));
+      await host.click("button", "Leave the game"); await host.click("dialog button", "Stop game"); await guest.sees("picks the game");
+      await host.click("button.card", "Secret Sentence"); await host.click(".choice", "One Word"); for (const p of both) await p.click("button", "Ready");
+      await host.type(".ss-input", "planet"); await host.press("Enter"); await guest.type(".ss-input", "guitar"); await guest.click(".ss-button", "Hide it");
+      await host.sees("Look at both"); await host.click("button", "Leave the game"); await host.click("dialog button", "Stop game"); await guest.sees("picks the game");
+      assert.equal(savedMatches(data).length, 1);
+    });
   }
 };

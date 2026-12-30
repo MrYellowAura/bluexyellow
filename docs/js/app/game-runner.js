@@ -8,6 +8,7 @@ import { openRules } from "./dialogs.js";
 import { toast, ask } from "./notices.js";
 import { sound } from "../shared/sound.js";
 import { preferences } from "../storage/preferences.js";
+import { tabMemory } from "../storage/tab-memory.js";
 
 export class GameRunner {
   /** @param {HTMLElement} bar the middle part of the top bar */
@@ -42,7 +43,7 @@ export class GameRunner {
       if (this.stopped) return;
       this.loading.remove();
       const api = createGameApi(this.match, {
-        names: this.names, sound, toast, hint: (text) => { this.hint.textContent = text; },
+        names: this.names, sound, toast, memory: this.#memory(), hint: (text) => { this.hint.textContent = text; },
         // The game's area begins below the bar, and shrinks when the chat opens. Nothing covers it.
         safeArea: () => ({ top: 0, right: 0, bottom: 0, left: 0 })
       });
@@ -52,6 +53,12 @@ export class GameRunner {
       this.match.attach(this.game);
     } catch (error) { this.match.onError(error); }
     this.update();
+  }
+
+  /** What a game may remember from match to match, until the lobby ends. */
+  #memory() {
+    const key = `game-memory.${this.lobby.id}.${this.manifest.id}`;
+    return { get: () => tabMemory.get(key), set: (value) => tabMemory.set(key, value) };
   }
 
   #buildBar() {
@@ -90,8 +97,8 @@ export class GameRunner {
     this.rps.update();
     const { turn } = this.match;
     const mine = turn?.player === this.match.me;
-    for (const [role, el] of Object.entries(this.players)) el.classList.toggle("active", turn?.player === role);
-    const text = !turn ? "" : mine ? "Your turn" : `${inText(this.names[turn.player])}'s turn`;
+    for (const [role, el] of Object.entries(this.players)) el.classList.toggle("active", turn?.player === role || turn?.player === "both");
+    const text = !turn ? "" : turn.player === "both" ? "Both play" : mine ? "Your turn" : `${inText(this.names[turn.player])}'s turn`;
     if (this.turnText.textContent !== text) {
       this.turnText.textContent = text;
       if (mine) sound.play("turn");
@@ -104,7 +111,7 @@ export class GameRunner {
       if (this.clock.textContent !== String(left)) {
         this.clock.textContent = String(left);
         this.clock.classList.toggle("hurry", left <= 5);
-        if (mine && left <= 5 && left > 0) sound.play("hurry");
+        if ((mine || turn.player === "both") && left <= 5 && left > 0) sound.play("hurry");
       }
     }
   }

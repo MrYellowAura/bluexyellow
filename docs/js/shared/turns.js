@@ -1,6 +1,7 @@
 /**
  * Turn order and turn timer as pure functions, so rules can be tested.
- * @typedef {{player:"host"|"guest", number:number, seconds:number, deadline:number|null}} Turn
+ * @typedef {{player:"host"|"guest"|"both", number:number, seconds:number, deadline:number|null}} Turn
+ * "both": a shared timer for games where both play at the same time.
  */
 export const PLAYERS = ["host", "guest"];
 export const other = (player) => (player === "host" ? "guest" : "host");

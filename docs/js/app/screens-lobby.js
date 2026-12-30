@@ -205,11 +205,13 @@ export function resultsScreen(lobby, { sendChat }) {
   const score = h("strong.big-score"), actions = h("div.row.center.wrap");
   if (result.verified) sound.play(result.kind === "team" || won ? "win" : "lose");
   let state = null;
+  const pictures = lobby.pictures?.game === result.gameId ? lobby.pictures.list : [];
   return {
     el: h("section.screen.results", { class: result.verified && (won || result.kind === "team") ? "happy" : "" },
       h("div.meeting", { "aria-hidden": "true" }, badge("host", lobby.state.names.host), string(true), badge("guest", lobby.state.names.guest)),
       h("h1", { tabIndex: -1 }, title),
       !result.verified && h("p.lead", {}, "The answers and the revealed secrets do not match, so this result does not count."),
+      pictures.length > 0 && h("div.result-pictures", {}, pictures.map((p) => h("figure", {}, h("img", { src: p.src, alt: p.label }), h("figcaption", { dir: "auto" }, p.label)))),
       h("dl.result-lines", {}, result.lines.map((l) => h("div", {}, h("dt", {}, l.label), h("dd", { dir: "auto" }, l.value)))),
       result.verified && h("p", {}, "Score in this lobby: ", score),
       actions,

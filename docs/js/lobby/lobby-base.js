@@ -70,6 +70,8 @@ export class LobbyBase extends Emitter {
   }
   dropMatch() {
     if (!this.match) return;
+    /** Pictures from the last match, for the results screen. They are never sent or saved. */
+    this.pictures = { game: this.match.meta.gameId, list: this.match.pictures ?? [] };
     this.match.done = true;
     this.match = null;
     tabMemory.clear("match-secret.");

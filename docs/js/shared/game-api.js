@@ -12,7 +12,7 @@ const silent = { play() {} };
  * @param {object} [page] parts that need a browser: { names, sound, toast, hint, safeArea }
  */
 export function createGameApi(match, page = {}) {
-  const { names = { host: "Host", guest: "Guest" }, sound = silent, toast = () => {}, hint = () => {}, safeArea } = page;
+  const { names = { host: "Host", guest: "Guest" }, sound = silent, toast = () => {}, hint = () => {}, safeArea, memory = { get: () => null, set() {} } } = page;
   const friend = other(match.me);
   return {
     /** id is "host" or "guest". Messages and rules use these ids. */
@@ -39,12 +39,17 @@ export function createGameApi(match, page = {}) {
     secret: {
       /** Locks a secret. Both games receive "$lock". */
       lock(value) { match.lockSecret(value); },
+      /** Keeps a private value in this tab before it is locked, for example a text that may still change. */
+      keep(value) { match.vault.set("kept", value); },
+      get kept() { return match.vault.get("kept"); },
       /** This player's own secret, also after a refresh. */
       get mine() { return match.mySecret; },
       /** Shows it to the other player. Both games receive "$reveal" with { secret, valid }. */
       reveal() { match.revealSecret(); }
     },
     sound, toast,
+    /** One small value that this tab keeps from match to match, until the lobby ends: get() and set(value). */
+    memory,
     /** Writes one short sentence in the shared bar: what to do now. */
     hint,
     /** Pixels at each edge that shared controls cover. */

@@ -129,3 +129,12 @@ test("refreshing again before the game has loaded loses nothing", () => {
   assert.deepEqual(logs(p)[0].map((m) => [m[2], m[3]]), [["move", 1], ["$resume", { ms: 9000 }], ["move", 2]]);
   assert.deepEqual(...logs(p));
 });
+
+test("locking twice before the first lock has arrived keeps the first secret", () => {
+  const p = pair({ makeGame: recorder });
+  for (const side of Object.values(p.sides)) { side.match.lockSecret("first"); side.match.lockSecret("second"); }
+  p.deliver();
+  for (const side of Object.values(p.sides)) side.match.revealSecret();
+  p.deliver();
+  assert.deepEqual(logs(p)[0].filter((m) => m[2] === "$reveal").map((m) => m[3]), [{ secret: "first", valid: true }, { secret: "first", valid: true }]);
+});

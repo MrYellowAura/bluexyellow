@@ -1,0 +1,65 @@
+/* Secret Sentence: wooden letter tiles on green felt, inside a wooden frame. */
+.game-secret-sentence { --ss-wood: #e9c48c; --ss-dark: #6a3f22; --ss-ink: #3a2213; --ss-felt: #1f5b46; --ss-paper: #fbf3df; color-scheme: light; color: var(--ss-ink);
+  background: repeating-linear-gradient(93deg, transparent 0 46px, rgb(60 28 10 / 0.16) 46px 48px), repeating-linear-gradient(90deg, #8a5530 0 9px, #84502c 9px 21px, #8f5933 21px 34px); }
+.game-secret-sentence .ss-page { min-height: 100%; padding: clamp(10px, 2vw, 24px); display: grid; align-items: center; }
+
+.game-secret-sentence .ss-paper { width: min(680px, 100%); margin: 0 auto; padding: clamp(18px, 3vw, 32px); border-radius: 8px; background: var(--ss-paper); box-shadow: 0 12px 26px rgb(35 14 4 / 0.5); display: grid; gap: 12px; }
+.game-secret-sentence h2 { font-family: Rockwell, "Roboto Slab", "Noto Serif", Georgia, serif; font-size: 1.6rem; }
+.game-secret-sentence h3 { font: 700 1.02rem/1.3 Rockwell, "Roboto Slab", "Noto Serif", Georgia, serif; }
+.game-secret-sentence .ss-input { width: 100%; padding: 12px 14px; border: 2px solid var(--ss-dark); border-radius: 8px; background: #fff; font-size: 1.2rem; line-height: 1.4; resize: none; }
+.game-secret-sentence .ss-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.game-secret-sentence .ss-counter { font-variant-numeric: tabular-nums; color: #6c4d37; }
+.game-secret-sentence .ss-over, .game-secret-sentence .ss-problem { color: #a12417; font-weight: 650; }
+.game-secret-sentence .ss-problem { min-height: 1.5em; }
+.game-secret-sentence .ss-one { display: grid; gap: 7px; padding-top: 8px; border-top: 1px dashed #b99a74; }
+.game-secret-sentence .ss-uneven { padding: 10px 14px; border-radius: 8px; background: #ffe1a1; }
+.game-secret-sentence .ss-button { min-height: 46px; padding: 8px 20px; border: 0; border-radius: 10px; background: #dcb274; color: var(--ss-ink); font-weight: 700; box-shadow: inset 0 -4px 0 rgb(80 40 10 / 0.28); }
+.game-secret-sentence .ss-button:active:not(:disabled) { transform: translateY(2px); box-shadow: none; }
+.game-secret-sentence .ss-main { background: #a5371f; color: #fff; }
+
+.game-secret-sentence .ss-table { width: min(1080px, 100%); margin: 0 auto; display: grid; gap: 12px; }
+.game-secret-sentence .ss-felt { padding: clamp(12px, 1.6vw, 20px); border-radius: 16px; color: #eef6e8; border: 7px solid var(--ss-dark);
+  background: radial-gradient(rgb(255 255 255 / 0.05) 1px, transparent 1.4px) 0 0 / 5px 5px, var(--ss-felt); box-shadow: inset 0 5px 18px rgb(0 0 0 / 0.45); display: grid; gap: 12px; text-align: center; }
+.game-secret-sentence .ss-board { --tile: clamp(30px, 4.6vw, 54px); display: flex; flex-wrap: wrap; justify-content: center; gap: calc(var(--tile) * 0.26) calc(var(--tile) * 0.55); perspective: 700px; }
+.game-secret-sentence .ss-board[data-size="m"] { --tile: clamp(24px, 3.4vw, 40px); }
+.game-secret-sentence .ss-board[data-size="s"] { --tile: clamp(19px, 2.5vw, 30px); }
+.game-secret-sentence .ss-board.ss-tiny { --tile: 20px; justify-content: start; }
+.game-secret-sentence .ss-word { display: flex; flex-wrap: wrap; justify-content: center; gap: calc(var(--tile) * 0.1); }
+.game-secret-sentence .ss-tile, .game-secret-sentence .ss-sign { width: var(--tile); height: calc(var(--tile) * 1.12); display: grid; place-items: center; font: 700 calc(var(--tile) * 0.66)/1 Rockwell, "Roboto Slab", "Noto Serif", Georgia, serif; }
+.game-secret-sentence .ss-sign { width: auto; min-width: calc(var(--tile) * 0.42); }
+.game-secret-sentence .ss-tile { border-radius: calc(var(--tile) * 0.15); background: linear-gradient(#a26a3b, #8d5930); box-shadow: inset 0 0 0 1.5px rgb(50 22 6 / 0.45), 0 3px 4px rgb(0 0 0 / 0.35); }
+.game-secret-sentence .ss-open { color: var(--ss-ink); background: linear-gradient(170deg, #f8dcab, var(--ss-wood)); box-shadow: inset 0 -3px 0 rgb(120 70 20 / 0.35), 0 3px 4px rgb(0 0 0 / 0.35); }
+.game-secret-sentence .ss-turn { animation: ss-turn 0.5s backwards; }
+.game-secret-sentence .ss-solved .ss-tile { animation: ss-wave 0.6s backwards; background: linear-gradient(170deg, #ffeab0, #f3bd4c); }
+
+.game-secret-sentence .ss-last { min-height: 1.6em; text-align: center; color: #fff3dc; font-weight: 600; }
+.game-secret-sentence .ss-letter { display: inline-grid; place-items: center; min-width: 1.7em; height: 1.7em; border-radius: 6px; background: var(--ss-wood); color: var(--ss-ink); }
+.game-secret-sentence .ss-pop { animation: ss-pop 0.3s; }
+.game-secret-sentence .ss-tools { display: grid; justify-items: center; gap: 12px; }
+.game-secret-sentence .ss-keys { display: grid; gap: 7px; width: 100%; }
+.game-secret-sentence .ss-keyrow { display: flex; justify-content: center; gap: 7px; }
+.game-secret-sentence .ss-key { width: 50px; height: 46px; padding: 0; border: 0; border-radius: 8px; background: linear-gradient(170deg, #f8dcab, var(--ss-wood)); color: var(--ss-ink); box-shadow: inset 0 -4px 0 rgb(120 70 20 / 0.35), 0 3px 5px rgb(30 12 2 / 0.5); font: 700 1.5rem/1 Rockwell, "Roboto Slab", "Noto Serif", Georgia, serif; opacity: 1; transition: transform 0.12s; }
+.game-secret-sentence .ss-key:hover:not(:disabled) { transform: translateY(-4px); }
+.game-secret-sentence .ss-idle .ss-key { filter: brightness(0.82); }
+.game-secret-sentence .ss-key.ss-hit { background: #2f7d5c; color: #fff; box-shadow: none; }
+.game-secret-sentence .ss-key.ss-miss { background: #5b3a24; color: #c7a688; box-shadow: none; text-decoration: line-through; }
+.game-secret-sentence .ss-key.ss-wait { animation: ss-pop 0.4s infinite alternate; }
+.game-secret-sentence .ss-solve { width: min(620px, 100%); padding: 16px; border-radius: 10px; background: var(--ss-paper); display: grid; gap: 10px; }
+.game-secret-sentence .ss-mine { padding: 12px 16px; border-radius: 12px; background: var(--ss-paper); display: grid; gap: 8px; }
+.game-secret-sentence .ss-mine .ss-board { --tile: 23px; justify-content: start; }
+.game-secret-sentence .ss-own { display: flex; align-items: center; gap: 12px; }
+.game-secret-sentence .ss-link { min-height: 44px; padding: 0; border: 0; background: none; text-decoration: underline; font-weight: 650; flex: none; }
+
+@keyframes ss-turn { from { transform: rotateX(180deg); filter: brightness(0.5); } }
+@keyframes ss-wave { 0% { transform: none; } 45% { transform: translateY(-14px) rotate(-3deg); } }
+@keyframes ss-pop { from { transform: scale(0.92); } }
+
+@media (max-width: 620px) {
+  .game-secret-sentence .ss-page { padding: 8px; }
+  .game-secret-sentence .ss-felt { border-width: 5px; padding: 10px 6px; gap: 9px; max-height: 46dvh; overflow-y: auto; }
+  .game-secret-sentence .ss-table { gap: 8px; }
+  /* Seven letters in each row, so every key is large enough for a finger. */
+  .game-secret-sentence .ss-keys { display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; }
+  .game-secret-sentence .ss-keyrow { display: contents; }
+  .game-secret-sentence .ss-key { width: calc((100% - 30px) / 7); height: 44px; font-size: 1.25rem; }
+}
