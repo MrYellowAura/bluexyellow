@@ -1,5 +1,6 @@
 /** The guest's side of the lobby. It shows what the host decides, and comes back after every lost connection. */
 import { LobbyBase } from "./lobby-base.js";
+import { areColors } from "./colors.js";
 import { manifests } from "./game-list.js";
 import { joinRoom } from "../net/peer.js";
 import { Channel } from "../net/channel.js";
@@ -22,6 +23,7 @@ export function isLobbyState(s) {
   if (!["host", "guest", "draws", "team"].every((k) => isCount(s.score?.[k]))) return false;
   if (s.suggestion !== null && !manifests.has(s.suggestion)) return false;
   if (typeof s.ready?.host !== "boolean" || typeof s.ready?.guest !== "boolean") return false;
+  if (!areColors(s.colors) || !(s.swap === null || isPlayer(s.swap))) return false;
   if (typeof s.saving?.label !== "string" || s.saving.label.length > 40) return false;
   if (s.gameId !== null && !(manifests.has(s.gameId) && areValidSettings(manifests.get(s.gameId), s.settings))) return false;
   if (s.screen === "setup" && !s.gameId) return false;
@@ -59,6 +61,8 @@ export class GuestLobby extends LobbyBase {
   // ---- actions of the guest ----------------------------------------------
 
   suggest(id) { this.send("suggest", this.state.suggestion === id ? null : id); }
+  /** @param {"ask"|"cancel"|"yes"|"no"} what */
+  swap(what) { this.send("swap", what); }
   setReady(value) { this.send("ready", value); }
   askToStop() { return this.send("ask-stop"); }
   gameBroke() { this.send("game-broke"); }
@@ -181,6 +185,7 @@ export class GuestLobby extends LobbyBase {
         return;
       case "notice":
         if (d === "game-broke") this.emit("notice", "The game had a problem and was stopped. You are still connected.");
+        if (d === "swap-no") this.emit("notice", "swap-no");
         return;
       case "end": return this.#close("ended");
       case "replaced": return this.#close("replaced");

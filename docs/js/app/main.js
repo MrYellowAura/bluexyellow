@@ -1,6 +1,9 @@
 /** Start of the website: chooses the screen, and connects lobby, chat and games to the page. */
 import { config } from "../config.js";
-import { h, fill, iconButton, icon, nameOf, inText } from "../shared/dom.js";
+import { h, fill, iconButton, icon, inText } from "../shared/dom.js";
+import { markPicture, loader, playMeeting, scenery } from "./brand-view.js";
+import { who } from "./player-badge.js";
+import { preferences } from "../storage/preferences.js";
 import { openStorage } from "../storage/index.js";
 import { tabMemory } from "../storage/tab-memory.js";
 import { cleanCode } from "../shared/random.js";
@@ -36,17 +39,18 @@ function show(key, make) {
 // ---- outside a lobby -----------------------------------------------------
 
 function welcome(reason = null, code = cleanCode(/^#join=(.+)$/.exec(location.hash)?.[1])) {
-  fill(bar.left, brand());
+  document.documentElement.dataset.me = preferences.get("color") ?? "";
+  fill(bar.left);
   fill(bar.right, iconButton("settings", "Settings", openSettings));
   overlay.hidden = true;
   screenKey = "";
   show("welcome", () => welcomeScreen({
     code: code ?? "", reason,
-    onHost: (name) => enter(new HostLobby(name, storage)),
+    onHost: (name, color) => enter(new HostLobby(name, storage, color)),
     onJoin: (name, roomCode) => { screen.busy("Joining…"); enter(new GuestLobby(name, roomCode)); }
   }));
 }
-const brand = () => h("span.brand", {}, h("span.brand-sign", { "aria-hidden": "true" }), h("span.brand-name", {}, config.name));
+const brand = () => h("span.brand", {}, markPicture(), h("span.brand-name", {}, config.name));
 
 // ---- inside a lobby ------------------------------------------------------
 
@@ -56,8 +60,21 @@ function enter(next) {
   lobby.on("change", render);
   lobby.on("connection", render);
   lobby.on("match", startMatch);
-  lobby.on("connected", () => { sound.play("join"); render(); });
-  lobby.on("notice", (text) => toast(text === "left" ? `${inText(lobby.friendName)} left the lobby.` : text));
+  // After a refresh or a lost connection the two have already met.
+  let met = lobby.restored, color = null;
+  lobby.on("connected", () => {
+    if (met) sound.play("join"); else { sound.play("meet"); playMeeting(); }
+    met = true;
+    render();
+  });
+  lobby.on("new-guest", () => { met = false; });
+  lobby.on("change", () => {
+    const mine = lobby?.state?.colors[lobby.role];
+    // A swap is a choice of both, so both devices remember it.
+    if (color && mine && mine !== color) { preferences.set("color", mine); sound.play("ready"); }
+    color = mine ?? color;
+  });
+  lobby.on("notice", (text) => toast(text === "left" ? `${inText(lobby.friendName)} left the lobby.` : text === "swap-no" ? `${inText(lobby.friendName)} wants to keep the colours.` : text));
   lobby.on("ask-stop", async () => {
     const match = lobby.match;
     if (await ask("Stop this game?", `${inText(lobby.friendName)} would like to stop. This match will not count.`, "Stop game", "Keep playing") && lobby?.match === match) lobby.stopGame();
@@ -98,6 +115,7 @@ function render() {
     return;
   }
   const { state } = lobby;
+  document.documentElement.dataset.me = state.colors[lobby.role];
   document.body.classList.add("in-lobby");
   document.body.classList.toggle("in-game", state.screen === "match");
   if (!chatView && state.screen !== "waiting") {
@@ -155,8 +173,8 @@ function showOverlay(visible) {
   const isGuest = lobby.role === "guest";
   const inGame = lobby.state?.screen === "match";
   fill(overlay, h("div.overlay-card", { role: "status" },
-    h("div.string.loose.wide", { "aria-hidden": "true" }),
-    h("h2", {}, isGuest ? "Waiting for host…" : ["Waiting for ", nameOf(lobby.friendName), "…"]),
+    loader(),
+    h("h2", {}, isGuest ? "Waiting for host…" : ["Waiting for ", who(lobby.color("guest"), lobby.friendName), "…"]),
     h("p", {}, inGame ? "The game is paused. It continues from the same place." : "You return to the lobby automatically."),
     lobby.problem === "broker" && h("p", {}, "The meeting server cannot be reached. Check your internet connection."),
     isGuest ? h("button.button", { type: "button", onclick: leaveLobby }, "Leave lobby")
@@ -171,10 +189,11 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) lobb
 addEventListener("hashchange", () => { if (!lobby) welcome(); });
 
 document.title = config.name;
+document.body.prepend(scenery());
 applyPreferences();
 [storage] = await Promise.all([openStorage(), loadManifests()]);
 const session = tabMemory.get("session");
-if (session?.role === "host") enter(new HostLobby(null, storage, session));
+if (session?.role === "host") enter(new HostLobby(null, storage, null, session));
 else if (session?.role === "guest") {
   fill(bar.left, brand());
   enter(new GuestLobby(null, null, session));

@@ -65,7 +65,7 @@ export function createApp({ website, database, version }) {
     if (method === "GET" && pathname === "/api/health") return json(response, 200, { app: "duo-arcade", version, ok: true });
     if (method === "GET" && pathname === "/api/export") {
       const day = new Date().toISOString().slice(0, 10);
-      return json(response, 200, database.export(), { "Content-Disposition": `attachment; filename="duo-arcade-backup-${day}.json"` });
+      return json(response, 200, database.export(), { "Content-Disposition": `attachment; filename="sunflowers-and-dolphins-backup-${day}.json"` });
     }
     const player = /^\/api\/players\/([^/]+)$/.exec(pathname);
     if (method === "GET" && player) {

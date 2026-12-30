@@ -2,6 +2,7 @@
 import { h, fill, iconButton, nameOf, inText } from "../shared/dom.js";
 import { createGameApi } from "../shared/game-api.js";
 import { createRpsView } from "./rps-view.js";
+import { loader } from "./brand-view.js";
 import { badge } from "./player-badge.js";
 import { manifests, gameFile } from "../lobby/game-list.js";
 import { openRules } from "./dialogs.js";
@@ -16,10 +17,11 @@ export class GameRunner {
     Object.assign(this, { lobby, match, bar });
     this.manifest = manifests.get(match.meta.gameId);
     this.names = { ...lobby.state.names };
+    this.colors = { ...lobby.state.colors };
     this.stopped = false;
     this.stage = h("div.game.game-" + this.manifest.id);
     this.rps = createRpsView(match, this.names);
-    this.loading = h("p.loading", { role: "status" }, "Preparing the game…");
+    this.loading = h("div.loading", { role: "status" }, loader(), "Preparing the game…");
     this.el = h("section.play", {}, this.stage, this.rps.el, this.loading);
     this.#buildBar();
     match.onChange = () => this.update();
@@ -63,7 +65,7 @@ export class GameRunner {
 
   #buildBar() {
     const { lobby } = this;
-    const player = (role) => h("span.bar-player", {}, badge(role, this.names[role]), nameOf(this.names[role]));
+    const player = (role) => h("span.bar-player." + this.colors[role], {}, badge(this.colors[role]), nameOf(this.names[role]));
     this.players = { [lobby.role]: player(lobby.role), [lobby.friendRole]: player(lobby.friendRole) };
     this.clock = h("span.clock", { hidden: true, role: "timer" });
     this.turnText = h("strong.turn-text", { role: "status" });
@@ -88,7 +90,7 @@ export class GameRunner {
     if (lobby.role === "host") {
       if (await ask("Stop this game?", "You both go back to the games and stay connected. This match will not count.", "Stop game", "Keep playing")) if (!this.stopped) lobby.stopGame();
     } else if (await ask("Stop this game?", `Only ${inText(friend)} can stop the game. Do you want to ask?`, "Ask to stop", "Keep playing") && !this.stopped) {
-      toast(lobby.askToStop() ? "Your friend was asked to stop the game." : "You are not connected right now.");
+      toast(lobby.askToStop() ? "Your partner was asked to stop the game." : "You are not connected right now.");
     }
   }
 
@@ -100,7 +102,9 @@ export class GameRunner {
     for (const [role, el] of Object.entries(this.players)) el.classList.toggle("active", turn?.player === role || turn?.player === "both");
     const text = !turn ? "" : turn.player === "both" ? "Both play" : mine ? "Your turn" : `${inText(this.names[turn.player])}'s turn`;
     if (this.turnText.textContent !== text) {
-      this.turnText.textContent = text;
+      const signs = !turn ? [] : turn.player === "both" ? [this.match.me, this.lobby.friendRole] : [turn.player];
+      this.turnText.className = "turn-text " + (signs.length === 1 ? this.colors[signs[0]] : "");
+      fill(this.turnText, signs.map((role) => badge(this.colors[role])), text);
       if (mine) sound.play("turn");
     }
     this.clock.hidden = !turn?.deadline;

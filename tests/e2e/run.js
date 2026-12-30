@@ -97,6 +97,8 @@ try {
   });
   await step("host opens a lobby", async () => {
     await host.type("#name", hostName);
+    if (part === "lobby") { await host.click("button", "Host a lobby"); await host.sees("Choose your colour first"); }
+    await host.click(".role", "Blue"); await sleep(200); await shot(host, "01-welcome-chosen-laptop");
     await host.click("button", "Host a lobby");
     await host.sees("Your lobby is open", 20000);
     code = await host.run("document.querySelector('.code').textContent");
@@ -113,7 +115,7 @@ try {
     await join();
     await guest.sees("picks the game", 25000); await host.sees("Choose a game");
     await host.sees("Saving is on"); await guest.sees("Saving is on");
-    await sleep(1200);
+    await sleep(900); await shot(host, "04-meeting-laptop"); await shot(guest, "04-meeting-phone"); await sleep(2300);
     await shot(host, "04-menu-laptop"); await shot(guest, "04-menu-phone");
   });
   if (part === "lobby") {
@@ -142,10 +144,24 @@ try {
       await guest.click("button", "Suggest"); await host.sees("wants this");
       await shot(host, "06-suggest-laptop");
     });
+    await step("colours: the guest has the other one, a swap needs a yes, and both remember it", async () => {
+      const colors = (p) => p.run("[...document.querySelectorAll('.player')].map((e) => e.classList.contains('blue') ? 'blue' : 'yellow').join() + ' ' + document.documentElement.dataset.me");
+      const saved = (p) => p.run("JSON.parse(localStorage.getItem('duo-arcade.preferences')).color ?? null");
+      assert.deepEqual([await colors(host), await colors(guest), await saved(host), await saved(guest)], ["blue,yellow blue", "yellow,blue yellow", "blue", null]);
+      await guest.click("button", "Ask to swap"); await host.sees("would like to swap"); await guest.sees("You asked"); await sleep(300); await shot(host, "06-swap-laptop"); await shot(guest, "06-swap-phone");
+      await host.click("button", "Keep mine"); await guest.sees("wants to keep the colours"); assert.equal(await colors(guest), "yellow,blue yellow");
+      await host.click("button", "Ask to swap"); await guest.sees("would like to swap"); await host.click("button", "Never mind"); await guest.sees("Ask to swap");
+      await host.click("button", "Ask to swap"); await guest.click("button", "Swap colours");
+      await host.until("document.documentElement.dataset.me === 'yellow'"); await guest.until("document.documentElement.dataset.me === 'blue'");
+      assert.deepEqual([await colors(host), await colors(guest), await saved(host), await saved(guest)], ["yellow,blue yellow", "blue,yellow blue", "yellow", "blue"]);
+      await sleep(300); await shot(host, "06-swapped-laptop");
+    });
     await step("host and guest refresh in the lobby, chat comes back", async () => {
       await host.refresh(); await host.until("document.querySelector('.signal')?.dataset.quality === 'good'", 20000);
       await guest.refresh(); await guest.sees("picks the game", 20000); await host.until("document.querySelector('.signal').dataset.quality === 'good'", 20000);
       assert.equal(await host.run("document.querySelector('.code')?.textContent ?? 'connected'"), "connected");
+      assert.equal(await host.run("document.documentElement.dataset.me") + await guest.run("document.documentElement.dataset.me"), "yellowblue", "the swap survives a refresh");
+      assert.equal(await guest.run("document.querySelectorAll('.meet').length"), 0, "the meeting is played only once");
       await guest.click(".chat-button");
       await guest.until("document.querySelectorAll('.bubble').length === 4");
       await guest.click(".chat-button");
@@ -227,7 +243,7 @@ try {
       await sleep(1500);
       await guest.open(STATIC);
       await host.until("document.querySelector('#overlay').hidden", 25000);
-      assert.equal(await count(guest), 4);
+      await guest.until("document.querySelectorAll('.nh-list li').length === 4");
     });
     await step("many quick clicks send only one guess", async () => {
       await turnOf(host); await host.type(".nh-number", "70");

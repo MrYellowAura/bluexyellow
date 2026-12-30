@@ -7,21 +7,23 @@
  *   suggestion:string|null, gameId:string|null, settings:object|null, ready:{host:boolean,guest:boolean},
  *   meta:import("../shared/match.js").MatchMeta|null,
  *   result:{gameId:string,kind:"winner"|"team",winner:"host"|"guest"|null,verified:boolean,lines:{label:string,value:string}[]}|null,
+ *   colors:{host:import("./colors.js").Color,guest:import("./colors.js").Color}, swap:"host"|"guest"|null,
  *   saving:{label:string, on:boolean}
- * }} LobbyState   Only the host changes it. The guest receives a copy after every change.
+ * }} LobbyState   `swap`: who asks to swap colours, see colors.js. Only the host changes the state. The guest receives a copy after every change.
  *
  * Events: "change", "connection", "match" (Match|null), "chat" (type, data), "notice" (text),
  *         "new-guest", "ask-stop", "closed" (reason)
  */
 import { Emitter } from "../shared/emitter.js";
+import { colorsFor } from "./colors.js";
 import { Match } from "../shared/match.js";
 import { tabMemory } from "../storage/tab-memory.js";
 
 /** @returns {LobbyState} */
-export const newLobbyState = (hostName, saving) => ({
+export const newLobbyState = (hostName, saving, hostColor = "blue") => ({
   screen: "waiting", names: { host: hostName, guest: null }, score: { host: 0, guest: 0, draws: 0, team: 0 },
   suggestion: null, gameId: null, settings: null, ready: { host: false, guest: false },
-  meta: null, result: null, saving
+  meta: null, result: null, colors: colorsFor(hostColor), swap: null, saving
 });
 
 export class LobbyBase extends Emitter {
@@ -44,6 +46,8 @@ export class LobbyBase extends Emitter {
   }
   get online() { return !!this.channel && !this.channel.closed; }
   get friendName() { return this.state?.names[this.friendRole] ?? null; }
+  /** @param {"host"|"guest"} role @returns {import("./colors.js").Color} */
+  color(role) { return this.state.colors[role]; }
   get ping() { return this.online ? this.channel.ping : null; }
   now() { return Date.now() + this.offset; }
 

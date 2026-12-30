@@ -56,6 +56,8 @@ function noise(at, length, frequency, volume = 0.2) {
 const SOUNDS = {
   click: () => note(520, 0, 0.07, { type: "triangle", volume: 0.12 }),
   ready: () => { note(440, 0, 0.12, { type: "triangle" }); note(660, 0.08, 0.18, { type: "triangle" }); },
+  /** The dolphin and the sunflower meet. */
+  meet: () => [392, 523, 659, 784, 1047].forEach((f, i) => note(f, i * 0.16, 0.5, { type: "sine", volume: 0.15 })),
   join: () => [392, 523, 659].forEach((f, i) => note(f, i * 0.09, 0.3, { type: "triangle", volume: 0.16 })),
   lost: () => { note(392, 0, 0.2, { volume: 0.14 }); note(294, 0.14, 0.35, { volume: 0.14 }); },
   message: () => { note(880, 0, 0.1, { volume: 0.1 }); note(1175, 0.07, 0.16, { volume: 0.1 }); },

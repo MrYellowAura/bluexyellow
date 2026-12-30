@@ -1,5 +1,7 @@
 /** Settings, player history and rules. */
 import { h, nameOf } from "../shared/dom.js";
+import { badge } from "./player-badge.js";
+import { ROLES } from "../lobby/colors.js";
 import { openDialog } from "./notices.js";
 import { preferences } from "../storage/preferences.js";
 import { sound } from "../shared/sound.js";
@@ -48,8 +50,9 @@ const table = (title, rows) => rows.length ? h("div.table-box", {}, h("table", {
   h("tbody", {}, rows.map(([name, counts]) => h("tr", {}, h("th", {}, nameOf(name)), line(counts)))))) : null;
 
 /** @param {import("../shared/stats.js").Profile|null} profile complete history, or null when we only know the shared record */
-export function openProfile(name, profile, { against = null, rival = "", label = "" } = {}) {
-  const body = [];
+export function openProfile(name, profile, { against = null, rival = "", label = "", color } = {}) {
+  const { name: colour, symbol } = ROLES[color];
+  const body = [h("p.role-line." + color, {}, badge(color), `${colour} with the ${symbol} in this lobby`)];
   if (profile) {
     body.push(
       h("dl.stats", {}, [["Played", profile.matches], ["Won", profile.wins], ["Lost", profile.losses], ["Draws", profile.draws], ["Team games", profile.team], ["Best win streak", profile.bestStreak]]
@@ -61,5 +64,5 @@ export function openProfile(name, profile, { against = null, rival = "", label =
     body.push(h("p", {}, "Your matches together:"), table("Against", [[rival, against]]),
       h("p.quiet", {}, "Only the player and the host can see a complete history."));
   } else body.push(h("p", {}, "No history yet."));
-  openDialog(name, body);
+  openDialog(name, body, { className: "profile " + color });
 }

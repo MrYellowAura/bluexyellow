@@ -1,5 +1,6 @@
 /** The chat button (always top right) and the chat panel. */
 import { h, fill, icon, iconButton, nameOf } from "../shared/dom.js";
+import { badge, who } from "../app/player-badge.js";
 import { MAX_LENGTH } from "./chat-log.js";
 import { preferences } from "../storage/preferences.js";
 import { sound } from "../shared/sound.js";
@@ -20,8 +21,9 @@ export function createChatView(lobby, log) {
     oninput: () => { grow(); if (input.value.trim()) log.typing(); },
     onkeydown: (e) => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); submit(); } } });
   const left = h("small.left");
+  const heading = h("strong");
   const panel = h("aside.chat", { id: "chat", hidden: true, "aria-label": "Chat" },
-    h("header.chat-head", {}, h("strong", {}, "Chat with ", nameOf(lobby.friendName ?? "your friend")), iconButton("close", "Close chat", () => toggle(false))),
+    h("header.chat-head", {}, heading, iconButton("close", "Close chat", () => toggle(false))),
     list, typing, quick, emoji,
     h("form.chat-form", { onsubmit: (e) => { e.preventDefault(); submit(); } },
       iconButton("smile", "Emoji", () => { emoji.hidden = !emoji.hidden; }), input, h("button.icon-button.send", { type: "submit", "aria-label": "Send", title: "Send" }, icon("send"))), left);
@@ -82,9 +84,10 @@ export function createChatView(lobby, log) {
     const label = log.unread ? `Chat, ${log.unread} new` : "Chat";
     button.title = label;
     button.setAttribute("aria-label", label);
-    const key = log.messages.map((m) => m.id).join();
+    const key = log.messages.map((m) => m.id).join() + lobby.color("host") + lobby.friendName;
     if (key === drawn && list.childElementCount) return;
     drawn = key;
+    fill(heading, "Chat with ", who(lobby.color(lobby.friendRole), lobby.friendName));
     const atEnd = list.scrollHeight - list.scrollTop - list.clientHeight < 60 || log.messages.at(-1)?.from === lobby.role;
     if (!log.messages.length) return fill(list, h("p.chat-empty", {}, "Say hi! Messages disappear when the lobby ends."));
     let group = null, last = null;
@@ -93,7 +96,7 @@ export function createChatView(lobby, log) {
       // Messages close together are one group with one name and time.
       if (!last || last.from !== m.from || m.at - last.at > 180000) {
         const mine = m.from === lobby.role;
-        group = h("div.group", { class: mine ? "mine" : "theirs" }, h("p.group-head", {}, mine ? "You" : nameOf(lobby.friendName), h("time", {}, time(m.at))));
+        group = h("div.group." + lobby.color(m.from), { class: mine ? "mine" : "theirs" }, h("p.group-head", {}, badge(lobby.color(m.from)), mine ? "You" : nameOf(lobby.friendName), h("time", {}, time(m.at))));
         list.append(group);
       }
       group.append(h("p.bubble", { dir: "auto" }, m.text));
@@ -104,6 +107,7 @@ export function createChatView(lobby, log) {
 
   const stops = [
     log.on("change", draw),
+    lobby.on("change", draw),
     log.on("arrived", () => { sound.play("message"); if (panel.hidden) { button.classList.remove("ring"); void button.offsetWidth; button.classList.add("ring"); } }),
     log.on("typing", (yes) => fill(typing, yes && [nameOf(lobby.friendName), " is typing…"]))
   ];

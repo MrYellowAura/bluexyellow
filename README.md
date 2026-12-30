@@ -1,8 +1,12 @@
-# Duo Arcade
+# Sunflowers and Dolphins
+
+![Sunflowers and Dolphins](docs/brand/logo.svg)
+
+*Two hearts, one playground.*
 
 **▶ Play it here: https://mryellowaura.github.io/bluexyellow/**
 
-A website where two friends connect once and play many games together. The connection stays open between games.
+A website for a couple: connect once and play many games together. The connection stays open between games. She is **Blue** with the dolphin, he is **Yellow** with the sunflower.
 
 | Game | What you do |
 |---|---|
@@ -22,7 +26,7 @@ npm start
 
 Open **http://localhost:3000**. Your player history is saved in the `data/` folder. Another port: `PORT=3001 npm start`.
 
-## Put it on GitHub Pages (for your friend)
+## Put it on GitHub Pages (for your partner)
 
 1. Create a repository on GitHub and push this project to it. `data/` is ignored, so your player history is not uploaded.
 2. On GitHub, open **Settings > Pages > Deploy from a branch**, choose your branch and the **`/docs`** folder, and save.
@@ -31,13 +35,13 @@ Open **http://localhost:3000**. Your player history is saved in the `data/` fold
 
 This project is already set up: it is published from the branch `main` at https://mryellowaura.github.io/bluexyellow/
 
-Both versions use exactly the same files in `docs/`. After a change, push it, so you and your friend have the same version. The website tells you when the versions differ.
+Both versions use exactly the same files in `docs/`. After a change, push it, so you and your partner have the same version. The website tells you when the versions differ.
 
-## Play with a friend
+## Play with your partner
 
-1. **You:** open http://localhost:3000, enter a username, press **Host a lobby**.
-2. Send your friend the code or the invite link.
-3. **Your friend:** opens the GitHub Pages website, enters a username and the code, presses **Join**.
+1. **You:** open http://localhost:3000, enter a username, choose Blue or Yellow, press **Host a lobby**.
+2. Send your partner the code or the invite link.
+3. **Your partner:** opens the GitHub Pages website, enters a username and the code, presses **Join**, and gets the other colour. You can ask to swap in the lobby.
 4. You choose a game. When both are ready, it starts.
 
 If someone refreshes or loses the connection, the lobby waits and the game pauses. Only **End lobby** closes it for both.

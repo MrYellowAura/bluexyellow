@@ -3,7 +3,7 @@ import { Emitter } from "../shared/emitter.js";
 
 const KEY = "duo-arcade.preferences";
 const DEFAULTS = {
-  version: 1, name: "", sound: true, music: false, volume: 0.6,
+  version: 1, name: "", color: null, sound: true, music: false, volume: 0.6,
   reducedMotion: false, textSize: "normal", theme: "auto", quickTexts: []
 };
 

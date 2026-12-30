@@ -2,7 +2,7 @@
 .chat-button { background: var(--ink); color: var(--card); border-radius: 15px; }
 .chat-button:hover { background: var(--ink); }
 .chat-button.ring { animation: wave 0.5s 2; }
-.unread { position: absolute; top: -6px; inset-inline-end: -6px; min-width: 23px; height: 23px; padding: 0 6px; display: grid; place-items: center; border-radius: 12px; background: var(--sun); color: var(--on-sun); border: 2px solid var(--card); font-size: 0.78rem; font-weight: 800; }
+.unread { position: absolute; top: -6px; inset-inline-end: -6px; min-width: 23px; height: 23px; padding: 0 6px; display: grid; place-items: center; border-radius: 12px; background: #EE7F98; color: #3A0D18; border: 2px solid var(--card); font-size: 0.78rem; font-weight: 800; }
 
 .chat { --chat: 350px; position: fixed; z-index: 40; inset: var(--bar) 0 0 auto; width: var(--chat); display: flex; flex-direction: column; background: var(--card); border-inline-start: 2px solid var(--line); animation: slide-in 0.2s ease-out; }
 @keyframes slide-in { from { transform: translateX(40px); opacity: 0; } }
@@ -14,10 +14,10 @@
 .chat-empty { margin: auto; text-align: center; color: var(--soft); max-width: 24ch; }
 .group { display: flex; flex-direction: column; gap: 3px; align-items: flex-start; max-width: 86%; }
 .group.mine { align-self: flex-end; align-items: flex-end; }
-.group-head { font-size: 0.8rem; color: var(--soft); display: flex; gap: 7px; }
-.bubble { padding: 8px 13px; border-radius: 17px; background: var(--sunk); white-space: pre-wrap; max-width: 100%; }
+.group-head { font-size: 0.8rem; color: var(--soft); display: flex; align-items: center; gap: 6px; }
+.group-head .badge { font-size: 24px; }
+.bubble { padding: 8px 13px; border-radius: 19px; background: var(--own-soft); color: var(--own-ink); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--own) 45%, transparent); white-space: pre-wrap; max-width: 100%; }
 .theirs .bubble:nth-of-type(2) { border-top-left-radius: 5px; }
-.mine .bubble { background: var(--ink); color: var(--card); }
 .mine .bubble:nth-of-type(2) { border-top-right-radius: 5px; }
 .typing { min-height: 1.5em; padding-inline: 16px; font-size: 0.85rem; color: var(--soft); }
 .quick { display: flex; flex-wrap: wrap; gap: 7px; max-height: 170px; overflow: auto; padding: 4px 12px 8px; scrollbar-width: none; flex: none; }
@@ -32,8 +32,8 @@
 .emoji button:hover { background: var(--sunk); }
 .chat-form { display: flex; align-items: flex-end; gap: 4px; padding: 4px 10px calc(6px + env(safe-area-inset-bottom)); }
 .chat-form textarea { resize: none; line-height: 1.4; font-size: max(1rem, 16px); }
-.send { background: var(--sun); color: var(--on-sun); }
-.send:hover { background: var(--sun); }
+.send { background: var(--primary); color: var(--on-primary); }
+.send:hover { background: var(--primary); }
 .left { padding: 0 18px 6px; }
 .left:empty { display: none; }
 

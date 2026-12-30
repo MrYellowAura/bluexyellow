@@ -1,0 +1,90 @@
+/* The brand: logo, signs, scenery, waiting and the meeting. The rules are in BRAND.md. */
+.unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+:root { --logo-first: light-dark(#6B4A1E, #FFC93C); --logo-last: light-dark(#1F3F66, #9FD0F5); --logo-and: light-dark(#D9607C, #F7A8B8); }
+.mark, .badge svg, .loader { display: block; overflow: visible; }
+.brand { display: inline-flex; align-items: center; gap: 9px; font: 800 1.15rem/1.1 var(--display); min-width: 0; }
+.brand .mark { width: 40px; height: 40px; flex: none; }
+.logo { display: flex; justify-content: center; align-items: center; gap: clamp(8px, 2.5vw, 20px); }
+.logo .mark { width: clamp(92px, 25vw, 148px); height: auto; flex: none; }
+.logo .wordmark { width: min(300px, 57vw); height: auto; }
+.tagline { margin: 10px 0 18px; font: 650 1.12rem/1.4 var(--display); color: var(--soft); }
+
+/* A player: symbol on the light colour with a ring. */
+.blue { --own: var(--blue); --own-soft: var(--blue-soft); --own-ink: var(--blue-ink); }
+.yellow { --own: var(--yellow); --own-soft: var(--yellow-soft); --own-ink: var(--yellow-ink); }
+.badge { display: inline-grid; place-items: center; flex: none; width: 1em; height: 1em; font-size: 44px; line-height: 1; border-radius: 50%; background: light-dark(var(--own-soft), #FFFCF3); box-shadow: inset 0 0 0 max(2px, 0.055em) var(--own); }
+.badge svg { width: 78%; height: 78%; }
+.badge.offline { box-shadow: inset 0 0 0 max(2px, 0.05em) var(--soft); }
+.badge.offline svg { filter: grayscale(1); opacity: 0.55; }
+.who { font-weight: 700; color: var(--own-ink); }
+.who .badge { font-size: 1.4em; margin: -0.2em 0.18em -0.2em 0; vertical-align: -0.24em; }
+
+body:not(.in-lobby) #bar { background: transparent; border-color: transparent; }
+
+/* Choosing the colour */
+.roles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.roles legend { font-weight: 650; margin-bottom: 6px; }
+.role { position: relative; }
+.role input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.role > span { display: grid; justify-items: center; gap: 1px; padding: 8px 6px 7px; border-radius: 20px; border: 3px solid transparent; background: var(--own-soft); color: var(--own-ink); transition: transform 0.15s; }
+.role .badge { font-size: 54px; margin-bottom: 3px; }
+.role small { color: inherit; }
+.role input:hover + span { transform: translateY(-2px); }
+.role input:checked + span { border-color: var(--own); }
+.role input:checked + span::after { content: ""; position: absolute; top: 9px; inset-inline-end: 9px; width: 24px; height: 24px; border-radius: 50%; background: var(--own) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2310243D' stroke-width='3.500' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6.500 12.500l4 4 7-8.500'/%3E%3C/svg%3E") center / contain; }
+.role input:focus-visible + span { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+.swap { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 14px; margin: -12px 0 18px; text-align: center; }
+.swap.asked { flex-direction: column; padding: 16px; margin-top: 0; border-radius: var(--round); background: var(--card); box-shadow: var(--shadow); animation: rise 0.25s ease-out; }
+.role-line { display: flex; align-items: center; gap: 9px; margin-bottom: 14px; padding: 7px 14px 7px 8px; border-radius: 16px; background: var(--own-soft); color: var(--own-ink); font-weight: 650; }
+.role-line .badge { font-size: 36px; }
+
+/* Waves, petals and bubbles. Quiet, slow, and gone during a game. */
+#scene { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+.in-game #scene { display: none; }
+#scene i { position: absolute; }
+#bar, #main { position: relative; z-index: 1; }
+.wave { left: 0; bottom: 0; width: calc(100% + 480px); height: 74px; background: light-dark(#DCEFFC, #1a3a5e); mask: url("./art/wave.svg") 0 0 / 240px 100% repeat-x; animation: drift 16s linear infinite; }
+.wave.far { height: 104px; background: light-dark(#EDF6FC, #16314F); mask-size: 480px 100%; animation-duration: 34s; animation-direction: reverse; }
+@keyframes drift { to { transform: translateX(-240px); } }
+.wave.far { animation-name: drift-far; }
+@keyframes drift-far { to { transform: translateX(-480px); } }
+.petal { top: -30px; width: 13px; height: 24px; border-radius: 60% 60% 55% 55% / 90% 90% 30% 30%; background: light-dark(#FFDE85, #a98526); opacity: 0.75; animation: fall 24s linear infinite; }
+.petal:nth-of-type(1) { left: 6%; }
+.petal:nth-of-type(2) { left: 27%; animation-delay: -9s; animation-duration: 29s; }
+.petal:nth-of-type(3) { left: 76%; animation-delay: -15s; }
+.petal:nth-of-type(4) { left: 93%; animation-delay: -4s; animation-duration: 31s; }
+@keyframes fall { 0% { transform: translate(0, 0) rotate(20deg); } 25% { transform: translate(34px, 27vh) rotate(120deg); } 50% { transform: translate(-14px, 54vh) rotate(210deg); } 75% { transform: translate(26px, 81vh) rotate(310deg); } 100% { transform: translate(0, 110vh) rotate(400deg); } }
+.foam { bottom: -40px; width: 20px; height: 20px; border-radius: 50%; border: 2px solid light-dark(#A9D6F6, #35618d); animation: float 21s ease-in infinite; }
+.foam:nth-of-type(5) { left: 13%; }
+.foam:nth-of-type(6) { left: 38%; width: 12px; height: 12px; animation-delay: -7s; }
+.foam:nth-of-type(7) { left: 63%; width: 27px; height: 27px; animation-delay: -13s; animation-duration: 27s; }
+.foam:nth-of-type(8) { left: 84%; width: 15px; height: 15px; animation-delay: -4s; }
+.foam:nth-of-type(9) { left: 96%; animation-delay: -17s; animation-duration: 25s; }
+@keyframes float { 0% { transform: translate(0, 0); opacity: 0; } 12% { opacity: 0.9; } 60% { transform: translate(18px, -48vh); } 100% { transform: translate(-8px, -88vh); opacity: 0; } }
+
+/* Waiting */
+.loader { width: 96px; height: 96px; }
+.loader .swim { transform-origin: 50px 50px; animation: swim 3.2s linear infinite; }
+.loader .turn-slow { animation: swim 14s linear infinite reverse; }
+@keyframes swim { to { transform: rotate(360deg); } }
+.button .loader { width: 30px; height: 30px; }
+
+/* The two meet. Shown for three seconds; clicks go through. */
+.meet { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; pointer-events: none; background: light-dark(rgb(255 252 243 / 0.93), rgb(16 35 59 / 0.94)); animation: appear 0.25s; }
+.meet.leaving { opacity: 0; transition: opacity 0.35s; }
+@keyframes appear { from { opacity: 0; } }
+.meet-stage { position: relative; width: 320px; height: 200px; margin: 0 auto; }
+.meet-stage > span { position: absolute; width: 136px; height: 136px; }
+.meet-stage svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.meet-dolphin { left: 22px; top: 34px; animation: leap 1.15s cubic-bezier(0.4, 0, 0.3, 1) both; }
+.meet-flower { right: 26px; top: 48px; animation: roll 1.15s cubic-bezier(0.2, 0.8, 0.3, 1) both; }
+@keyframes leap { 0% { transform: translate(-46vw, 210px) rotate(-55deg); } 55% { transform: translate(-60px, -90px) rotate(-12deg); } 80% { transform: translate(6px, 8px) rotate(9deg); } 100% { transform: none; } }
+@keyframes roll { 0% { transform: translateX(46vw) rotate(420deg); } 82% { transform: translateX(-7px) rotate(-12deg); } 100% { transform: none; } }
+.meet-heart { position: absolute; left: 150px; top: 60px; width: 26px; height: 26px; opacity: 0; animation: heart 1.5s ease-out 1s; }
+.meet-heart:nth-child(4) { left: 116px; width: 18px; height: 18px; animation-delay: 1.15s; }
+.meet-heart:nth-child(5) { left: 184px; width: 20px; height: 20px; animation-delay: 1.25s; }
+.meet-heart:nth-child(6) { left: 90px; width: 14px; height: 14px; animation-delay: 1.4s; }
+.meet-heart:nth-child(7) { left: 214px; width: 16px; height: 16px; animation-delay: 1.5s; }
+@keyframes heart { 0% { opacity: 0; transform: scale(0.3); } 30% { opacity: 1; transform: translateY(-24px) scale(1.1); } 100% { opacity: 0; transform: translateY(-92px); } }
+.meet-text { text-align: center; font: 800 1.5rem/1.3 var(--display); color: var(--ink); animation: rise 0.4s 0.9s both; }

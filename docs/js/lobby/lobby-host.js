@@ -1,5 +1,6 @@
 /** The host's side of the lobby. It decides everything about the lobby; see LobbyState. */
 import { LobbyBase, newLobbyState } from "./lobby-base.js";
+import { colorsFor, areColors, swapStep } from "./colors.js";
 import { manifests } from "./game-list.js";
 import { HostLink } from "../net/peer.js";
 import { Channel } from "../net/channel.js";
@@ -13,8 +14,8 @@ import { tabMemory } from "../storage/tab-memory.js";
 import { config } from "../config.js";
 
 export class HostLobby extends LobbyBase {
-  /** @param {object|null} saved the session from before a refresh */
-  constructor(name, storage, saved = null) {
+  /** @param {import("./colors.js").Color} color the host's own colour @param {object|null} saved the session from before a refresh */
+  constructor(name, storage, color, saved = null) {
     super("host", saved?.name ?? name);
     this.storage = storage;
     this.brokerOnline = null;
@@ -27,7 +28,9 @@ export class HostLobby extends LobbyBase {
     this.seat = saved?.seat ?? null;       // proves that a returning guest is the same browser tab
     this.guestLeft = saved?.guestLeft ?? false;
     this.loser = saved?.loser ?? null;
-    this.state = saved?.state ?? newLobbyState(this.name, null);
+    this.state = saved?.state ?? newLobbyState(this.name, null, color);
+    // A session from an older version has no colours yet.
+    if (!areColors(this.state.colors)) Object.assign(this.state, { colors: colorsFor("blue"), swap: null });
     this.state.saving = { label: storage.label, on: storage.saves };
     if (!saved) storage.startLobby();
     if (this.state.gameId && !manifests.has(this.state.gameId)) this.#showMenu();
@@ -63,7 +66,7 @@ export class HostLobby extends LobbyBase {
     if (!manifests.has(id) || !["menu", "results"].includes(this.state.screen) || !this.online) return;
     const same = this.state.gameId === id && this.state.settings;
     Object.assign(this.state, { screen: "setup", gameId: id, settings: same ? this.state.settings : defaultSettings(manifests.get(id)),
-      ready: { host: false, guest: false }, suggestion: null, result: null });
+      ready: { host: false, guest: false }, suggestion: null, result: null, swap: null });
     if (!same) this.loser = null;
     this.#changed();
   }
@@ -72,6 +75,17 @@ export class HostLobby extends LobbyBase {
     if (this.state.screen !== "setup" || !setting || !isValidSetting(setting, value) || this.state.settings[id] === value) return;
     this.state.settings = { ...this.state.settings, [id]: value };
     this.state.ready = { host: false, guest: false };
+    this.#changed();
+  }
+  /** @param {"ask"|"cancel"|"yes"|"no"} what */
+  swap(what) { this.#swap("host", what); }
+  #swap(who, what) {
+    const next = this.online && swapStep(this.state, who, what);
+    if (!next) return;
+    Object.assign(this.state, next);
+    if (what === "no") {
+      if (who === "host") this.send("notice", "swap-no"); else this.emit("notice", "swap-no");
+    }
     this.#changed();
   }
   setReady(value) { this.#ready("host", value); }
@@ -115,8 +129,8 @@ export class HostLobby extends LobbyBase {
     const age = compareVersions(d.version, config.version);
     if (m.v !== PROTOCOL || age !== 0) {
       this.emit("notice", age > 0
-        ? "Your friend has a newer version of this website. Please refresh this page; your lobby will stay."
-        : "Your friend has an older version of this website. They were asked to refresh.");
+        ? "Your partner has a newer version of this website. Please refresh this page; your lobby will stay."
+        : "Your partner has an older version of this website. They were asked to refresh.");
       return "version";
     }
     if (!isValidName(d.name) || typeof d.seat !== "string" || !/^[a-f0-9]{16,64}$/.test(d.seat)) return "bad";
@@ -141,6 +155,7 @@ export class HostLobby extends LobbyBase {
     if (newPerson) {
       state.score = { host: 0, guest: 0, draws: 0, team: 0 };
       state.suggestion = null;
+      state.swap = null;
       this.loser = null;
       this.profiles.guest = null;
       this.emit("new-guest");
@@ -151,7 +166,7 @@ export class HostLobby extends LobbyBase {
     // A new tab does not know its secret of the running game.
     if (newTab && state.screen === "match") {
       this.#showMenu();
-      this.emit("notice", "The game was stopped, because your friend joined from a new window.");
+      this.emit("notice", "The game was stopped, because your partner joined from a new window.");
     }
     if (state.screen === "waiting") state.screen = "menu";
     this.channel = channel;
@@ -174,6 +189,7 @@ export class HostLobby extends LobbyBase {
     this.lastHeard = channel.heardAt;
     this.channel = null;
     this.state.ready = { host: false, guest: false };
+    this.state.swap = null;
     this.match?.pause("lost");
     this.#changed();
     this.emit("connection");
@@ -193,6 +209,9 @@ export class HostLobby extends LobbyBase {
         if (this.state.screen !== "menu" || (d !== null && !manifests.has(d))) return;
         this.state.suggestion = d;
         return this.#changed();
+      case "swap":
+        if (["ask", "cancel", "yes", "no"].includes(d)) this.#swap("guest", d);
+        return;
       case "ask-stop":
         if (this.state.screen === "match") this.emit("ask-stop");
         return;

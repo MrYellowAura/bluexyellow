@@ -1,0 +1,14 @@
+/*
+ * Colours that games inherit. The website's theme never changes a game: inside a game, and in Rock Paper Scissors,
+ * the shared controls keep these colours. Do not connect them to the brand. See BRAND.md.
+ */
+.game, .rps {
+  --page: light-dark(#dfe9ec, #12232f); --card: light-dark(#ffffff, #1c3342); --sunk: light-dark(#eef4f5, #162a37);
+  --ink: light-dark(#17324a, #eaf3f5); --soft: light-dark(#4c6577, #a9c0cb); --line: light-dark(#c3d3d9, #35505f);
+  --sun: #ffc93c; --on-sun: #17324a; --host: light-dark(#c8432a, #ef7a61); --guest: light-dark(#0f766f, #4cc0b6);
+  --danger: light-dark(#b3261e, #ff9d8f); --on-danger: light-dark(#fff, #35100b); --shadow: 0 2px 0 light-dark(#c3d3d9, #0b1820);
+  --primary: var(--sun); --on-primary: var(--on-sun); --primary-edge: light-dark(#d79c08, #a87a06);
+  --accent: var(--guest); --focus: var(--sun);
+  color: var(--ink);
+}
+.game { background: var(--page); }

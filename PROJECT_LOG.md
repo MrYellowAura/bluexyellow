@@ -10,9 +10,9 @@ The goal: a new agent can understand the project from here **without reading all
 
 | | |
 |---|---|
-| **Name** | Working title: Duo Arcade |
-| **What it is** | A website where two friends connect once and play many games |
-| **Website version** | 0.2.0 (in `docs/js/config.js` and `package.json`) |
+| **Name** | Sunflowers and Dolphins (until 0.2.0 the working title was "Duo Arcade") |
+| **What it is** | A website for a couple, who connect once and play many games. Brand: `BRAND.md` |
+| **Website version** | 0.3.0 (in `docs/js/config.js` and `package.json`) |
 | **GitHub Pages address** | https://mryellowaura.github.io/bluexyellow/ (`publicUrl` in `docs/js/config.js`), published from `main`, folder `/docs` |
 | **Current task** | `PROMPT.md`: steps 1 to 10 are done, except: **step 8 stops at 8 paintings until the owner approves them** (then 120 more), and step 4, the owner's test with a friend on a different Wi-Fi |
 
@@ -26,6 +26,8 @@ Status: **Planned**, **In progress**, **Playable** or **Finished**.
 |---|---|---|
 | Connection and reconnecting | Playable | `docs/js/net/`, `docs/js/lobby/` |
 | Lobby and game menu | Playable | `docs/js/lobby/`, `docs/js/app/screens-lobby.js` |
+| Brand, theme, logo, meeting animation | Finished | `BRAND.md`, `docs/js/brand/art.js`, `docs/js/app/brand-view.js`, `docs/css/brand.css`, `docs/brand/` |
+| Colours of the players and swapping | Finished | `docs/js/lobby/colors.js`, `docs/js/app/player-badge.js` |
 | Chat and quick texts | Playable | `docs/js/chat/` |
 | Temporary storage | Playable | `docs/js/storage/storage-session.js` |
 | Node.js server and saving | Playable | `server.js`, `server/`, `docs/js/storage/storage-server.js` |
@@ -56,6 +58,10 @@ Status: **Planned**, **In progress**, **Playable** or **Finished**.
 Screens: `waiting -> menu -> setup -> match -> results -> menu`.
 Guest hello: `{version, name, seat}`. `seat` is a random ID that proves a returning guest is the same tab. Refusals: `full`, `name`, `version`, `bad`. A guest in a new tab with the same name may return, but a running match stops, because the secret was in the old tab.
 Other messages: `welcome, refused, state, profile, ready, suggest, ask-stop, leave, away, end, replaced, notice, game-broke, act, ord, resync, snapshot, chat, chat-typing, chat-sync`.
+
+**Colours.** `LobbyState.colors` (`{host, guest}`) and `LobbyState.swap` (who asks). The rules are pure, in `lobby/colors.js`; the host applies them. The guest sends `swap` with `ask`, `cancel`, `yes` or `no`. It works only in the menu. The page gets `data-me="blue"` or `"yellow"`, which colours the main button. The last choice is `color` in the preferences: set by the choice on the first screen, and for both after a swap. Match records and stats contain no colour.
+
+**Theme and games.** The website's colours are variables in `css/base.css`. Games use the same names, so `css/game-colors.css` gives `.game` and `.rps` the colours from before the brand. A theme change therefore never reaches a game.
 
 **Matches.** `shared/match.js` is the heart, without page or network code. The guest sends actions (`act`); the host gives every action, also its own, a number and a time and sends it back (`ord`). Both devices process the same messages in the same order and check each move with the game's rules. The host saves a snapshot after each message. After a reconnect the guest gets the full snapshot, and lost actions are sent again (repeats are ignored). A match counts only when both devices report the same, verified winner (`$finish`).
 
@@ -91,6 +97,7 @@ Also in the API: `memory.get/set` (one small value per game, kept in this tab un
 | Screenshots | the browser test writes them to `screenshots/` |
 | Add a game | `node tools/new-game.js <game-id>`, then one line in `docs/games/registry.js` |
 | Redraw a menu card | `node tools/<game-id>-card.js` |
+| Change the logo or icons | `docs/js/brand/art.js`, then `node tools/brand.js` |
 | Look at all paintings and guides | `node tools/painting-sheets.js`, then `screenshots/paintings-*.png` |
 | Add a painting | one entry in `docs/games/paint-together/paintings/{easy,medium,hard}.js`; the format is explained in `easy.js` |
 | Back up player data | http://localhost:3000/api/export, or copy `data/` |
@@ -132,6 +139,9 @@ New format: raise `DATA_VERSION` in `server/database.js` and add a function to `
 | The eraser in Paint Together erases everything; in Pass the Drawing only your own marks | One is a shared picture; in the other, wiping out a friend's work would spoil the game (`GAMES.md`) |
 | Going back a step in Paint Together needs both players | Same as Continue, so nobody is surprised |
 | "Who drew what", replay and undo use the list of lines, not pixels | Small messages, and both pictures stay equal |
+| Technical names keep `duo-arcade` (storage keys, room prefix, server check) | Renaming them would lose saved names and settings, and break connections |
+| Rock Paper Scissors and the red and green of "Who drew what" were not themed | The owner said that the theme is only for the website, not for games |
+| Dark mode stays, as the sea at night | It existed before, and follows the device |
 | No library for browser tests | `tools/browser.js` controls the installed Chrome |
 
 ---
@@ -193,3 +203,14 @@ New format: raise `DATA_VERSION` in `server/database.js` and add a function to `
 **Tested:** `npm test`: 87 pass. `npm run test:browser`: all ten parts pass (76 s), Node.js laptop window with a static phone window in a subfolder: every game with refresh of both players at its stages, all five games in one lobby without reconnecting (Hide & Seek was stopped there; its own part plays complete matches), pictures equal pixel by pixel on both devices, undo with 740 lines about 0.2 s, no unnamed or tiny buttons, no console errors. One Number Hunt match through the real public broker. The first page is about 350 KB, the largest game about 140 KB. Screenshots of laptop, phone and turned phone were looked at and corrected
 **Not tested / problems:** two different networks, a real phone, Firefox, Safari, sound by ear
 **Next:** the owner looks at the 8 paintings. After approval: the other 120
+
+---
+
+### 0.3.0 - 2026-12-30 - Sunflowers and Dolphins: name, brand, colours and theme
+**Added:** `BRAND.md`, logo in all versions, choice of Blue or Yellow for the host, asking to swap, symbols with every player, meeting animation, waiting picture, waves, petals and bubbles
+**Changed:** the name everywhere; colours of welcome, lobby, chat, profiles, settings and game bar; "your friend" is "your partner" on the website, not in the games. `AGENTS.md`, `RULES.md` (name, colours and roles **[LOCKED]**), `README.md`
+**Not changed:** games, connection, saved data
+**Files:** `docs/js/brand/`, `docs/brand/`, `docs/js/app/`, `docs/js/lobby/`, `docs/js/chat/chat-view.js`, `docs/css/`, `tools/brand.js`, `tests/colors.test.js`, `tests/e2e/run.js`
+**Tested:** `npm test` (90 pass). All ten browser parts and `public`, with a laptop window and a phone-sized window, including choosing, refusing, cancelling and accepting a swap. Screenshots of the website screens on both sizes. 20 pictures of the five games and the title of Rock Paper Scissors (laptop light, phone dark) are identical to 0.2.0, pixel by pixel
+**Not tested / problems:** two different networks, a real phone, Firefox, Safari, sound by ear
+**Next:** the owner looks at the brand, and at the 8 paintings (still waiting for approval)

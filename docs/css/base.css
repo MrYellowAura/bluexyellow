@@ -1,24 +1,28 @@
 /* Colours, text and shared controls of the lobby. */
 :root {
   color-scheme: light dark;
-  --page: light-dark(#dfe9ec, #12232f);
-  --card: light-dark(#ffffff, #1c3342);
-  --sunk: light-dark(#eef4f5, #162a37);
-  --ink: light-dark(#17324a, #eaf3f5);
-  --soft: light-dark(#4c6577, #a9c0cb);
-  --line: light-dark(#c3d3d9, #35505f);
-  --sun: #ffc93c;
-  --on-sun: #17324a;
-  --host: light-dark(#c8432a, #ef7a61);
-  --guest: light-dark(#0f766f, #4cc0b6);
-  --on-player: light-dark(#ffffff, #10212c);
-  --danger: light-dark(#b3261e, #ff9d8f);
-  --shadow: 0 2px 0 light-dark(#c3d3d9, #0b1820);
-  --round: 22px;
+  /* Brand colours. BRAND.md explains when to use them. Text on a brand colour is always dark: white is not readable there. */
+  --blue: #4A9FE0; --blue-soft: light-dark(#DCEFFC, #1E4469); --blue-ink: light-dark(#1F3F66, #D3EAFB);
+  --yellow: #FFC93C; --yellow-soft: light-dark(#FFF5D6, #4B3B17); --yellow-ink: light-dark(#6B4A1E, #FFE49A);
+  --page: light-dark(#FFFCF3, #10233B);
+  --card: light-dark(#FFFFFF, #1A3352);
+  --sunk: light-dark(#F3F8FC, #142B47);
+  --ink: light-dark(#1F3F66, #F1F6FA);
+  --soft: light-dark(#53698A, #AFC4D8);
+  --line: light-dark(#D5E3EE, #3A587A);
+  /* The main button. It takes the colour of this player; before that it is deep blue. */
+  --primary: light-dark(#1F3F66, #DCEFFC); --on-primary: light-dark(#FFFFFF, #1F3F66); --primary-edge: light-dark(#10243D, #8FB8D8);
+  --accent: light-dark(#2B79B8, #6DB7EE);
+  --focus: light-dark(#2B79B8, #FFC93C);
+  --danger: light-dark(#B0304A, #FF9DAE); --on-danger: light-dark(#FFFFFF, #3A0D18);
+  --shadow: 0 3px 14px light-dark(rgb(31 63 102 / 0.11), rgb(0 0 0 / 0.3));
+  --round: 26px;
   --bar: 60px;
   --display: ui-rounded, "SF Pro Rounded", "Nunito", "Quicksand", "Varela Round", "Segoe UI", system-ui, sans-serif;
   font: 100%/1.5 system-ui, "Segoe UI", Roboto, "Noto Sans", "Noto Sans Arabic", sans-serif;
 }
+:root[data-me="blue"] { --primary: #4A9FE0; --on-primary: #10243D; --primary-edge: #2B79B8; }
+:root[data-me="yellow"] { --primary: #FFC93C; --on-primary: #5C3E17; --primary-edge: #D99E16; }
 :root[data-theme="light"] { color-scheme: light; }
 :root[data-theme="dark"] { color-scheme: dark; }
 :root[data-text="large"] { font-size: 112.5%; }
@@ -35,7 +39,7 @@ h2 { font-size: 1.25rem; }
 button, input, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; touch-action: manipulation; }
 button:disabled { cursor: not-allowed; opacity: 0.55; }
-:focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; box-shadow: 0 0 0 2px var(--ink); }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; box-shadow: 0 0 0 2px var(--ink); }
 h1:focus-visible { outline: none; box-shadow: none; }
 small, .quiet { color: var(--soft); font-size: 0.875rem; }
 .lead { font-size: 1.08rem; color: var(--soft); max-width: 46ch; }
@@ -48,9 +52,9 @@ small, .quiet { color: var(--soft); font-size: 0.875rem; }
 .button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 8px 18px; border: 2px solid var(--line); border-radius: 15px; background: var(--card); font-weight: 650; overflow-wrap: normal; box-shadow: var(--shadow); transition: transform 0.12s, box-shadow 0.12s; }
 .button:hover:not(:disabled) { border-color: var(--soft); }
 .button:active:not(:disabled) { transform: translateY(2px); box-shadow: none; }
-.button.primary { background: var(--sun); color: var(--on-sun); border-color: var(--sun); box-shadow: 0 3px 0 light-dark(#d79c08, #a87a06); }
+.button.primary { background: var(--primary); color: var(--on-primary); border-color: var(--primary); box-shadow: 0 3px 0 var(--primary-edge); }
 .button.primary:active:not(:disabled) { box-shadow: none; }
-.button.danger { background: var(--danger); border-color: var(--danger); color: light-dark(#fff, #35100b); }
+.button.danger { background: var(--danger); border-color: var(--danger); color: var(--on-danger); }
 .button.big { min-height: 54px; font-size: 1.1rem; padding-inline: 26px; }
 .quiet-button { background: none; border-color: transparent; box-shadow: none; padding-inline: 8px; }
 .icon-button { position: relative; display: grid; place-items: center; width: 44px; height: 44px; flex: none; padding: 0; border: 0; border-radius: 14px; background: transparent; }
@@ -74,12 +78,12 @@ fieldset.setting { padding-top: 0; }
 .choice input { position: absolute; inset: 0; opacity: 0; margin: 0; width: 100%; height: 100%; cursor: pointer; }
 .choice span { display: grid; place-items: center; min-height: 44px; padding: 6px 15px; border-radius: 13px; border: 2px solid var(--line); background: var(--card); font-weight: 600; font-variant-numeric: tabular-nums; }
 .choice input:checked + span { background: var(--ink); border-color: var(--ink); color: var(--card); }
-.choice input:focus-visible + span { outline: 3px solid var(--sun); outline-offset: 2px; }
+.choice input:focus-visible + span { outline: 3px solid var(--focus); outline-offset: 2px; }
 .switch { appearance: none; flex: none; width: 56px; height: 32px; margin: 6px 0; border-radius: 16px; background: var(--soft); position: relative; cursor: pointer; transition: background 0.15s; }
 .switch::after { content: ""; position: absolute; inset: 4px auto 4px 4px; width: 24px; border-radius: 50%; background: #fff; transition: transform 0.15s; }
-.switch:checked { background: var(--guest); }
+.switch:checked { background: var(--accent); }
 .switch:checked::after { transform: translateX(24px); }
-input[type="range"] { accent-color: var(--guest); min-height: 44px; flex: 1 1 9rem; }
+input[type="range"] { accent-color: var(--accent); min-height: 44px; flex: 1 1 9rem; }
 .custom { flex-basis: 100%; }
 .warning { color: var(--danger); }
 

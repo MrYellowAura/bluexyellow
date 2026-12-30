@@ -17,6 +17,19 @@ For **every agent and every task** in this project.
 9. The website is made to grow. Adding a game must not require changing the lobby or another game.
 10. `PROJECT_LOG.md` is updated after every task.
 
+### Name, colours and roles [LOCKED]
+
+Details are in `BRAND.md`.
+
+- The website is called **Sunflowers and Dolphins**. It is made for a couple.
+- The girl is **Blue** with the **dolphin**. The boy is **Yellow** with the **sunflower**.
+- Colours: blue `#4A9FE0`, light blue `#DCEFFC`, deep blue `#1F3F66`, yellow `#FFC93C`, light yellow `#FFF5D6`, warm brown `#6B4A1E`, cream `#FFFCF3`.
+- The host chooses a colour when creating the lobby, and the guest gets the other one. Both can never have the same.
+- In the lobby a player can ask to swap, and the other must accept. No swap during a game.
+- Always show the symbol with the colour. Text on blue or yellow is dark, never white.
+- Stats are saved by username, not by colour.
+- The theme is only for the website. It never changes a game.
+
 ---
 
 ## 2. How to work
@@ -37,13 +50,15 @@ For **every agent and every task** in this project.
 ## 3. Code
 
 ```
-AGENTS.md  RULES.md  PROMPT.md  GAMES.md  ADD_A_GAME.md  PROJECT_LOG.md  README.md
+AGENTS.md  RULES.md  BRAND.md  PROMPT.md  GAMES.md  ADD_A_GAME.md  PROJECT_LOG.md  README.md
 server.js                Node.js version
 package.json
 data/                    saved players, ignored by Git
 docs/                    THE WEBSITE, used by both versions
   index.html
   css/
+  brand/                 logo and icons, written by tools/brand.js
+  js/brand/              the drawings of the brand
   js/app/                start, screens, settings
   js/net/                connection, messages, reconnecting
   js/lobby/              lobby and player profiles

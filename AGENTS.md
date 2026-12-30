@@ -1,14 +1,15 @@
 # Start here
 
-This project is a website where **two friends connect once and play many games together**. The connection stays open between games, like a lobby.
+This project is a website for **a couple: they connect once and play many games together**. The connection stays open between games, like a lobby.
 
-Working title: **Duo Arcade**. Keep the name in one config value.
+Name: **Sunflowers and Dolphins** [LOCKED]. It is in one config value, `docs/js/config.js`. The girl is blue with the dolphin, the boy is yellow with the sunflower.
 
 ## Read in this order
 
 1. `RULES.md`: rules and standards for every task
 2. `PROJECT_LOG.md`: what exists now and how it works
-3. Your task:
+3. `BRAND.md`: logo, colours and wording of the website
+4. Your task:
    - Building the first version: `PROMPT.md`, then `GAMES.md`
    - Adding or changing a game: `ADD_A_GAME.md`
 

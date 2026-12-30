@@ -3,7 +3,8 @@ import { h, fill, icon, nameOf } from "../shared/dom.js";
 import { config } from "../config.js";
 import { allManifests, manifests } from "../lobby/game-list.js";
 import { describeSetting, optionLabel, optionValue, isValidSetting } from "../shared/settings.js";
-import { badge, string } from "./player-badge.js";
+import { badge, string, who } from "./player-badge.js";
+import { ROLES } from "../lobby/colors.js";
 import { copyText, toast } from "./notices.js";
 import { openProfile, openRules } from "./dialogs.js";
 import { sound } from "../shared/sound.js";
@@ -50,14 +51,15 @@ export function waitingScreen(lobby) {
   let shown = null;
   return {
     el: h("section.screen.waiting", {},
-      h("div.meeting.waving", { "aria-hidden": "true" }, badge("host", lobby.name), string(false), badge("guest", "?")),
-      h("h1", { tabIndex: -1 }, "Invite your friend"), box, status),
+      h("div.meeting.waving", { "aria-hidden": "true" }, badge(lobby.color("host")), string(false), badge(lobby.color("guest"))),
+      h("h1", { tabIndex: -1 }, "Invite your partner"),
+      h("p.lead", {}, "You are ", who(lobby.color("host"), ROLES[lobby.color("host")].name), ". Your partner will be ", who(lobby.color("guest"), ROLES[lobby.color("guest")].name), "."), box, status),
     update() {
       if (shown !== lobby.code) fill(box, codeBox(lobby));
       shown = lobby.code;
       status.textContent = lobby.brokerOnline === false
         ? "The meeting server cannot be reached right now. Trying again…"
-        : lobby.brokerOnline ? "Your lobby is open. Waiting for your friend…" : "Opening your lobby…";
+        : lobby.brokerOnline ? "Your lobby is open. Waiting for your partner…" : "Opening your lobby…";
     }
   };
 }
@@ -68,19 +70,33 @@ function playerCard(lobby, role) {
   const online = mine || lobby.online;
   const profile = mine ? lobby.myProfile : lobby.friendProfile;
   const summary = profile ? (profile.matches ? `${profile.wins} won of ${profile.matches} played` : "First visit") : mine ? "" : "Your record";
-  return h("button.player", { type: "button", onclick: () => openProfile(name, profile, {
-    against: mine ? null : lobby.against, rival: name, label: lobby.state.saving.label + "." }) },
-    badge(role, name, { online }),
+  const color = lobby.color(role);
+  return h("button.player." + color, { type: "button", onclick: () => openProfile(name, profile, {
+    against: mine ? null : lobby.against, rival: name, label: lobby.state.saving.label + ".", color }) },
+    badge(color, { online }),
     h("span.player-text", {}, h("strong", {}, nameOf(name), mine ? " (you)" : ""), h("small", {}, online ? summary : "Not connected")));
+}
+
+/** Ask for a swap, wait for the answer, or answer. */
+function swapBox(lobby) {
+  const { swap, colors } = lobby.state;
+  const act = (what) => () => { sound.play("click"); lobby.swap(what); };
+  const button = (text, what, primary) => h("button.button", { type: "button", disabled: !lobby.online, class: primary ? "primary" : "", onclick: act(what) }, text);
+  if (swap === lobby.friendRole) {
+    const next = colors[lobby.friendRole];
+    return h("div.swap.asked", { role: "status" }, h("p", {}, who(next, lobby.friendName), " would like to swap colours. You would be ", who(next, ROLES[next].name), "."), h("div.row.center", {}, button("Swap colours", "yes", true), button("Keep mine", "no")));
+  }
+  if (swap === lobby.role) return h("div.swap", { role: "status" }, h("p", {}, "You asked ", nameOf(lobby.friendName), " to swap colours."), button("Never mind", "cancel"));
+  return h("div.swap", {}, h("button.button.quiet-button", { type: "button", disabled: !lobby.online, onclick: act("ask") }, icon("swap"), "Ask to swap colours"));
 }
 
 export function menuScreen(lobby) {
   const isHost = lobby.role === "host";
-  const players = h("div.players"), note = h("div"), cards = h("div.cards"), foot = h("p.quiet.center");
+  const players = h("div.players"), swap = h("div"), note = h("div"), lead = h("p.lead"), cards = h("div.cards"), foot = h("p.quiet.center");
   return {
-    el: h("section.screen.menu", {}, players, note,
+    el: h("section.screen.menu", {}, players, swap, note,
       h("h1", { tabIndex: -1 }, isHost ? "Choose a game" : "Games"),
-      h("p.lead", {}, isHost ? "You pick, and you both play." : [nameOf(lobby.friendName), " picks the game. Press Suggest to show what you want."]),
+      lead,
       cards, foot),
     update: onChange(() => [lobby.state, lobby.online, lobby.guestLeft, lobby.code, lobby.myProfile, lobby.friendProfile], () => {
       const { state } = lobby;
@@ -88,9 +104,11 @@ export function menuScreen(lobby) {
       const [mine, theirs] = isHost ? [host, guest] : [guest, host];
       fill(players, playerCard(lobby, lobby.role),
         h("div.score", {}, string(lobby.online),
-          h("strong", { "aria-label": `Score in this lobby: you ${mine}, your friend ${theirs}` }, `${mine} : ${theirs}`),
+          h("strong", { "aria-label": `Score in this lobby: you ${mine}, your partner ${theirs}` }, `${mine} : ${theirs}`),
           h("small", {}, [draws && `${draws} draws`, team && `${team} together`].filter(Boolean).join(", ") || "this lobby")),
         playerCard(lobby, lobby.friendRole));
+      fill(swap, swapBox(lobby));
+      fill(lead, isHost ? "You pick, and you both play." : [who(lobby.color("host"), lobby.friendName), " picks the game. Press Suggest to show what you want."]);
       fill(note, isHost && !lobby.online && h("div.notice-box", {},
         h("p", {}, nameOf(lobby.friendName), lobby.guestLeft ? " left." : " lost the connection.", " The lobby stays open. They can join again with this code."), codeBox(lobby)));
       fill(cards, allManifests().map((m) => {
@@ -100,7 +118,7 @@ export function menuScreen(lobby) {
           h("span.card-text", {}, h("strong.card-name", {}, m.name), h("span", {}, m.description),
             h("span.tags", {}, h("span.tag", {}, { turns: "Take turns", live: "Live", creative: "Creative" }[m.type]), h("span.tag", {}, `${m.minutes[0]}–${m.minutes[1]} min`)))];
         if (isHost) return h("button.card", { type: "button", disabled: !lobby.online, onclick: () => { sound.play("click"); lobby.selectGame(m.id); } }, card,
-          suggested && h("span.suggested", {}, icon("hand"), h("span", {}, nameOf(lobby.friendName), " wants this")));
+          suggested && h("span.suggested." + lobby.color("guest"), {}, badge(lobby.color("guest")), h("span", {}, nameOf(lobby.friendName), " wants this")));
         return h("div.card", {}, card, h("button.button.suggest", { type: "button", "aria-pressed": String(suggested), class: suggested ? "primary" : "",
           onclick: () => { sound.play("click"); lobby.suggest(m.id); } }, icon("hand"), suggested ? "Suggested" : "Suggest"));
       }));
@@ -173,11 +191,11 @@ export function setupScreen(lobby) {
     if (!state?.settings) return;
     for (const set of updates) set(state.settings);
     const mine = state.ready[lobby.role];
-    button.textContent = mine ? "Not ready" : "Ready";
+    fill(button, badge(state.colors[lobby.role]), mine ? "Not ready" : "Ready");
     button.classList.toggle("primary", !mine);
     button.disabled = !lobby.online || !controls.every((ok) => ok());
-    fill(readyList, [lobby.role, lobby.friendRole].map((role) => h("span.ready", { class: state.ready[role] ? "yes" : "" },
-      badge(role, state.names[role], { online: role === lobby.role || lobby.online }), nameOf(state.names[role]), state.ready[role] ? icon("check") : null,
+    fill(readyList, [lobby.role, lobby.friendRole].map((role) => h("span.ready." + state.colors[role], { class: state.ready[role] ? "yes" : "" },
+      badge(state.colors[role], { online: role === lobby.role || lobby.online }), nameOf(state.names[role]), state.ready[role] ? icon("check") : null,
       h("small", {}, state.ready[role] ? "Ready" : role !== lobby.role && !lobby.online ? "Not connected" : "Not ready"))));
   }
   return {
@@ -187,7 +205,7 @@ export function setupScreen(lobby) {
         h("div", {}, h("img.card-art", { src: manifest.cardUrl, alt: "", width: 400, height: 260 }),
           h("h1", { tabIndex: -1 }, manifest.name), h("p", {}, manifest.description),
           h("button.button", { type: "button", onclick: () => openRules(manifest) }, icon("rules"), "How to play")),
-        h("div.panel", {}, h("h2", {}, isHost ? "Settings" : ["Settings chosen by ", nameOf(lobby.friendName)]), settings, readyList, button,
+        h("div.panel", {}, h("h2", {}, isHost ? "Settings" : ["Settings chosen by ", who(lobby.color("host"), lobby.friendName)]), settings, readyList, button,
           h("p.quiet", {}, "The game starts when both of you are ready.")))),
     update
   };
@@ -201,14 +219,14 @@ export function resultsScreen(lobby, { sendChat }) {
   const title = !result.verified ? "This match could not be verified"
     : result.kind === "team" ? "You did it together!"
     : result.winner === null ? "It is a draw!"
-    : won ? "You win!" : [nameOf(lobby.friendName), " wins!"];
+    : won ? "You win!" : [who(lobby.color(lobby.friendRole), lobby.friendName), " wins!"];
   const score = h("strong.big-score"), actions = h("div.row.center.wrap");
   if (result.verified) sound.play(result.kind === "team" || won ? "win" : "lose");
   let state = null;
   const pictures = lobby.pictures?.game === result.gameId ? lobby.pictures.list : [];
   return {
     el: h("section.screen.results", { class: result.verified && (won || result.kind === "team") ? "happy" : "" },
-      h("div.meeting", { "aria-hidden": "true" }, badge("host", lobby.state.names.host), string(true), badge("guest", lobby.state.names.guest)),
+      h("div.meeting", { "aria-hidden": "true" }, badge(lobby.color("host")), string(true), badge(lobby.color("guest"))),
       h("h1", { tabIndex: -1 }, title),
       !result.verified && h("p.lead", {}, "The answers and the revealed secrets do not match, so this result does not count."),
       pictures.length > 0 && h("div.result-pictures", {}, pictures.map((p) => h("figure", {}, h("img", { src: p.src, alt: p.label }), h("figcaption", { dir: "auto" }, p.label)))),
@@ -224,7 +242,7 @@ export function resultsScreen(lobby, { sendChat }) {
       const button = (text, onclick, primary) => h("button.button", { type: "button", disabled: !lobby.online && primary, class: primary ? "primary" : "", onclick }, text);
       fill(actions, isHost
         ? [button("Play again", () => lobby.playAgain(), true), button("Change settings", () => lobby.changeSettings()), button("Back to games", () => lobby.backToMenu())]
-        : [h("p", {}, nameOf(lobby.friendName), " chooses what happens next."), button("Ask for one more", (e) => { sendChat("One more?"); toast("Sent: One more?"); e.target.disabled = true; }, true)]);
+        : [h("p", {}, who(lobby.color("host"), lobby.friendName), " chooses what happens next."), button("Ask for one more", (e) => { sendChat("One more?"); toast("Sent: One more?"); e.target.disabled = true; }, true)]);
     }
   };
 }

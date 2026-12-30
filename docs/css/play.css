@@ -1,7 +1,7 @@
 /* The shared bar and Rock Paper Scissors during a game. */
 .play { position: absolute; inset: 0; display: flex; }
 .game { flex: 1; min-width: 0; position: relative; overflow: auto; }
-.loading { position: absolute; inset: 0; display: grid; place-items: center; font-weight: 650; }
+.loading { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 12px; font-weight: 650; }
 
 .in-game #bar-left { display: none; }
 #bar-middle:empty { display: none; }
@@ -14,7 +14,9 @@
 .bar-player { display: flex; align-items: center; gap: 7px; min-width: 0; padding: 4px 11px 4px 5px; border-radius: 14px; border: 2px solid transparent; font-weight: 650; }
 .bar-player .badge { font-size: 32px; }
 .bar-player .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 11em; }
-.bar-player.active { background: var(--sun); color: var(--on-sun); border-color: light-dark(#d79c08, #fff); }
+.bar-player.active { background: var(--own-soft); color: var(--own-ink); border-color: var(--own); }
+.turn-text .badge { font-size: 1.3em; vertical-align: middle; margin: -0.4em 0.2em -0.3em 0; }
+.turn-text.blue, .turn-text.yellow { color: var(--own-ink); }
 .clock { min-width: 2.1em; text-align: center; font: 800 1.25rem/1 var(--display); font-variant-numeric: tabular-nums; }
 .clock.hurry { color: var(--danger); animation: beat 1s infinite; }
 @keyframes beat { 30% { transform: scale(1.25); } }

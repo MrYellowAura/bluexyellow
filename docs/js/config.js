@@ -1,10 +1,12 @@
 /** Everything the owner may want to change is in this one file. */
 export const config = {
   /** Shown in the title bar and on the first screen. */
-  name: "Duo Arcade",
+  name: "Sunflowers and Dolphins",
+  /** The short sentence of the brand. See BRAND.md. */
+  tagline: "Two hearts, one playground.",
 
   /** Website version. Increase it with every change (also in package.json). */
-  version: "0.2.0",
+  version: "0.3.0",
 
   /**
    * Your GitHub Pages address, for example "https://name.github.io/repo/".
@@ -13,7 +15,7 @@ export const config = {
    */
   publicUrl: "https://mryellowaura.github.io/bluexyellow/",
 
-  /** Added before the room code, so our codes never collide with other PeerJS websites. */
+  /** Added before the room code, so our codes never collide with other PeerJS websites. The old name stays here: it is a technical address. */
   peerPrefix: "duo-arcade-v1-",
 
   /** The free public PeerJS broker. It only introduces the two browsers to each other. */
