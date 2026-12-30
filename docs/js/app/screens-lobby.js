@@ -136,13 +136,14 @@ export function setupScreen(lobby) {
     const id = "set-" + s.id;
     const help = s.help && h("small", {}, s.help);
     if (!isHost) {
-      const value = h("strong.live-value");
+      const value = h("strong.live-value"), small = s.options?.some((o) => o.picture) && h("img.live-picture", { alt: "", width: 240, height: 160 });
       updates.push((v) => {
         const text = describeSetting(s, v[s.id]);
         if (value.textContent && value.textContent !== text) { value.classList.remove("changed"); void value.offsetWidth; value.classList.add("changed"); }
         value.textContent = text;
+        if (small) small.src = manifest.pictureUrl(s.options.find((o) => optionValue(o) === v[s.id]).picture);
       });
-      return h("div.setting", {}, h("span", {}, s.label, help), value);
+      return h("div.setting", {}, h("span", {}, s.label, help), small, value);
     }
     if (s.type === "toggle") {
       const input = h("input.switch", { type: "checkbox", role: "switch", id, onchange: () => { sound.play("click"); lobby.changeSetting(s.id, input.checked); } });
@@ -151,7 +152,7 @@ export function setupScreen(lobby) {
     }
     const radios = s.options.map((o) => {
       const input = h("input", { type: "radio", name: id, onchange: () => { sound.play("click"); lobby.changeSetting(s.id, optionValue(o)); } });
-      return { value: optionValue(o), input, el: h("label.choice", {}, input, h("span", {}, optionLabel(o))) };
+      return { value: optionValue(o), input, group: o.group, el: h("label.choice", { class: o.picture ? "with-picture" : "" }, input, h("span", {}, o.picture && h("img", { src: manifest.pictureUrl(o.picture), alt: "", width: 240, height: 160, loading: "lazy" }), optionLabel(o))) };
     });
     let custom = null;
     if (s.custom) {
@@ -179,6 +180,9 @@ export function setupScreen(lobby) {
       else if (custom) { custom.radio.checked = true; custom.box.hidden = false; custom.number.value = String(v[s.id]); }
     });
     controls.push(() => !custom || !custom.radio.checked || custom.valid);
+    const groups = [...new Set(radios.map((r) => r.group))];
+    if (groups.length > 1) return h("fieldset.setting", {}, h("legend", {}, s.label), help, h("div.choice-groups", { tabIndex: 0, role: "group", "aria-label": s.label },
+      groups.map((g) => h("div", {}, h("h3", {}, g), h("div.choices", {}, radios.filter((r) => r.group === g).map((r) => r.el))))));
     return h("fieldset.setting", {}, h("legend", {}, s.label), h("div.choices", {}, radios.map((r) => r.el), custom?.el), custom?.box, help);
   }
   const controls = [];

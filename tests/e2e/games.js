@@ -22,9 +22,9 @@ async function tapObject(page, id) {
     const [layout, paint] = await Promise.all([import(document.querySelector('link[href*="hide-seek"]').href.replace("style.css", "layout.js")), import(document.querySelector('link[href*="hide-seek"]').href.replace("style.css", "paint.js"))]);
     const scene = window.__scene ??= layout.makeScene(window.__map, window.__seed), finder = window.__finder ??= paint.createFinder(scene);
     const it = scene.items[${id}], m = new DOMMatrix(getComputedStyle(document.querySelector(".hs-world")).transform), b = document.querySelector(".zoom-stage").getBoundingClientRect();
-    for (let r = 0; r < it.size * .6; r += 6) for (let a = 0; a < 6.28; a += .5) {
+    for (const wide of [7, 3]) for (let r = 0; r < it.size * .6; r += 6) for (let a = 0; a < 6.28; a += .5) {
       const x = it.x + Math.cos(a) * r, y = it.y + Math.sin(a) * r;
-      if ([[0, 0], [7, 0], [-7, 0], [0, 7], [0, -7]].every(([i, j]) => finder.at(x + i, y + j) === ${id})) return { x: b.x + m.e + x * m.a, y: b.y + m.f + y * m.a };
+      if ([[0, 0], [wide, 0], [-wide, 0], [0, wide], [0, -wide]].every(([i, j]) => finder.at(x + i, y + j) === ${id})) return { x: b.x + m.e + x * m.a, y: b.y + m.f + y * m.a };
     }
   })()`);
   await page.tap(spot.x, spot.y);
@@ -43,7 +43,7 @@ export const gameParts = {
     const look = async (page, id) => { await page.until("document.querySelector('.turn-text').textContent === 'Your turn' && document.querySelector('.rps').hidden"); await tapObject(page, id); await page.click(".hs-go"); };
     await step("hide, with a second tap to confirm, and refresh", async () => {
       await startMatch("Hide & Seek Mess");
-      await prepare("toys");
+      await prepare("garden");
       await tapObject(host, 5); await host.sees("Hide in the"); await sleep(600); await shot(host, "30-hide-seek-hide-laptop");
       await tapObject(guest, 9); await guest.sees("Hide in the"); await sleep(600); await shot(guest, "30-hide-seek-hide-phone");
       assert.equal(await host.run("document.querySelectorAll('.rps:not([hidden])').length"), 0, "one tap must not hide");
@@ -60,7 +60,7 @@ export const gameParts = {
       const everything = "JSON.stringify({ ...sessionStorage })";
       assert.ok(!(await host.run(everything)).includes('"secret":9') && !(await guest.run(everything)).includes('"secret":5'));
       await refreshBoth(t, "document.querySelectorAll('.hs-look').length === 1");
-      await prepare("toys");
+      await prepare("garden");
     });
     await step("the friend is found, the camera flies, the result is saved once", async () => {
       await look(host, 9); await host.sees("was hiding in the", 6000); await sleep(1500); await shot(host, "34-hide-seek-found-laptop");
@@ -68,8 +68,8 @@ export const gameParts = {
       await host.sees("You win!"); await guest.sees("wins!"); await shot(guest, "35-hide-seek-result-phone");
       assert.equal(savedMatches(data).length, 1);
     });
-    for (const [map, name, clues] of [["ink", "Ink Chaos", "Secret hints"], ["white", "White on White", "No clues"]]) await step(`${name}: small objects can be selected on a phone`, async () => {
-      await host.click("button", "Change settings"); await host.click(".choice", name); await host.click(".choice", clues); await guest.sees(clues);
+    for (const [map, name, clues] of [["cats", "Cat Café", "Secret hints"], ["white", "White on White", "No clues"], ["winter-pencil", "Winter Market in Pencil", "No clues"]]) await step(`${name}: small objects can be selected on a phone`, async () => {
+      await host.click("button", "Change settings"); await host.click(".choice", name); if (map === "cats") { await sleep(500); await shot(host, "36-hide-seek-settings-laptop"); await shot(guest, "36-hide-seek-settings-phone"); } await host.click(".choice", clues); await guest.sees(clues);
       for (const p of both) await p.click("button", "Ready");
       await prepare(map);
       await tapObject(host, 100); await host.click(".hs-go"); await tapObject(guest, 120); await sleep(500); await shot(guest, `36-hide-seek-${map}-phone`); await guest.click(".hs-go");
@@ -80,7 +80,7 @@ export const gameParts = {
       await Promise.all(both.map((p) => p.click("button", "Show the result")));
       await host.sees("Score in this lobby"); await guest.sees("Score in this lobby");
     });
-    await step("back to the menu", async () => { await host.click("button", "Back to games"); await guest.sees("picks the game"); assert.equal(savedMatches(data).length, 3); await sleep(800); await shot(host, "37-menu-laptop"); });
+    await step("back to the menu", async () => { await host.click("button", "Back to games"); await guest.sees("picks the game"); assert.equal(savedMatches(data).length, 4); await sleep(800); await shot(host, "37-menu-laptop"); });
   },
 
   async "secret-sentence"(t) {
@@ -221,16 +221,30 @@ export const gameParts = {
       const b = await page.run("(() => { const b = document.querySelector('.pt-paper').getBoundingClientRect(); return { x: b.x, y: b.y, w: b.width, h: b.height }; })()");
       await page.drag(points.map(([x, y]) => [b.x + x * b.w, b.y + y * b.h]));
     };
+    /** How many pixels of the own area still glow. */
+    const glow = (page) => page.run(`(async () => { await new Promise((r) => setTimeout(r, 500)); const c = document.querySelector(".pt-guides canvas"), d = c.getContext("2d").getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 88) n++; return n; })()`);
     const wave = (y, from = 0.05, to = 0.95) => Array.from({ length: 24 }, (_, i) => [from + ((to - from) * i) / 23, y + Math.sin(i / 3) * 0.04]);
     const tool = (page, name) => page.click(`.dt-tool[data-tool="${name}"]`);
     const color = async (page, c) => { if (page === guest) await page.click(".dt-now"); await page.click(`.dt-color[data-color="${c}"]`); if (page === guest) await page.click(".dt-now"); };
     const same = async () => { await sleep(300); const [a, b] = [await print(host), await print(guest)]; assert.deepEqual(a, b, "both see the same picture"); return a; };
     await step("the guest likes a painting and the host picks it", async () => {
+      await startMatch("Paint Together", ["For two"]);
+      await host.until("document.querySelectorAll('.pt-card').length === 10"); await sleep(600);
+      await shot(host, "59-paint-two-laptop"); await shot(guest, "59-paint-two-phone");
+      await host.click(".pt-card", "Kitten Hugs Panda"); await guest.sees("Paint your green half"); await sleep(500);
+      await shot(host, "59-paint-parts-laptop"); await shot(guest, "59-paint-parts-phone");
+      await guest.click(".pt-flip"); await host.until("document.querySelector('.pt-task').textContent.includes('Paint your green half')");
+      const full = await glow(host); await tool(host, "marker"); await draw(host, wave(0.3, 0.6, 0.95)); await guest.until("document.querySelector('.pt-flip').hidden");
+      const less = await glow(host); assert.ok(less < full - 300, "the glow is gone where somebody painted: " + [full, less]);
+      await host.click("button", "Undo your last mark"); assert.equal(await glow(host), full, "undo brings it back");
+      await host.click("button", "Leave the game"); await host.click("dialog button", "Stop game"); await guest.sees("picks the game");
+    });
+    await step("a painting of a level", async () => {
       await startMatch("Paint Together", ["Medium"]);
       await guest.click(".pt-card", "Noodles at Midnight"); await host.sees("likes this"); await sleep(500);
       await shot(host, "60-paint-pick-laptop"); await shot(guest, "60-paint-pick-phone");
       await host.click(".pt-card", "Noodles at Midnight"); await guest.sees("Paint the dark houses"); await host.sees("Draw small lit windows"); await sleep(400);
-      assert.equal(await host.run("getComputedStyle(document.querySelector('.pt-mine > :last-child path')).stroke"), "rgb(200, 67, 42)", "the own outline has the player's colour");
+assert.ok(await glow(host) > 5000 && await glow(guest) > 5000, "both see the glowing areas");
       await shot(host, "60-paint-guide-laptop"); await shot(guest, "60-paint-guide-phone");
     });
     await step("both paint live at the same time with every tool", async () => {

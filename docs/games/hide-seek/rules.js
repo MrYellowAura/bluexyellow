@@ -36,7 +36,7 @@ export function heatOf(a, b) {
 
 /** True sentences about an object, in the order in which they are told. */
 export function factsAbout(item, map) {
-  const colors = MAPS[map].colorless ? [] : [...new Set(item.design.colors.map((c) => item.colors[c] ?? c))].map((c) => `It has something ${COLOR[c]}.`);
+  const colors = MAPS[map].colorless ? [] : [...new Set(item.design.colors.map((c) => item.colors[c] ?? c))].filter((c) => COLOR[c]).map((c) => `It has something ${COLOR[c]}.`);
   const tags = map === "socks" ? [] : [...item.design.tags.replaceAll(" ", "")].map((t) => TAG[t]);
   const side = `It is in the ${item.x < WIDTH / 2 ? "left" : "right"} half of the picture.`;
   const level = `It is in the ${item.y < HEIGHT / 2 ? "upper" : "lower"} half of the picture.`;

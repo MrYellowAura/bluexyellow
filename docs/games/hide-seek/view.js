@@ -1,5 +1,5 @@
 /** Hide & Seek Mess on the page: the picture with zoom, the selected object, clues and the final flight. */
-import { h, fill, nameOf, inText } from "../../js/shared/dom.js";
+import { h, fill, drawing, nameOf, inText } from "../../js/shared/dom.js";
 import { createZoom } from "../../js/shared/zoom.js";
 import { other } from "../../js/shared/turns.js";
 import { WIDTH, HEIGHT } from "./layout.js";
@@ -8,6 +8,8 @@ import { HEAT, HINT_EVERY } from "./rules.js";
 import { MAPS } from "./maps.js";
 
 const SIGN = ["❄", "◇", "◆", "▲", "★"];          // the sign and the word say the same as the colour
+/** The magnifying glass that watches you. */
+const buddy = () => drawing(`<svg class="hs-buddy" viewBox="0 0 64 64" width="58" height="58" aria-hidden="true"><g fill="none" stroke-linecap="round"><path stroke="#4b2f35" stroke-width="13" d="M43 43l12 12"/><path stroke="#ec5a52" stroke-width="7" d="M43 43l12 12"/></g><circle cx="27" cy="27" r="23" fill="#ffd152" stroke="#4b2f35" stroke-width="3"/><circle cx="27" cy="27" r="16.5" fill="#d9f2fb" stroke="#4b2f35" stroke-width="2.5"/><g class="hs-eyes"><circle cx="21" cy="26" r="3.4" fill="#33232e"/><circle cx="33" cy="26" r="3.4" fill="#33232e"/><circle cx="20" cy="25" r="1.2" fill="#fff"/><circle cx="32" cy="25" r="1.2" fill="#fff"/></g><path fill="none" stroke="#33232e" stroke-width="2" stroke-linecap="round" d="M24 32q3 3 6 0"/><circle cx="16.5" cy="31.5" r="2.3" fill="#ff9fa8"/><circle cx="37.5" cy="31.5" r="2.3" fill="#ff9fa8"/></svg>`);
 const answerText = (l) => (l.found ? "Found!" : l.heat !== null ? HEAT[l.heat] + "!" : "Not here.");
 
 /** @param {object} api @param {import("./layout.js").Scene} scene @param {{hide:(id:number)=>void, look:(id:number)=>void}} actions */
@@ -32,7 +34,7 @@ export function createView(api, scene, actions) {
     loading.remove();
     draw();
   });
-  const loading = h("p.hs-loading", { role: "status" }, "Making a mess…");
+  const loading = h("p.hs-loading", { role: "status" }, buddy(), "Making a mess…");
   el.append(loading);
 
   const canHide = () => state.phase === "hide" && !state.locked[me] && sent !== "hide";
@@ -95,7 +97,7 @@ export function createView(api, scene, actions) {
     } else {
       const text = s.phase === "hide" ? (canHide() ? "Tap one object to hide in it." : ["You are hidden! Waiting for ", nameOf(api.friend.name), "…"])
         : !searching ? "Get ready…" : s.waiting !== null ? "Looking…" : mine ? ["Where is ", nameOf(api.friend.name), "? Tap an object."] : ["Look around while ", nameOf(api.friend.name), " searches for you."];
-      fill(panel, h("p", { role: "status" }, text), homeButton);
+      fill(panel, h("div.hs-choice", {}, buddy(), h("p", { role: "status" }, text)), homeButton);
     }
     api.hint(s.phase === "hide" ? (canHide() ? "Choose an object to hide in." : "Your friend is still hiding.")
       : !searching ? "" : s.waiting !== null ? "Looking…"

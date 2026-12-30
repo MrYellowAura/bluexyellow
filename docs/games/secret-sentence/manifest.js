@@ -2,7 +2,7 @@ export default {
   id: "secret-sentence",
   name: "Secret Sentence",
   description: "Write a secret for your friend. Uncover theirs, letter by letter.",
-  version: "1.0.0",
+  version: "1.1.0",
   players: 2,
   type: "turns",
   minutes: [4, 12],

@@ -1,21 +1,30 @@
+import fs from "node:fs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { pair } from "../helpers.js";
 import { MAPS, designsOf } from "../../docs/games/hide-seek/maps.js";
-import { makeScene, footprint, WIDTH, HEIGHT, STEP } from "../../docs/games/hide-seek/layout.js";
+import { makeScene, footprint, propCells, WIDTH, HEIGHT, STEP } from "../../docs/games/hide-seek/layout.js";
 import { answerFor, factsAbout, apply, newState } from "../../docs/games/hide-seek/rules.js";
 import { createLogic } from "../../docs/games/hide-seek/logic.js";
 import { createGameApi } from "../../docs/js/shared/game-api.js";
 import manifest from "../../docs/games/hide-seek/manifest.js";
 
 const settings = { map: "toys", clues: "heat", turnTime: 40 };
-const EXPECTED = { toys: [1, 60], picnic: [1, 70], sea: [2, 90], kitchen: [2, 100], market: [3, 130], wizard: [3, 140], city: [4, 170], socks: [4, 180], ink: [5, 230], white: [5, 250] };
+const EXPECTED = { toys: [1, 60], picnic: [1, 70], sea: [2, 90], kitchen: [2, 100], market: [3, 130], wizard: [3, 140], city: [4, 170], socks: [4, 180], ink: [5, 230], white: [5, 250],
+  garden: [1, 62], beach: [1, 66], bakery: [2, 96], camp: [2, 98], farm: [3, 132], fair: [3, 138], winter: [4, 172], home: [4, 178], forest: [5, 212], cats: [5, 216],
+  "garden-pencil": [1, 62], "bakery-pencil": [2, 96], "farm-pencil": [3, 132], "winter-pencil": [4, 172], "cats-pencil": [5, 216] };
 
-test("LOCKED: ten maps with stars, and at least 40 different designs in each", () => {
+test("LOCKED: ten piles, ten scenes and a black and white scene for each number of stars, with at least 40 different designs in each", () => {
   assert.deepEqual(Object.fromEntries(Object.entries(MAPS).map(([id, m]) => [id, [m.stars, m.count]])), EXPECTED);
-  assert.deepEqual(manifest.settings[0].options.map((o) => o.value), Object.keys(MAPS));
+  assert.deepEqual(manifest.settings[0].options.map((o) => o.value).sort(), Object.keys(MAPS).sort());
+  for (const o of manifest.settings[0].options) {
+    assert.equal(o.label, `${MAPS[o.value].name} ${"★".repeat(MAPS[o.value].stars)}`);
+    assert.ok(fs.existsSync(new URL("../../docs/games/hide-seek/" + o.picture, import.meta.url)), o.picture);
+  }
+  assert.deepEqual(Object.values(MAPS).filter((m) => m.style === "pencil").map((m) => m.stars).sort(), [1, 2, 3, 4, 5]);
   for (const id in MAPS) {
-    const shapes = new Set(MAPS[id].designs.trim().split("\n").map((l) => l.split("|")[2]));
+    const text = typeof MAPS[id].designs === "function" ? MAPS[id].designs() : MAPS[id].designs;
+    const shapes = new Set(text.trim().split("\n").map((l) => l.split("|")[2]));
     assert.ok(shapes.size >= 40 && designsOf(id).length >= 40, id);
     assert.ok(new Set(makeScene(id, 3).items.map((i) => i.design)).size >= 40, id);
   }
@@ -23,12 +32,15 @@ test("LOCKED: ten maps with stars, and at least 40 different designs in each", (
 
 test("the same seed gives the same picture, another seed another one, and enough of every object is visible", () => {
   const places = (s) => s.items.map((i) => [i.x, i.y, i.size, i.turn, i.flip, i.design.name, i.colors]);
-  for (const id in MAPS) for (const seed of [1, 2]) {
+  for (const id in MAPS) for (const seed of [1, 2, 3]) {
     const scene = makeScene(id, seed);
     assert.deepEqual(places(scene), places(makeScene(id, seed)));
     assert.notDeepEqual(places(scene), places(makeScene(id, seed + 10)));
     const top = new Map(), total = [];
+    // What stands in front is painted later. A prop takes away what it hides.
+    const hide = (id) => { for (const p of scene.props ?? []) if (p.before === id) for (const at of propCells(p)) top.delete(`${at % (WIDTH / STEP)} ${Math.floor(at / (WIDTH / STEP))}`); };
     for (const item of scene.items) {
+      hide(item.id);
       const cells = footprint(item);
       total.push(0);
       for (let i = 0; i < cells.length; i += 2) {
@@ -37,6 +49,7 @@ test("the same seed gives the same picture, another seed another one, and enough
       }
       assert.ok(item.size > 100, "large enough to select");
     }
+    hide(scene.items.length);
     const seen = total.map(() => 0);
     for (const item of top.values()) seen[item]++;
     seen.forEach((n, i) => assert.ok(n / total[i] >= 0.4, `${id} ${scene.items[i].design.name}: ${n / total[i]}`));

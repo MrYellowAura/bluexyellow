@@ -1,4 +1,4 @@
-/** The ten pictures: number of objects, drawing style and colours. */
+/** All pictures: ten piles of objects and the scenes. Number of objects, drawing style and colours. */
 import toys from "./objects/toys.js";
 import picnic from "./objects/picnic.js";
 import sea from "./objects/sea.js";
@@ -8,6 +8,9 @@ import wizard from "./objects/wizard.js";
 import city from "./objects/city.js";
 import socks from "./objects/socks.js";
 import { readDesigns } from "./shapes.js";
+import { SCENES } from "./scenes/index.js";
+import { readStage } from "./scenes/build.js";
+import { COLORS } from "./scenes/colors.js";
 
 const bright = { r: "#e8493f", o: "#f58a2c", y: "#ffcb3d", g: "#53b365", b: "#3f8fe0", v: "#8a5fd0", p: "#f58fb4", n: "#9a6240", w: "#fffaf0", k: "#38304a", s: "#aab4c4", t: "#f3cfa0" };
 const all = [toys, picnic, sea, kitchen, market, wizard, city].join("\n");
@@ -38,9 +41,18 @@ export const MAPS = {
   ink: { name: "Ink Chaos", stars: 5, count: 230, style: "ink", size: 1.26, turn: 45, hues: "rogbv", colorless: true, designs: without(all, /^(marbles|napkin|frisbee|gold coins|broken egg|carpet|star block|blanket)\|/), colors: bright },
   white: { name: "White on White", stars: 5, count: 250, style: "white", size: 1.28, turn: 60, hues: "rogbv", colorless: true, designs: without(all, /^(marbles|napkin|frisbee|sunken plate|plate|blanket|vinyl record|gold coin|dice)\|/), colors: bright }
 };
+/** The scenes. `ink: true` is the black and white version of another scene. */
+for (const [id, s] of Object.entries(SCENES))
+  MAPS[id] = { name: s.name, stars: s.stars, count: s.count, unit: s.unit, style: s.ink ? "pencil" : "soft", size: 1, turn: 4, hues: "roygbvp", colorless: !!s.ink, colors: COLORS, designs: s.designs, stage: s };
 const read = new Map();
 /** Read only when the map is used. @returns {import("./shapes.js").Design[]} */
 export function designsOf(id) {
-  if (!read.has(id)) read.set(id, readDesigns(MAPS[id].designs));
+  if (!read.has(id)) read.set(id, readDesigns(typeof MAPS[id].designs === "function" ? MAPS[id].designs() : MAPS[id].designs));
   return read.get(id);
+}
+const stages = new Map();
+/** The fixed parts of a scene: background, props and zones. Read only when it is used. */
+export function stageOf(id) {
+  if (!stages.has(id)) stages.set(id, readStage(MAPS[id].stage));
+  return stages.get(id);
 }

@@ -2,7 +2,7 @@ export default {
   id: "pass-drawing",
   name: "Pass the Drawing",
   description: "Start a drawing, swap, and continue what your friend began.",
-  version: "1.0.0",
+  version: "1.1.0",
   players: 2,
   type: "creative",
   minutes: [4, 15],

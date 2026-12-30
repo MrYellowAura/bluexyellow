@@ -1,8 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { pair } from "../helpers.js";
-import { PAINTINGS, LEVELS, exampleSvg } from "../../docs/games/paint-together/paintings/index.js";
-import { apply, newState, cleanTitle, taskOf, TITLE_MAX } from "../../docs/games/paint-together/rules.js";
+import { PAINTINGS, LEVELS, paintingsFor, exampleSvg } from "../../docs/games/paint-together/paintings/index.js";
+import { apply, newState, cleanTitle, taskOf, canFlip, TITLE_MAX } from "../../docs/games/paint-together/rules.js";
 import { createLogic } from "../../docs/games/paint-together/logic.js";
 import { createGameApi } from "../../docs/js/shared/game-api.js";
 import { encode } from "../../docs/js/shared/drawing/marks.js";
@@ -85,4 +85,19 @@ test("wrong messages change nothing", () => {
   assert.equal(send("host", "agree", { title: "Another title" }), s, "nobody agrees to a title that was not visible");
   assert.equal(cleanTitle("\u202eabc\n<b>" + "x".repeat(99)).length, TITLE_MAX);
   assert.deepEqual([0, 1].map((step) => ["host", "guest"].map((p) => PAINTINGS[0].steps[step].indexOf(taskOf(PAINTINGS[0], step, p)))), [[0, 1], [1, 0]], "the kinds of tasks are swapped");
+});
+
+test("LOCKED: ten paintings for two, and everybody keeps one part in all steps", () => {
+  const duo = paintingsFor("duo"), { p, game, state } = start("duo");
+  assert.ok(duo.length >= 10 && duo.every((x) => x.duo && paintingsFor(x.level).includes(x)));
+  for (const x of duo) for (let step = 0; step < x.steps.length; step++) for (const flip of [false, true]) {
+    assert.equal(taskOf(x, step, "host", flip), x.steps[step][Number(flip)]); assert.equal(taskOf(x, step, "guest", flip), x.steps[step][1 - Number(flip)]);
+  }
+  game("host").pick("snail-post"); p.deliver(); assert.equal(state("host").phase, "pick", "not a painting for two");
+  game("host").pick(duo[0].id); p.deliver();
+  game("guest").flip(); p.deliver(); assert.deepEqual([state("host").flip, state("guest").flip], [true, true]);
+  game("host").flip(); game("guest").flip(); p.deliver(); assert.deepEqual(state("host"), state("guest")); assert.equal(state("host").flip, false, "two presses at once count once");
+  line(game("host"), "h1"); p.deliver(); assert.equal(canFlip(state("host")), false);
+  const before = state("host"); game("guest").flip(); p.deliver(); assert.equal(state("host"), before, "not after the first line");
+  for (const w of ["host", "guest"]) game(w).want("next"); p.deliver(); assert.deepEqual([state("guest").step, state("guest").from], [1, 1]);
 });

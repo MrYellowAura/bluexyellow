@@ -12,9 +12,9 @@ The goal: a new agent can understand the project from here **without reading all
 |---|---|
 | **Name** | Sunflowers and Dolphins (until 0.2.0 the working title was "Duo Arcade") |
 | **What it is** | A website for a couple, who connect once and play many games. Brand: `BRAND.md` |
-| **Website version** | 0.3.0 (in `docs/js/config.js` and `package.json`) |
+| **Website version** | 0.4.0 (in `docs/js/config.js` and `package.json`) |
 | **GitHub Pages address** | https://mryellowaura.github.io/bluexyellow/ (`publicUrl` in `docs/js/config.js`), published from `main`, folder `/docs` |
-| **Current task** | `PROMPT.md`: steps 1 to 10 are done, except: **step 8 stops at 8 paintings until the owner approves them** (then 120 more), and step 4, the owner's test with a friend on a different Wi-Fi |
+| **Current task** | `PROMPT.md`: steps 1 to 10 are done, except: **step 8 stops at 18 paintings (8 for approval, 10 for two) until the owner decides about the other 110**, and step 4, the owner's test with a friend on a different Wi-Fi |
 
 ---
 
@@ -38,11 +38,11 @@ Status: **Planned**, **In progress**, **Playable** or **Finished**.
 
 | Game | Status | Version | Folder |
 |---|---|---|---|
-| Number Hunt | Playable | 1.0.0 | `docs/games/number-hunt/` |
-| Hide & Seek Mess | Playable, 10 pictures | 1.0.0 | `docs/games/hide-seek/` |
-| Secret Sentence | Playable | 1.0.0 | `docs/games/secret-sentence/` |
-| Pass the Drawing | Playable, 100 themes | 1.0.0 | `docs/games/pass-drawing/` |
-| Paint Together | In progress: complete game, **8 of 128 paintings, waiting for approval** | 1.0.0 | `docs/games/paint-together/` |
+| Number Hunt | Playable | 1.1.0 | `docs/games/number-hunt/` |
+| Hide & Seek Mess | Playable, 25 pictures: 10 scenes, 5 black and white, 10 messy piles | 1.1.0 | `docs/games/hide-seek/` |
+| Secret Sentence | Playable | 1.1.0 | `docs/games/secret-sentence/` |
+| Pass the Drawing | Playable, 100 themes | 1.1.0 | `docs/games/pass-drawing/` |
+| Paint Together | In progress: complete game, **18 of 128 paintings (10 of them for two)** | 1.1.0 | `docs/games/paint-together/` |
 
 ---
 
@@ -71,7 +71,11 @@ Also in the API: `memory.get/set` (one small value per game, kept in this tab un
 
 **Drawing.** `shared/drawing/marks.js` is the picture as data (pure, tested): lines with ID, player, layer and points. A line gets its place in the order when its `end` message arrives, so both devices build the same picture. `brushes.js` paints one line, `board.js` shows the log and sends pen movements about 25 times per second, `tools.js` is the tool box, `gallery.js` shows a finished picture. The page is always 1200 x 900, on every device. Your own line is visible at once and replaced when the host confirms it. Every 30 lines the board keeps a copy, so undo does not repaint everything. Layers: in Pass the Drawing one per round (the eraser touches only its own player's), in Paint Together only one. A drawing game sets `lazySave: true`: the host then saves every 2 s and at each pause, not after each message. Limit: 2 million characters per picture.
 
-**Paintings.** Data in `docs/games/paint-together/paintings/`. The guide of a task is the outline of the same shapes that make the example (`class="x"` leaves a shape out).
+**Paintings.** Data in `docs/games/paint-together/paintings/`. The guide of a task is a glowing area made from the same shapes as the example (`glow.js`): darker shapes glow more, contours are solid, the other player's area has stripes. It compares the page with a copy from the start of the step (`state.from` lines), so the glow disappears where somebody painted, comes back after undo, and is never a part of the picture. `duo: true`: each player keeps one part in all steps; `flip` swaps the parts before the first line.
+
+**Scenes of Hide & Seek.** `scenes/` holds composed pictures: `things.js` and `cast.js` (objects, people, animals), `build.js` (places and background pieces), one file per scene. `layout.js` places every object in its zone (table, shelf, ground, sky) and orders them by depth; props such as tables count as covering. The pencil versions use the same scene without colours.
+
+**Settings with pictures.** An option in a manifest can have `group` and `picture`; the lobby then shows small pictures in groups.
 
 **Phone.** Below 900 px width the bar has two rows. Below 480 px **height** (a turned phone) it has one row, the tools stand beside the picture and the chat is a narrow column.
 
@@ -98,8 +102,9 @@ Also in the API: `memory.get/set` (one small value per game, kept in this tab un
 | Add a game | `node tools/new-game.js <game-id>`, then one line in `docs/games/registry.js` |
 | Redraw a menu card | `node tools/<game-id>-card.js` |
 | Change the logo or icons | `docs/js/brand/art.js`, then `node tools/brand.js` |
-| Look at all paintings and guides | `node tools/painting-sheets.js`, then `screenshots/paintings-*.png` |
-| Add a painting | one entry in `docs/games/paint-together/paintings/{easy,medium,hard}.js`; the format is explained in `easy.js` |
+| Redraw the small pictures of the Hide & Seek maps | `node tools/hide-seek-card.js` (after changing a map) |
+| Look at all paintings and guides | `node tools/painting-sheets.js` (add `duo` for the paintings for two), then `screenshots/paintings-*.png` |
+| Add a painting | one entry in `docs/games/paint-together/paintings/{easy,medium,hard,duo}.js`; the format is explained in `easy.js` |
 | Back up player data | http://localhost:3000/api/export, or copy `data/` |
 | Publish | push to GitHub; Settings > Pages > branch, `/docs` |
 | New website version | change it in `docs/js/config.js` **and** `package.json` (a test compares them) |
@@ -142,6 +147,8 @@ New format: raise `DATA_VERSION` in `server/database.js` and add a function to `
 | Technical names keep `duo-arcade` (storage keys, room prefix, server check) | Renaming them would lose saved names and settings, and break connections |
 | Rock Paper Scissors and the red and green of "Who drew what" were not themed | The owner said that the theme is only for the website, not for games |
 | Dark mode stays, as the sea at night | It existed before, and follows the device |
+| The games got new colours in 0.4.0 | The owner asked for cuter games. The website theme still does not reach them |
+| Hide & Seek has 25 maps, although a **[LOCKED]** rule said 10 | The owner asked for at least 10 more, and black and white versions |
 | No library for browser tests | `tools/browser.js` controls the installed Chrome |
 
 ---
@@ -154,7 +161,7 @@ New format: raise `DATA_VERSION` in `server/database.js` and add a function to `
 - Only Chrome was tested. Firefox and Safari were not. In another browser, soft edges can differ by a few pixels, so a **Fill** could cover a slightly different area on the two devices.
 - If the host closes the tab (not a refresh), the lobby is lost. The guest keeps waiting until they press Leave.
 - The player who starts Number Hunt has a small advantage (first to find wins is **[LOCKED]**).
-- Only 8 of the 128 paintings exist. The other 120 wait for the owner's approval of the style.
+- Only 18 of the 128 paintings exist. The others wait for the owner's decision about the style.
 - Number Hunt needs a little scrolling on a turned phone.
 
 **Ideas for later (do not build without a request):**
@@ -214,3 +221,14 @@ New format: raise `DATA_VERSION` in `server/database.js` and add a function to `
 **Tested:** `npm test` (90 pass). All ten browser parts and `public`, with a laptop window and a phone-sized window, including choosing, refusing, cancelling and accepting a swap. Screenshots of the website screens on both sizes. 20 pictures of the five games and the title of Rock Paper Scissors (laptop light, phone dark) are identical to 0.2.0, pixel by pixel
 **Not tested / problems:** two different networks, a real phone, Firefox, Safari, sound by ear
 **Next:** the owner looks at the brand, and at the 8 paintings (still waiting for approval)
+
+---
+
+### 0.4.0 - 2026-12-30 - Cuter games, 15 more hiding pictures, paintings for two
+**Added:** Hide & Seek: ten composed scenes and five of them in black and white, small pictures in the settings, a magnifying glass with eyes. Paint Together: ten paintings for two, swapping parts, a small heart that fills as a part is painted
+**Changed:** Paint Together: glowing areas instead of dashed outlines; "For two" is the first choice in its settings; pastel studio. Secret Sentence: chocolate tiles on a picnic cloth instead of wood and felt. Hide & Seek: soft lilac frame instead of a dark one. Number Hunt and Pass the Drawing: rounder shapes and soft patterns. Three new menu cards. Settings can show options with pictures in groups. The garden scene is the first choice of Hide & Seek
+**Not changed:** rules of the games (except the additions above), connection, saved data
+**Files:** `docs/games/*`, `docs/js/shared/{settings,drawing/board}.js`, `docs/js/lobby/game-list.js`, `docs/js/app/screens-lobby.js`, `docs/css/lobby.css`, `tools/`, `tests/`
+**Tested:** `npm test` (91 pass). All ten browser parts and `public`, laptop window with a phone-sized window. Every map with three seeds: nothing overlaps too much, also behind tables. The glow disappears where somebody paints and returns after undo. All scenes, the paintings for two and the main screens of each game were looked at. First page 290 KB, all files of Hide & Seek together about 580 KB
+**Not tested / problems:** two different networks, a real phone (also the speed of the glow there), Firefox, Safari, sound by ear
+**Next:** the owner decides about the other 110 paintings

@@ -67,6 +67,8 @@ export default {
 };
 ```
 
+An option can also be `{ value, label, group, picture }`. `group` puts options together under a heading, and `picture` is a small picture (240 x 160) in the folder of the game.
+
 The lobby creates the card and settings screen from this file.
 
 **`index.js`**

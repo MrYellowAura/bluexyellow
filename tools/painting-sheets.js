@@ -1,10 +1,12 @@
-/** Draws picture sheets of all paintings and all steps with their guides. Run: node tools/painting-sheets.js */
-import { PAINTINGS, exampleSrc, guideSvg } from "../docs/games/paint-together/paintings/index.js";
+/** Draws picture sheets of all paintings and all steps with the outlines of both tasks. Run: node tools/painting-sheets.js */
+import { PAINTINGS as ALL, exampleSrc, areaSvg } from "../docs/games/paint-together/paintings/index.js";
 import { openBrowser, sleep } from "./browser.js";
 
+/** Add "duo" to draw only the paintings for two. */
+const PAINTINGS = process.argv[2] === "duo" ? ALL.filter((p) => p.duo) : ALL;
 const src = (svg) => "data:image/svg+xml," + encodeURIComponent(svg);
 /** The outlines of a task in one colour. */
-const outline = (shapes, color) => src(guideSvg(shapes).replace(">", `><style>*{fill:none;stroke:${color};stroke-width:7;opacity:1}.x,.x *{display:none}</style>`));
+const outline = (shapes, color) => src(areaSvg(shapes).replace(/<style>.*?<\/style>/, `<style>*{fill:none;stroke:${color};stroke-width:7;opacity:1}.x,.x *{display:none}</style>`));
 const browser = await openBrowser();
 const files = [];
 for (let i = 0; i < PAINTINGS.length; i += 4) {
@@ -14,7 +16,7 @@ for (let i = 0; i < PAINTINGS.length; i += 4) {
   await page.run(`(() => { document.body.innerHTML = ${JSON.stringify(rows)}; Object.assign(document.body.style, { margin: "5px", background: "#777", display: "grid", gridTemplateColumns: "repeat(7, 1fr)", gap: "6px" });
     for (const d of document.querySelectorAll("div")) d.style.position = "relative"; for (const m of document.images) { m.style.width = "100%"; m.style.display = "block"; if (m.previousSibling) { m.style.position = "absolute"; m.style.top = "0"; } } })()`);
   await sleep(1200);
-  files.push(new URL(`../screenshots/paintings-${i / 4 + 1}.png`, import.meta.url).pathname);
+  files.push(new URL(`../screenshots/paintings-${process.argv[2] ?? "all"}-${i / 4 + 1}.png`, import.meta.url).pathname);
   await page.picture(files.at(-1));
 }
 browser.close();

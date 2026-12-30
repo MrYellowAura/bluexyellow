@@ -20,6 +20,7 @@ export function createLogic(api, onState, onCursor = () => {}) {
     state: newState(api.settings),
     like(id) { api.send("like", { id }); },
     pick(id) { api.send("pick", { id }); },
+    flip() { api.send("flip", { flip: !logic.state.flip }); },
     draw(data) { api.send("draw", data); },
     want(want) { api.send("want", { step: logic.state.step, want }); },
     title(title) { api.send("title", { title }); },

@@ -3,7 +3,8 @@
  * for painting, for selecting, and for measuring how much of an object is visible.
  *
  * @typedef {{color:string, path:string, width:number, inside:(x:number,y:number)=>boolean}} Part   width 0 = filled
- * @typedef {{name:string, tags:string, parts:Part[], mask:Uint8Array, colors:string[]}} Design
+ * @typedef {{name:string, tags:string, parts:Part[], mask:Uint8Array, colors:string[], size:number, place:string, foot:number, stand:[number,number]}} Design
+ *   Only for scenes: size compared with other objects, places where it may stand, its lowest point, and the left and right end of that point
  */
 export const GRID = 25;                 // the mask has 25 x 25 cells of 4 units
 const CELL = 100 / GRID;
@@ -44,7 +45,7 @@ function nearLine(p, x, y, distance) {
 }
 
 /** @returns {Part} */
-function part(text) {
+export function part(text) {
   const [color, kind, ...rest] = text.trim().split(/\s+/);
   const v = rest.map(Number);
   if (kind === "c" || kind === "e") {
@@ -64,7 +65,7 @@ function part(text) {
 
 /** @returns {Design} */
 export function design(text) {
-  const [name, tags, shapes] = text.split("|");
+  const [name, tags, shapes, size = 1, place = ""] = text.split("|");
   const parts = shapes.split(";").map(part);
   const mask = new Uint8Array(GRID * GRID), top = {};
   let count = 0;
@@ -75,6 +76,9 @@ export function design(text) {
   }
   // Colours that cover at least a tenth of the object, the largest first.
   const colors = Object.keys(top).filter((c) => top[c] >= count / 10).sort((a, b) => top[b] - top[a]);
-  return { name: name.trim(), tags, parts, mask, colors };
+  let foot = GRID - 1;
+  while (foot > 0 && !mask.subarray(foot * GRID, (foot + 1) * GRID).some(Boolean)) foot--;
+  const low = Array.from({ length: GRID }, (_, x) => x).filter((x) => [0, 1, 2, 3].some((up) => mask[Math.max(0, foot - up) * GRID + x]));
+  return { name: name.trim(), tags, parts, mask, colors, size: Number(size), place: place.trim(), foot: (foot + 1) * CELL - 50, stand: [low[0] * CELL - 50, (low.at(-1) + 1) * CELL - 50] };
 }
 export const readDesigns = (text) => text.trim().split("\n").map(design);

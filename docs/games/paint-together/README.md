@@ -13,7 +13,7 @@ One painting, two painters, live and step by step.
 - **[DEFAULT]** A new title needs both to agree again.
 
 ## Paintings
-The goal is **128**: 40 easy, 48 medium, 40 hard, in 16 styles with 8 each. Now there are **8 for approval**, each in another style.
+The goal is **128**: 40 easy, 48 medium, 40 hard, in 16 styles with 8 each. Now there are **18**: 8 for approval, each in another style, and 10 for two.
 
 | Painting | Style | Level | Steps |
 |---|---|---|---|
@@ -25,16 +25,26 @@ The goal is **128**: 40 easy, 48 medium, 40 hard, in 16 styles with 8 each. Now 
 | Deer in the Paper Woods | Paper cut | medium | 4 |
 | The Lighthouse That Flew Away | Fantasy | hard | 6 |
 | Lemons Wait for Rain | Still life | hard | 5 |
+| For two: Kitten Hugs Panda; Cocoa Loves Cookie | Cute cartoon | easy | 3 |
+| For two: One Umbrella, Two Hearts | Watercolour | easy | 4 |
+| For two: Otters Holding Hands | Children's book | easy | 4 |
+| For two: The Dolphin and the Sunflower | Fantasy | medium | 4 |
+| For two: Two Swans, One Heart | Watercolour | medium | 4 |
+| For two: A Letter Between Two Balloons | Children's book | medium | 5 |
+| For two: Butterfly of Two Worlds | Fantasy | hard | 5 |
+| For two: The Tree of Two Seasons | Paper cut | hard | 5 |
+| For two: Sun and Moon Share a Blanket | Night and day | hard | 5 |
 
-A painting is only data: `paintings/easy.js` explains the format. The guide is the outline of the same shapes that make the example, so the two always fit. `node tools/painting-sheets.js` draws picture sheets of all examples and steps into `screenshots/`.
+A painting is only data: `paintings/easy.js` explains the format. The guide is made from the same shapes as the example, so the two always fit. **For two** (`duo.js`, `duo: true`): each player keeps one part until the end; before the first line, anybody may swap the parts. `node tools/painting-sheets.js` draws picture sheets of all examples and steps into `screenshots/`.
 
 ## Files
-`paintings/` examples and guides · `rules.js` pure rules · `logic.js` messages and cursor · `view.js` choosing, studio and result · drawing tools: `docs/js/shared/drawing/`
+`paintings/` examples and guides · `rules.js` pure rules · `logic.js` messages and cursor · `glow.js` the glowing areas · `view.js` choosing, studio and result · drawing tools: `docs/js/shared/drawing/`
 
 ## Messages
 | Type | Data | Sent by |
 |---|---|---|
 | `like`, `pick` | `{ id }` | guest, host |
+| `flip` | `{ flip }`, before the first line of a painting for two | each player |
 | `draw` | see `js/shared/drawing/marks.js` | each player |
 | `cursor` | `{ x, y }`, at most 10 per second | each player; not part of the state |
 | `want` | `{ step, want: "next" \| "back" \| "" }` | each player |
@@ -44,5 +54,5 @@ A painting is only data: `paintings/easy.js` explains the format. The guide is t
 - **Laugh, talk, surprise:** two painters who disagree about where the lemon goes, and the picture beside the example.
 - **While waiting:** nobody waits; both paint all the time.
 - **Winner:** none. **Endless?** Both decide when a step is over; the host can stop.
-- **Art style:** a calm studio; the painting is the star.
+- **Art style:** a sunny pastel studio; the painting is the star.
 - **Phone or disconnect:** one finger draws, two fingers zoom. A pause finishes open lines and loses nothing.

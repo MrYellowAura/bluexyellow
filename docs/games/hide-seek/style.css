@@ -1,23 +1,27 @@
-/* Hide & Seek Mess: the picture fills the screen; only a slim frame belongs to the game. */
-.game-hide-seek { color-scheme: light; color: #1d2433; background: #1d2433; overflow: hidden; }
+/* Hide & Seek Mess: the picture fills the screen, in a soft lilac frame with dots. */
+.game-hide-seek { color-scheme: light; color: #3a2c4a; background: #dcd0f0; overflow: hidden; }
 .game-hide-seek .hs-page { position: absolute; inset: 0; display: flex; flex-direction: column; }
-.game-hide-seek .zoom { flex: 1; min-height: 0; background: #1d2433; }
-.game-hide-seek .hs-loading { position: absolute; inset: 0; display: grid; place-items: center; color: #fff; font: 800 1.4rem/1 var(--display); pointer-events: none; }
+.game-hide-seek .zoom { flex: 1; min-height: 0; background: radial-gradient(circle, #ebe3f8 5px, transparent 5.5px) 0 0 / 40px 40px, radial-gradient(circle, #ebe3f8 5px, transparent 5.5px) 20px 20px / 40px 40px, #dcd0f0; }
+.game-hide-seek .hs-loading { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 14px; color: #3a2c4a; font: 800 1.4rem/1 var(--display); pointer-events: none; }
 .game-hide-seek .hs-marks, .game-hide-seek .hs-picked { position: absolute; inset: 0; pointer-events: none; }
 
-.game-hide-seek .hs-panel { flex: none; min-height: 72px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px clamp(12px, 3vw, 28px); background: #fff; font-size: 1.05rem; }
+.game-hide-seek .hs-panel { flex: none; min-height: 72px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px clamp(12px, 3vw, 28px); background: #fffaf5; border-top: 5px solid #f7b9c6; font-size: 1.05rem; }
+.game-hide-seek .hs-buddy { flex: none; animation: hs-bob 3s ease-in-out infinite; }
+.game-hide-seek .hs-eyes { animation: hs-peek 5s infinite; }
+@keyframes hs-bob { 50% { transform: rotate(-7deg) translateY(-2px); } }
+@keyframes hs-peek { 0%, 55%, 100% { transform: none; } 62%, 74% { transform: translateX(-3px); } 80%, 92% { transform: translateX(3px); } }
 .game-hide-seek .hs-choice { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .game-hide-seek .hs-choice canvas { width: 58px; height: 58px; object-fit: contain; flex: none; }
 .game-hide-seek .hs-buttons { display: flex; gap: 8px; flex: none; }
-.game-hide-seek .hs-panel .button { --card: #fff; --line: #aeb6c6; --shadow: none; color: #1d2433; }
-.game-hide-seek .hs-panel .button.primary { background: #1d2433; border-color: #1d2433; color: #fff; box-shadow: none; }
+.game-hide-seek .hs-panel .button { --card: #fff; --line: #d9c8e6; --shadow: 0 3px 0 #e4d7ee; color: #3a2c4a; border-radius: 18px; }
+.game-hide-seek .hs-panel .button.primary { background: #a83a6c; border-color: #a83a6c; color: #fff; box-shadow: 0 4px 0 #742348; }
 
 .game-hide-seek .hs-top { position: absolute; top: 10px; left: 10px; right: 10px; display: grid; justify-items: center; gap: 8px; pointer-events: none; }
-.game-hide-seek .hs-news { max-width: 620px; padding: 9px 17px; border-radius: 16px; background: #fff; box-shadow: 0 3px 14px rgb(0 0 0 / 0.35); font-weight: 600; text-align: center; }
+.game-hide-seek .hs-news { max-width: 620px; padding: 9px 19px; border-radius: 20px; background: #fffaf5; box-shadow: 0 0 0 3px #f7b9c6, 0 5px 14px rgb(60 30 80 / 0.35); font-weight: 600; text-align: center; }
 .game-hide-seek .hs-new { animation: hs-drop 0.35s cubic-bezier(0.3, 1.6, 0.5, 1); }
 .game-hide-seek .hs-news em { font-style: normal; text-decoration: underline; text-underline-offset: 3px; }
 .game-hide-seek .hs-hints { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
-.game-hide-seek .hs-hints li { padding: 5px 12px; border-radius: 12px; background: #1d2433; color: #fff; font-size: 0.92rem; font-weight: 600; }
+.game-hide-seek .hs-hints li { padding: 5px 12px; border-radius: 14px; background: #56407a; color: #fff; font-size: 0.92rem; font-weight: 600; }
 .game-hide-seek .hs-word { display: inline-block; padding: 1px 9px; border-radius: 9px; }
 
 /* Blue to red, always with a sign and a word */
@@ -33,7 +37,7 @@
 .game-hide-seek .hs-theirs { border-radius: 10px; }
 .game-hide-seek .hs-flash { z-index: 3; }
 .game-hide-seek .hs-flash::after { content: ""; position: absolute; inset: -8px; border-radius: 50%; border: 4px solid #fff; animation: hs-ring 0.9s 3; }
-.game-hide-seek .hs-home, .game-hide-seek .hs-name { width: auto; height: auto; padding: 7px 13px; margin: 0; border-radius: 12px; background: #1d2433; color: #fff; translate: -50% -50%; }
+.game-hide-seek .hs-home, .game-hide-seek .hs-name { width: auto; height: auto; padding: 7px 13px; margin: 0; border-radius: 14px; background: #56407a; color: #fff; translate: -50% -50%; }
 .game-hide-seek .hs-name { translate: -50% 0; margin-top: 66px; font-size: 19px; }
 .game-hide-seek .hs-host, .game-hide-seek .hs-by-host { background: #b5371f; color: #fff; }
 .game-hide-seek .hs-guest, .game-hide-seek .hs-by-guest { background: #0f6b65; color: #fff; }

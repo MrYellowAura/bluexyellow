@@ -2,12 +2,15 @@
 import easy from "./easy.js";
 import medium from "./medium.js";
 import hard from "./hard.js";
+import duo from "./duo.js";
 
-/** @typedef {{id:string,title:string,style:string,level:"easy"|"medium"|"hard",paper:string,colors:string[],defs?:string,filter?:"wet"|"cut"|"oil",steps:[[string,string],[string,string]][]}} Painting */
+/** @typedef {{id:string,title:string,style:string,level:"easy"|"medium"|"hard",paper:string,colors:string[],defs?:string,filter?:"wet"|"cut"|"oil",steps:[[string,string],[string,string]][], duo?:boolean}} Painting   duo: each player keeps one part until the end */
 /** @type {Painting[]} */
-export const PAINTINGS = [...easy, ...medium, ...hard];
+export const PAINTINGS = [...easy, ...medium, ...hard, ...duo];
 export const paintingOf = (id) => PAINTINGS.find((p) => p.id === id) ?? null;
 export const LEVELS = { easy: { label: "Easy", steps: [3, 4] }, medium: { label: "Medium", steps: [4, 5] }, hard: { label: "Hard", steps: [5, 6] } };
+/** The paintings for a setting. "duo" shows all paintings for two; they are also in the list of their own level. */
+export const paintingsFor = (level) => PAINTINGS.filter((p) => (level === "duo" ? p.duo : p.level === level));
 
 /** Rough edges, paper shadows and visible brushes for the examples. */
 const FILTERS = {
@@ -23,7 +26,7 @@ export function exampleSvg(p, until = p.steps.length) {
   const art = p.steps.slice(0, until).flat().map(([, shapes]) => wrap(shapes)).join("");
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" class="pt-example"><defs>${p.defs ?? ""}${FILTERS[p.filter] ?? ""}</defs><path d="M0 0H1200V900H0Z" fill="${p.paper}"/>${p.filter && !each ? `<g filter="url(#pt-${p.filter})">${art}</g>` : art}</svg>`;
 }
-/** Only outlines; CSS gives them the colour of the player. */
-export const guideSvg = (shapes) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" class="pt-outline">${shapes}</svg>`;
+/** The shapes of a task without shadows and light effects. A colour gradient becomes one plain colour. */
+export const areaSvg = (shapes) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" width="600" height="450"><style>*{opacity:1!important;filter:none!important}</style>${shapes.replace(/(fill|stroke)="url[^"]*"/g, '$1="#999999"')}</svg>`;
 /** The example as the address of a picture. */
 export const exampleSrc = (p, until) => "data:image/svg+xml," + encodeURIComponent(exampleSvg(p, until));

@@ -2,9 +2,9 @@
  * Game settings described in a manifest.
  * @typedef {{
  *   id:string, label:string, help?:string, type:"choice"|"toggle", default:any,
- *   options?:Array<number|string|{value:number|string,label:string}>,
+ *   options?:Array<number|string|{value:number|string,label:string,group?:string,picture?:string}>,
  *   custom?:{min:number,max:number,label:string}
- * }} Setting
+ * }} Setting   group: options with the same group stand together. picture: a small picture, as a path in the folder of the game
  */
 export const optionValue = (o) => (typeof o === "object" ? o.value : o);
 export const optionLabel = (o) => (typeof o === "object" ? o.label : typeof o === "number" ? o.toLocaleString("en-US") : o);

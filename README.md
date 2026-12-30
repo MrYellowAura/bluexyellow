@@ -11,10 +11,10 @@ A website for a couple: connect once and play many games together. The connectio
 | Game | What you do |
 |---|---|
 | **Number Hunt** | Find your friend's secret number first |
-| **Hide & Seek Mess** | Hide in one of many objects, and find your friend |
+| **Hide & Seek Mess** | Hide in one of many objects, and find your friend (25 pictures) |
 | **Secret Sentence** | Uncover your friend's sentence, letter by letter |
 | **Pass the Drawing** | Draw, swap, and continue what your friend began |
-| **Paint Together** | Paint one picture together, live and step by step |
+| **Paint Together** | Paint one picture together, live and step by step; some paintings have one part for each of you |
 
 ## Start it on your laptop (Node.js version)
 

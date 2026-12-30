@@ -2,7 +2,7 @@ export default {
   id: "number-hunt",
   name: "Number Hunt",
   description: "Hide a number in the garden. Dig up your friend's first!",
-  version: "1.0.0",
+  version: "1.1.0",
   players: 2,
   type: "turns",
   minutes: [2, 6],

@@ -1,7 +1,8 @@
 /** Paints the picture. One function for each drawing style; all shapes come from objects/. */
 import { seeded } from "../../js/shared/random.js";
 import { WIDTH, HEIGHT } from "./layout.js";
-import { MAPS } from "./maps.js";
+import { MAPS, stageOf } from "./maps.js";
+import { softItem, softPart } from "./scenes/soft.js";
 
 const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
 const mixed = (a, b, t) => { const x = rgb(a), y = rgb(b); return "#" + x.map((v, i) => Math.round(v + (y[i] - v) * t).toString(16).padStart(2, "0")).join(""); };
@@ -130,8 +131,25 @@ const STYLES = {
       ctx.save(); shadow(ctx, "rgb(38 48 74 / .58)", 4.5 * k, 0.9 * k, 1.8 * k); ink(ctx, p, "#f5f5f3"); ctx.restore();
       if (!p.width) { ctx.strokeStyle = "rgb(90 100 125 / .22)"; ctx.lineWidth = 0.7; ctx.stroke(path(p)); }
     }
-  }
+  },
+  soft: (ctx, parts, color) => softItem(ctx, parts, color, false),
+  pencil: (ctx, parts, color) => softItem(ctx, parts, color, true)
 };
+/** A soft shadow where an object of a scene stands. */
+function standing(ctx, item, bw) {
+  if (item.air) return;
+  const k = item.size / 100, [a, b] = item.design.stand, half = ((b - a) / 2) * k + 5, x = item.x + ((a + b) / 2) * k * (item.flip ? -1 : 1), y = item.y + item.design.foot * k - 3;
+  ctx.save(); ctx.translate(x + half * 0.12, y); ctx.scale(half * 1.18, Math.max(7, half * 0.26));
+  const g = ctx.createRadialGradient(0, 0, 0.35, 0, 0, 1); g.addColorStop(0, bw ? "rgb(20 20 28 / .34)" : "rgb(52 26 58 / .4)"); g.addColorStop(1, "rgb(52 26 58 / 0)");
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, 1, 0, 7); ctx.fill(); ctx.restore();
+}
+/** The fixed parts of a scene. Colours are written as #rrggbb or as a key. */
+function paintParts(ctx, parts, map, line) {
+  const { colors, style } = MAPS[map];
+  ctx.save(); ctx.lineCap = ctx.lineJoin = "round";
+  for (const p of parts) softPart(ctx, p, colors[p.color] ?? p.color.slice(0, 7), { bw: style === "pencil", line: p.color.length > 7 ? 0 : line, flat: p.color.length > 7 });
+  ctx.restore();
+}
 
 const GROUND = {
   toys(ctx, r) { fill(ctx, "#f3d9a4"); for (let y = 0; y < HEIGHT; y += 100) { ctx.fillStyle = (y / 100) % 2 ? "#ecca8d" : "#f0d29a"; ctx.fillRect(0, y, WIDTH, 100); ctx.fillStyle = "#dcb675"; ctx.fillRect(0, y, WIDTH, 3); for (let i = 0; i < 4; i++) ctx.fillRect(r() * WIDTH, y, 3, 100); } },
@@ -168,12 +186,18 @@ function paintItem(ctx, item, map) {
  */
 export async function paintScene(scene, stopped = () => false) {
   const picture = canvas(WIDTH, HEIGHT), ctx = picture.getContext("2d");
-  GROUND[scene.map](ctx, seeded("ground " + scene.map));
+  const stage = MAPS[scene.map].stage && stageOf(scene.map), bw = MAPS[scene.map].style === "pencil";
+  const props = (id) => { for (const p of scene.props ?? []) if (p.before === id) paintParts(ctx, p.parts, scene.map, 3.5); };
+  if (stage) paintParts(ctx, stage.back, scene.map, 2.6); else GROUND[scene.map](ctx, seeded("ground " + scene.map));
   let start = performance.now();
   for (const item of scene.items) {
+    props(item.id);
+    if (stage) standing(ctx, item, bw);
     paintItem(ctx, item, scene.map);
     if (performance.now() - start > 24) { await new Promise((done) => setTimeout(done)); start = performance.now(); if (stopped()) return picture; }
   }
+  props(scene.items.length);
+  if (stage?.light && !bw) stage.light(ctx, WIDTH, HEIGHT);
   if (scene.map === "wizard") {
     const g = ctx.createRadialGradient(WIDTH / 2, HEIGHT / 2, 60, WIDTH / 2, HEIGHT / 2, 1450);
     g.addColorStop(0, "#fff3d2"); g.addColorStop(0.4, "#f3c78c"); g.addColorStop(1, "#c08e78");
@@ -203,7 +227,9 @@ export function createFinder(scene) {
   const half = 2, c = canvas(WIDTH / half, HEIGHT / half), ctx = c.getContext("2d", { willReadFrequently: true });
   ctx.scale(1 / half, 1 / half);
   const code = (id) => [id + 1, ((id + 1) * 7) % 256, 255 - id];
-  for (const item of scene.items) { ctx.save(); place(ctx, item); silhouette(ctx, item.design.parts, `rgb(${code(item.id)})`, 2); ctx.restore(); }
+  const props = (id) => { for (const p of scene.props ?? []) if (p.before === id) silhouette(ctx, p.parts, "#000"); };
+  for (const item of scene.items) { props(item.id); ctx.save(); place(ctx, item); silhouette(ctx, item.design.parts, `rgb(${code(item.id)})`, 2); ctx.restore(); }
+  props(scene.items.length);
   const { data } = ctx.getImageData(0, 0, c.width, c.height);
   const at = (x, y) => {
     x = Math.round(x / half); y = Math.round(y / half);

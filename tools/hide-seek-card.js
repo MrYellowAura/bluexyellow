@@ -1,15 +1,27 @@
-/** Draws the menu card of Hide & Seek Mess from the objects of the game. Run: node tools/hide-seek-card.js */
+/** Draws the menu card and the small pictures of all maps of Hide & Seek Mess, with the painter of the game. Run: node tools/hide-seek-card.js */
 import fs from "node:fs";
-import { makeScene } from "../docs/games/hide-seek/layout.js";
+import { openBrowser } from "./browser.js";
+import { startStaticSite } from "./static-site.js";
 import { MAPS } from "../docs/games/hide-seek/maps.js";
-const scene = makeScene("toys", 77), { colors } = MAPS.toys, f = (n) => String(Math.round(n * 100) / 100);
-let out = "";
-for (const it of scene.items.filter((i) => i.x < 1500 && i.y < 1040)) {
-  const lines = (extra, paint) => it.design.parts.map((p) => { const c = paint ?? colors[it.colors[p.color] ?? p.color];
-    return p.width ? `<path d="${p.path}" fill="none" stroke="${c}" stroke-width="${p.width + extra}"/>` : `<path d="${p.path}" fill="${c}"${extra ? ` stroke="${c}" stroke-width="${extra}"` : ' stroke="#4a3550" stroke-width="1.300"'}/>`; }).join("");
-  out += `<g transform="translate(${f(it.x)} ${f(it.y)})${it.flip ? " scale(-1 1)" : ""} rotate(${f(((it.flip ? -it.turn : it.turn) * 180) / Math.PI)}) scale(${f(it.size / 100)})">${lines(5, "#4a3550")}${lines(0)}</g>\n`;
-}
-// Two eyes look out of the mess, below a magnifying glass.
-out += `<g transform="translate(715 470)"><path d="M120 128L262 276" stroke="#4a3550" stroke-width="66" stroke-linecap="round"/><path d="M128 136L258 272" stroke="#e8493f" stroke-width="40" stroke-linecap="round"/><circle r="186" fill="#4a3550"/><circle r="168" fill="#ffcb3d"/><circle r="138" fill="#4a3550"/>
-<ellipse cx="-54" cy="-6" rx="46" ry="58" fill="#fff"/><ellipse cx="54" cy="-6" rx="46" ry="58" fill="#fff"/><circle cx="-38" cy="6" r="24" fill="#38304a"/><circle cx="70" cy="6" r="24" fill="#38304a"/><circle cx="-30" cy="-4" r="8" fill="#fff"/><circle cx="78" cy="-4" r="8" fill="#fff"/></g>`;
-fs.writeFileSync(new URL("../docs/games/hide-seek/assets/card.svg", import.meta.url), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 936" width="400" height="260" stroke-linecap="round" stroke-linejoin="round"><path fill="#f3d9a4" d="M0 0h1440v936H0z"/>\n${out}</svg>\n`);
+
+const PORT = 4977, folder = new URL("../docs/games/hide-seek/assets/", import.meta.url);
+await startStaticSite(PORT);
+const browser = await openBrowser(), page = await browser.page("card", { width: 900, height: 600 });
+await page.open(`http://duo.localhost:${PORT}/repo/`);
+const save = (name, url) => fs.writeFileSync(new URL(name, folder), Buffer.from(url.split(",")[1], "base64"));
+/** A part of a map as a picture. */
+const picture = (map, seed, [x, y, w, h], width, height, extra = "") => page.run(`(async () => {
+  const [{ makeScene }, { paintScene }] = await Promise.all([import("./games/hide-seek/layout.js"), import("./games/hide-seek/paint.js")]);
+  const from = await paintScene(makeScene(${JSON.stringify(map)}, ${seed})), c = Object.assign(document.createElement("canvas"), { width: ${width}, height: ${height} }), ctx = c.getContext("2d");
+  ctx.imageSmoothingQuality = "high"; ctx.drawImage(from, ${x}, ${y}, ${w}, ${h}, 0, 0, ${width}, ${height}); ${extra}
+  return c.toDataURL("image/webp", 0.8); })()`);
+fs.mkdirSync(new URL("maps/", folder), { recursive: true });
+for (const id of Object.keys(MAPS)) save(`maps/${id}.webp`, await picture(id, 5, MAPS[id].stage ? [0, 0, 2400, 1600] : [500, 330, 1400, 933], 240, 160));
+// A magnifying glass with two curious eyes.
+const glass = `const g = (c, x, y, a, b = a) => { ctx.fillStyle = c; ctx.beginPath(); ctx.ellipse(x, y, a, b, 0, 0, 7); ctx.fill(); }, l = (c, w) => { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(66, 70); ctx.lineTo(142, 150); ctx.stroke(); };
+  ctx.translate(560, 300); ctx.scale(1.08, 1.08); ctx.lineCap = "round"; l("#4b2f35", 38); l("#ec5a52", 24); g("#4b2f35", 0, 0, 108); g("#ffd152", 0, 0, 98); g("#4b2f35", 0, 0, 80); g("#d9f2fb", 0, 0, 74);
+  for (const x of [-27, 27]) { g("#fff", x, -6, 23, 28); g("#33232e", x + 6, 0, 13, 16); g("#fff", x + 2, -6, 5); } g("#ff9fa2", -44, 32, 12, 8); g("#ff9fa2", 44, 32, 12, 8); ctx.strokeStyle = "#33232e"; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(0, 28, 12, 0.3, 2.84); ctx.stroke();`;
+save("card.webp", await picture("garden", 5, [60, 380, 1680, 1092], 800, 520, glass));
+browser.close();
+console.log("done");
+setTimeout(() => process.exit(), 300);

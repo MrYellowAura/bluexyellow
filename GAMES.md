@@ -29,7 +29,7 @@ Build this as one shared part for every game.
 - Each player **hides by secretly selecting one object** in the picture.
 - Rock Paper Scissors decides who starts. Players then **take turns** searching.
 - On each turn, a player selects one object. **The first to find the other player's object wins.**
-- There are **10 maps** in different themes, each rated from **1 to 5 stars** for difficulty.
+- There are **25 maps** (10 messy piles, 10 composed scenes, and 5 scenes in black and white, one for each number of stars), each rated from **1 to 5 stars** for difficulty.
 
 ### Clues [DEFAULT, host can change]
 Both players see the same picture, so without clues every search is a blind guess. Offer:
@@ -58,6 +58,8 @@ Wrong objects are marked for the player who tried them. Turn time: 20 s, 40 s (d
 | 10 | **White on White** | White paper objects, shadows only | ★★★★★ | 250 |
 
 - Difficulty comes from the number of objects, similar shapes, overlap and colour. Never make objects too small to select.
+**Scenes (added by the owner, 0.4.0):** Garden Picnic ★ 62, Beach Day ★ 66, Cosy Bakery ★★ 96, Camping under the Stars ★★ 98, Farm Morning ★★★ 132, Fun Fair ★★★ 138, Winter Market ★★★★ 172, Rainy Day at Home ★★★★ 178, Fairy Forest ★★★★★ 212, Cat Café ★★★★★ 216. In black and white ("in Pencil"): Garden, Bakery, Farm, Winter, Cat Café.
+
 - Each map has at least **40 different object designs**. Placement changes every match from a shared seed.
 - At least 40% of every object is visible. Everything can be selected on a phone, using zoom and drag.
 - Selecting needs a second tap to confirm, so accidents do not waste a turn.
@@ -104,7 +106,7 @@ Wrong objects are marked for the player who tried them. Turn time: 20 s, 40 s (d
 
 ### Details [DEFAULT]
 - The host picks a painting, or presses **Surprise us** within a difficulty.
-- Each player has their own highlight colour with a soft moving outline and a short instruction, such as "Draw the mountain edge". Highlights can be hidden and are never part of the picture.
+- Each player has their own highlight colour with a soft glowing area (not an outline) that fades where somebody paints, and a short instruction, such as "Draw the mountain edge". Highlights can be hidden and are never part of the picture.
 - Both tasks in a step should take about the same time. Swap the kinds of tasks, so one player does not always get the background.
 - The next step starts when **both** press **Continue**. Going back one step is allowed.
 - A small picture of the finished example can be opened or closed.
@@ -119,6 +121,8 @@ Wrong objects are marked for the player who tried them. Turn time: 20 s, 40 s (d
 | **Easy** | 40 | 3 to 4 |
 | **Medium** | 48 | 4 to 5 |
 | **Hard** | 40 | 5 to 6 |
+
+**Paintings for two (added by the owner, 0.4.0):** one picture from two parts that belong together. Each player keeps their own part in all steps. There are 10, in `paintings/duo.js`; they also belong to a level.
 
 **The 128 paintings: 16 styles with 8 paintings each**
 
@@ -160,7 +164,7 @@ Wrong objects are marked for the player who tried them. Turn time: 20 s, 40 s (d
 - The game cannot check whether a sentence makes sense, so add a friendly note: "Write something your friend can solve!"
 - Keep the alphabet and its rules in a data file, so other languages can be added later.
 
-**Fun:** letters flip like wooden tiles, several matches ring rising notes, and the solved sentence is read across the board with a small wave.
+**Fun:** letters flip like pieces of chocolate, several matches ring rising notes, and the solved sentence is read across the board with a small wave.
 
 ---
 

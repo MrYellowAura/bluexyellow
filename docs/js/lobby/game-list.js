@@ -9,7 +9,7 @@ export async function loadManifests() {
   await Promise.all(games.map(async (id) => {
     try {
       const manifest = (await import(new URL("manifest.js", folder(id)).href)).default;
-      manifests.set(id, { ...manifest, cardUrl: new URL(manifest.card, folder(id)).href });
+      manifests.set(id, { ...manifest, cardUrl: new URL(manifest.card, folder(id)).href, pictureUrl: (path) => new URL(path, folder(id)).href });
     } catch (error) { console.error(`The game "${id}" could not be loaded`, error); }
   }));
 }

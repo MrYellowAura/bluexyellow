@@ -120,3 +120,12 @@
   .meeting .badge { font-size: 64px; }
   .panel { padding: 16px; }
 }
+
+/* Options with small pictures, in groups */
+.choice-groups { flex: 1 1 100%; justify-self: stretch; box-sizing: border-box; width: calc(100% + 12px); max-height: min(430px, 62vh); overflow-y: auto; margin: 8px -6px 0; padding: 0 6px 8px; border-radius: 16px; }
+.choice-groups h3 { position: sticky; top: 0; z-index: 1; margin: 0 -6px 8px; padding: 7px 8px; background: var(--card); font: 700 1rem/1.3 var(--display); }
+.choice-groups > div + div { margin-top: 14px; }
+.choice-groups .choices { display: grid; grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); gap: 10px; }
+.choice.with-picture span { height: 100%; padding: 5px 5px 8px; border-radius: 16px; align-content: start; text-align: center; font-size: 0.88rem; line-height: 1.25; }
+.choice.with-picture img { display: block; width: 100%; height: auto; margin-bottom: 6px; border-radius: 11px; }
+.live-picture { width: 108px; height: auto; border-radius: 12px; }

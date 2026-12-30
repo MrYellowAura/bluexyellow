@@ -31,5 +31,5 @@ The text stays in the owner's tab. It is locked when both are ready and sent in 
 - **While waiting:** you see your own text turn over, letter by letter.
 - **Does the first player win too easily?** A small advantage, decided by Rock Paper Scissors.
 - **Can it be endless?** No. After 26 letters each, everything is open. A player who does nothing can be stopped by the host.
-- **Art style:** wood, felt and paper, with slab letters.
+- **Art style:** a box of chocolates on a picnic cloth. Closed letters are dark chocolate with a heart, open ones are white.
 - **Phone or disconnect:** seven keys in a row, tiles become smaller for long sentences. An unfinished text survives a refresh after "Hide it".

@@ -54,12 +54,12 @@
 .game-number-hunt .nh-line { background: var(--nh-soil); color: #fff; padding: 9px clamp(16px, 5vw, 60px) 12px; }
 .game-number-hunt .nh-possible { text-align: center; font-weight: 650; }
 .game-number-hunt .nh-possible span { font-weight: 800; font-variant-numeric: tabular-nums; }
-.game-number-hunt .nh-track { position: relative; height: 16px; margin-top: 7px; border-radius: 8px; background: #6b4c41; }
-.game-number-hunt .nh-range { position: absolute; inset-block: 0; border-radius: 8px; background: #ffd98a; transition: left 0.5s, width 0.5s; }
+.game-number-hunt .nh-track { position: relative; height: 16px; margin-top: 7px; border-radius: 8px; background: #6b4c41; box-shadow: 0 0 0 3px #a98576; }
+.game-number-hunt .nh-range { position: absolute; inset-block: 0; border-radius: 8px; background: linear-gradient(#ffe7ad, #ffcf74); transition: left 0.5s, width 0.5s; }
 .game-number-hunt .nh-flag { position: absolute; top: -4px; width: 4px; height: 24px; margin-left: -2px; border-radius: 2px; background: #fff; }
 
 /* Desk */
-.game-number-hunt .nh-desk { flex: 1 0 auto; align-content: start; display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 380px) minmax(0, 1fr); gap: 18px; padding: 18px clamp(12px, 3vw, 40px) 22px; background: var(--nh-pink); }
+.game-number-hunt .nh-desk { flex: 1 0 auto; align-content: start; display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 380px) minmax(0, 1fr); gap: 18px; padding: 18px clamp(12px, 3vw, 40px) 22px; background: radial-gradient(circle, #ffe8e9 5px, transparent 5.5px) 0 0 / 44px 44px, radial-gradient(circle, #ffe8e9 5px, transparent 5.5px) 22px 22px / 44px 44px, var(--nh-pink); }
 .game-number-hunt .nh-middle { grid-column: 2; }
 .game-number-hunt .nh-form { display: grid; gap: 7px; }
 .game-number-hunt .nh-label { text-align: center; font: 800 1.15rem/1.25 var(--display); }
@@ -67,10 +67,11 @@
 .game-number-hunt .nh-number:focus { outline: 4px solid #ffd98a; }
 .game-number-hunt .nh-warning { min-height: 1.4em; text-align: center; font-size: 0.92rem; line-height: 1.4; color: var(--nh-berry); font-weight: 600; }
 .game-number-hunt .nh-pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
-.game-number-hunt .nh-key { min-height: 46px; border: 0; border-radius: 16px; background: var(--nh-paper); box-shadow: 0 3px 0 #e9b3b8; font: 700 1.25rem/1 var(--display); }
+.game-number-hunt .nh-key { min-height: 46px; border: 0; border-radius: 22px; background: var(--nh-paper); box-shadow: 0 4px 0 #efb3ba; transition: transform 0.15s; font: 700 1.25rem/1 var(--display); }
 .game-number-hunt .nh-key:active:not(:disabled) { transform: translateY(3px); box-shadow: none; }
+@media (hover: hover) { .game-number-hunt .nh-key:hover:not(:disabled), .game-number-hunt .nh-go:hover:not(:disabled) { transform: translateY(-2px) rotate(-1deg); } }
 .game-number-hunt .nh-lucky { font-size: 1rem; }
-.game-number-hunt .nh-go { min-height: 46px; border: 0; border-radius: 16px; background: var(--nh-berry); color: #fff; box-shadow: 0 3px 0 #752540; font: 800 1.1rem/1 var(--display); }
+.game-number-hunt .nh-go { min-height: 46px; border: 0; border-radius: 22px; transition: transform 0.15s; background: var(--nh-berry); color: #fff; box-shadow: 0 3px 0 #752540; font: 800 1.1rem/1 var(--display); }
 .game-number-hunt .nh-go:active:not(:disabled) { transform: translateY(3px); box-shadow: none; }
 .game-number-hunt .nh-idle .nh-number { border-color: #cfa9b3; }
 .game-number-hunt .nh-wait { text-align: center; padding: 40px 10px; }
@@ -80,7 +81,7 @@
 .game-number-hunt .nh-guesses:last-child { grid-column: 3; }
 .game-number-hunt .nh-guesses h3 { font: 800 1.05rem/1.25 var(--display); }
 .game-number-hunt .nh-list { list-style: none; flex: 1 1 0; min-height: 90px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--nh-soft) transparent; display: grid; align-content: start; gap: 6px; }
-.game-number-hunt .nh-list li { display: flex; align-items: center; gap: 9px; padding: 7px 12px; border-radius: 14px; background: var(--nh-paper); font-variant-numeric: tabular-nums; }
+.game-number-hunt .nh-list li { display: flex; align-items: center; gap: 9px; padding: 7px 14px; border-radius: 20px; background: var(--nh-paper); font-variant-numeric: tabular-nums; }
 .game-number-hunt .nh-list li:first-child { box-shadow: inset 0 0 0 2px var(--nh-ink); }
 .game-number-hunt .nh-count { color: var(--nh-soft); font-size: 0.85rem; min-width: 1.3em; }
 .game-number-hunt .nh-sign { margin-inline-start: auto; font-weight: 800; font-size: 1.15rem; line-height: 1; }

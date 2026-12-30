@@ -5,10 +5,10 @@ import { newCanvas, paintMark, paintFill } from "./brushes.js";
 const KEEP_EVERY = 30, KEEP = 5;
 
 /**
- * @param {{paper?:string, erases?:(mark:object, layer:number)=>boolean}} [o]
+ * @param {{paper?:string, erases?:(mark:object, layer:number)=>boolean, painted?:()=>void}} [o]   painted: called after each change on the canvas
  *   erases: which layers an eraser mark touches. Without it, only its own layer.
  */
-export function createBoard({ paper = "#ffffff", erases = (mark, layer) => mark.layer === layer } = {}) {
+export function createBoard({ paper = "#ffffff", erases = (mark, layer) => mark.layer === layer, painted = () => {} } = {}) {
   const canvas = newCanvas(), ctx = canvas.getContext("2d");
   const seen = newCanvas(), below = newCanvas();       // the finished picture, and one layer while it is erased
   seen.getContext("2d", { willReadFrequently: true });
@@ -68,6 +68,7 @@ export function createBoard({ paper = "#ffffff", erases = (mark, layer) => mark.
     if (!log) return;
     const live = [...Object.values(log.open).filter((m) => !own.has(m.id)), ...own.values()];
     flatten(canvas, live);
+    painted();
   }
   const plan = () => { frame ||= requestAnimationFrame(render); };
 
