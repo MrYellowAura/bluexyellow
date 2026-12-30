@@ -152,13 +152,13 @@ Wrong objects are marked for the player who tried them. Turn time: 20 s, 40 s (d
 - Each player has a board of **26 letters**. On each turn, they choose **one letter**, and every place it appears is shown.
 - A used letter is **disabled**, whether it was right or wrong.
 - **The first to find the other's sentence wins.**
-- The host chooses **One Word**, or **Sentence** with a limit of **64, 128 or 256** characters.
+- The host chooses **One Word**, or **Sentence** with a limit of **9, 18, 27 or 36** letters. Spaces, numbers and signs do not count.
 
 ### Details [DEFAULT]
 - On a turn, a player may choose a letter **or** use **Solve it** to type the full answer. A wrong answer ends the turn.
 - Finding every letter also wins.
 - Only the letters A to Z must be guessed. Capital letters do not matter. Numbers and punctuation are shown from the start.
-- One Word: 3 to 20 letters. Sentence: at least 2 words and 10 letters. Show a live character counter.
+- One Word: 3 to 20 letters. Sentence: at least 2 words and 5 letters. Show a live letter counter.
 - Both players see the length of each other's text before starting. If one is more than twice as long, suggest a change without forcing it.
 - Long sentences wrap between words and stay readable on phones.
 - The game cannot check whether a sentence makes sense, so add a friendly note: "Write something your friend can solve!"

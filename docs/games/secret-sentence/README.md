@@ -6,9 +6,9 @@ Each player hides a word or a sentence. The other uncovers it, letter by letter.
 - **[LOCKED]** Each player secretly writes a word or sentence. An empty tile stands for each letter; spaces stay.
 - **[LOCKED]** On each turn a player chooses one of 26 letters, and every place where it appears is shown. A used letter is disabled, right or wrong.
 - **[LOCKED]** The first to find the other's text wins.
-- **[LOCKED]** The host chooses One Word, or Sentence with at most 64, 128 or 256 characters.
+- **[LOCKED]** The host chooses One Word, or Sentence with at most 9, 18, 27 or 36 letters. Spaces, numbers and signs do not count.
 - **[DEFAULT]** Instead of a letter, a player may solve the complete text. A wrong answer ends the turn. Finding every letter also wins.
-- **[DEFAULT]** One Word: 3 to 20 letters. Sentence: at least 2 words and 10 letters. Numbers and signs are shown from the start. Capital letters, spaces and signs do not matter in a solution.
+- **[DEFAULT]** One Word: 3 to 20 letters. Sentence: at least 2 words and 5 letters. Numbers and signs are shown from the start. Capital letters, spaces and signs do not matter in a solution.
 - **[DEFAULT]** Both see both lengths before starting. If one text is more than twice as long, the game suggests a change, but does not force it.
 - Accents are removed (é becomes e). Other alphabets cannot be used yet; `alphabet.js` is ready for more.
 

@@ -12,7 +12,7 @@ The goal: a new agent can understand the project from here **without reading all
 |---|---|
 | **Name** | Sunflowers and Dolphins (until 0.2.0 the working title was "Duo Arcade") |
 | **What it is** | A website for a couple, who connect once and play many games. Brand: `BRAND.md` |
-| **Website version** | 0.5.0 (in `docs/js/config.js` and `package.json`) |
+| **Website version** | 0.5.1 (in `docs/js/config.js` and `package.json`) |
 | **GitHub Pages address** | https://mryellowaura.github.io/bluexyellow/ (`publicUrl` in `docs/js/config.js`), published from `main`, folder `/docs` |
 | **Current task** | `PROMPT.md`: steps 1 to 10 are done, except: **step 8 stops at 18 paintings (8 for approval, 10 for two) until the owner decides about the other 110**. `NEW_GAMES.md` is done, except the owner's check of `KURDISH_REVIEW.md`. In `PROMPT.md` step 4 is also open: the owner's test with a friend on a different Wi-Fi |
 
@@ -41,7 +41,7 @@ Status: **Planned**, **In progress**, **Playable** or **Finished**.
 |---|---|---|---|
 | Number Hunt | Playable | 1.1.0 | `docs/games/number-hunt/` |
 | Hide & Seek Mess | Playable, 25 pictures: 10 scenes, 5 black and white, 10 messy piles | 1.1.0 | `docs/games/hide-seek/` |
-| Secret Sentence | Playable | 1.1.0 | `docs/games/secret-sentence/` |
+| Secret Sentence | Playable | 1.2.0 | `docs/games/secret-sentence/` |
 | Pass the Drawing | Playable, 100 themes | 1.1.0 | `docs/games/pass-drawing/` |
 | Paint Together | In progress: complete game, **18 of 128 paintings (10 of them for two)** | 1.1.0 | `docs/games/paint-together/` |
 | Same Brain | Playable, 200 English and 200 unchecked Kurdish start words | 1.0.0 | `docs/games/same-brain/` |
@@ -272,3 +272,12 @@ New format: raise `DATA_VERSION` in `server/database.js` and add a function to `
 **Tested:** `npm test` (149 pass). All fifteen browser parts and `public`, laptop window with a phone-sized window: every new game from beginning to end by text only, refresh of both players at its stages, secrets in the real messages, no written answer on the server, all ten games in one lobby without reconnecting, turned phone, phone with half of the height. The main screens of every new game were looked at. First page 309 KB, each new game under 115 KB
 **Not tested / problems:** two different networks, a real phone with a real keyboard, Firefox, Safari, sound by ear. Kurdish words are unchecked
 **Next:** the owner checks `KURDISH_REVIEW.md` and decides about pushing 0.4.0 and 0.5.0, and about the other 110 paintings
+
+---
+
+### 0.5.1 - 2026-12-30 - Secret Sentence: shorter sentences
+**Changed:** by the owner's request, the **[LOCKED]** limits 64, 128 and 256 characters became **9, 18, 27 and 36 letters**. Only the letters A to Z count; spaces, numbers and signs are free, up to twice the limit plus 10 characters in all. First choice: 18. A sentence now needs at least 5 letters instead of 10, because 10 does not fit in 9. One Word is unchanged. 0.4.0 and 0.5.0 were pushed before this
+**Files:** `docs/games/secret-sentence/`, `GAMES.md`, `docs/js/config.js`, `package.json`, `tests/games/secret-sentence.test.js`, `tests/e2e/games.js`
+**Tested:** `npm test` (149 pass), browser parts `secret-sentence` and `all`, screenshots of writing and of 36 letters on a phone-sized window
+**Not tested / problems:** a real phone, two different networks
+**Next:** the owner checks `KURDISH_REVIEW.md` and decides about the other 110 paintings

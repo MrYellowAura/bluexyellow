@@ -6,7 +6,7 @@ import { createLogic } from "../../docs/games/secret-sentence/logic.js";
 import { createGameApi } from "../../docs/js/shared/game-api.js";
 import manifest from "../../docs/games/secret-sentence/manifest.js";
 
-const sentence = { mode: "sentence", limit: 64 }, word = { mode: "word", limit: 64 };
+const sentence = { mode: "sentence", limit: 18 }, word = { mode: "word", limit: 18 };
 
 test("LOCKED: an empty square for each letter, spaces stay, numbers and signs are shown", () => {
   assert.equal(shapeOf("I love you"), "_ ____ ___");
@@ -15,17 +15,20 @@ test("LOCKED: an empty square for each letter, spaces stay, numbers and signs ar
   assert.equal(known("_ ____ ___", [{ letter: "O", places: [3, 8] }]), "_ _O__ _O_");
 });
 
-test("LOCKED: One Word, or Sentence with 64, 128 or 256 characters", () => {
-  assert.deepEqual(manifest.settings[1].options, [64, 128, 256]);
-  const long = "word".repeat(2) + " " + "word".repeat(80);
-  for (const limit of [64, 128, 256]) {
-    assert.equal(problemWith(long.slice(0, limit), { mode: "sentence", limit }), null);
-    assert.ok(problemWith(long.slice(0, limit + 1), { mode: "sentence", limit }));
+test("LOCKED: One Word, or Sentence with 9, 18, 27 or 36 letters", () => {
+  assert.deepEqual(manifest.settings[1].options, [9, 18, 27, 36]);
+  for (const limit of [9, 18, 27, 36]) {
+    const s = { mode: "sentence", limit }, most = "a ".repeat(limit).trim();
+    assert.equal(problemWith(most, s), null, "spaces do not count");
+    assert.equal(problemWith(`${most}!! 7`, s), null, "numbers and signs do not count");
+    assert.equal(problemWith(`${most}b`, s), `Use at most ${limit} letters.`);
+    assert.ok(isShape(shapeOf(most), s) && !isShape(shapeOf(`${most}b`), s), "a friend's device refuses a longer text too");
+    assert.ok(problemWith(`ab cde${"!".repeat(200)}`, s));
   }
   for (const ok of ["cat", "abcdefghijklmnopqrst"]) assert.equal(problemWith(ok, word), null);
   for (const bad of ["ab", "abcdefghijklmnopqrstu", "two words", "a1b", "", null]) assert.ok(problemWith(bad, word), String(bad));
-  for (const bad of ["onelongwordonly", "hi you", "سڵاو چۆنی باشی", "a  double space here", "1234 5678 9012"]) assert.ok(problemWith(bad, sentence), bad);
-  assert.ok(isShape("_ ____ _____", sentence) && !isShape("_ ____ ___", sentence) && !isShape("A ____ ______", sentence) && !isShape(7, sentence));
+  for (const bad of ["onelongwordonly", "I do", "سڵاو چۆنی باشی", "a  double space here", "1234 5678 9012"]) assert.ok(problemWith(bad, sentence), bad);
+  assert.ok(isShape("_ ____", sentence) && !isShape("_ ___", sentence) && !isShape("A ____ ______", sentence) && !isShape(7, sentence));
 });
 
 test("solutions ignore capital letters, spaces, accents and signs; uneven texts are noticed", () => {

@@ -2,7 +2,7 @@ export default {
   id: "secret-sentence",
   name: "Secret Sentence",
   description: "Write a secret for your friend. Uncover theirs, letter by letter.",
-  version: "1.1.0",
+  version: "1.2.0",
   players: 2,
   type: "turns",
   minutes: [4, 12],
@@ -18,6 +18,6 @@ export default {
   ],
   settings: [
     { id: "mode", label: "What do you hide?", type: "choice", default: "sentence", options: [{ value: "word", label: "One Word" }, { value: "sentence", label: "Sentence" }] },
-    { id: "limit", label: "Longest sentence", help: "Characters. One Word always has 3 to 20 letters.", type: "choice", default: 64, options: [64, 128, 256] }
+    { id: "limit", label: "Longest sentence", help: "Letters. Spaces and signs are free. One Word always has 3 to 20 letters.", type: "choice", default: 18, options: [9, 18, 27, 36] }
   ]
 };

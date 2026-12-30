@@ -89,16 +89,16 @@ export const gameParts = {
     const letter = async (page, l) => { await turn(page); await page.click(".ss-key", l); };
     await step("write, compare, change and refresh", async () => {
       await startMatch("Secret Sentence");
-      await host.type(".ss-input", "hi"); await host.sees("at least 2 words");
+      await host.type(".ss-input", "hi"); await host.sees("at least 2 words"); await host.type(".ss-input", "I love our silly games so"); await host.sees("at most 18 letters");
       await host.type(".ss-input", "I love our silly games!"); await sleep(200); await shot(host, "40-sentence-write-laptop");
-      await guest.type(".ss-input", "Ice cream"); await guest.sees("at least 10 letters");
-      await guest.type(".ss-input", "Ice cream for breakfast, lunch and dinner is my plan"); await sleep(200); await shot(guest, "40-sentence-write-phone");
+      await guest.type(".ss-input", "I do"); await guest.sees("at least 5 letters");
+      await guest.type(".ss-input", "I like tea"); await sleep(200); await shot(guest, "40-sentence-write-phone");
       await host.click(".ss-button", "Hide it"); await host.sees("still writing");
       await refreshBoth(t, "document.querySelector('.ss-page')");
-      await guest.type(".ss-input", "Ice cream for breakfast, lunch and dinner is my plan");
+      await guest.type(".ss-input", "I like tea");
       await guest.click(".ss-button", "Hide it"); await host.sees("twice as long"); await sleep(200); await shot(guest, "41-sentence-compare-phone");
-      await guest.click(".ss-button", "Change mine"); await guest.until("document.querySelector('.ss-input').checkVisibility()"); assert.ok((await guest.run("document.querySelector('.ss-input').value")).startsWith("Ice cream"));
-      await guest.type(".ss-input", "Ice cream for breakfast, please"); await guest.click(".ss-button", "Hide it");
+      await guest.click(".ss-button", "Change mine"); await guest.until("document.querySelector('.ss-input').checkVisibility()"); assert.ok((await guest.run("document.querySelector('.ss-input').value")).startsWith("I like tea"));
+      await guest.type(".ss-input", "Ice cream, please"); await guest.click(".ss-button", "Hide it");
       await shot(host, "41-sentence-compare-laptop");
       for (const p of both) await p.click(".ss-button", "Play with these");
       await hostStarts();
@@ -117,16 +117,16 @@ export const gameParts = {
       await letter(guest, "O");
     });
     await step("solving wins, and the result is saved once", async () => {
-      await turn(host); await host.click(".ss-button", "Solve it"); await host.type(".ss-solve .ss-input", "ice cream for breakfast please"); await host.click(".ss-button", "This is it!");
+      await turn(host); await host.click(".ss-button", "Solve it"); await host.type(".ss-solve .ss-input", "ice cream please"); await host.click(".ss-button", "This is it!");
       await sleep(2600); await shot(host, "45-sentence-found-laptop"); await shot(guest, "45-sentence-found-phone");
       await host.sees("You win!", 9000); await guest.sees("wins!"); await shot(guest, "46-sentence-result-phone");
       assert.equal(savedMatches(data).length, 1);
       assert.ok(!fs.readFileSync(path.join(data, "players.json"), "utf8").includes("cream"));
     });
-    await step("One Word, and 256 characters on a phone", async () => {
-      await host.click("button", "Change settings"); await host.click(".choice", "256"); await guest.sees("256");
+    await step("One Word, and 36 letters on a phone", async () => {
+      await host.click("button", "Change settings"); await host.click(".choice", "36"); await guest.sees("36");
       for (const p of both) await p.click("button", "Ready");
-      const long = "The quick brown fox jumps over the lazy dog, and then it sleeps under a big old tree until the evening. ".repeat(3).slice(0, 250).trim();
+      const long = "My quick brown fox jumps over a very lazy dog";
       for (const p of both) { await p.type(".ss-input", long); await p.click(".ss-button", "Hide it"); }
       for (const p of both) await p.click(".ss-button", "Play with these");
       await letter(guest, "E"); await sleep(1500); await shot(guest, "47-sentence-long-phone");

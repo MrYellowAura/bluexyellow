@@ -2,7 +2,7 @@
 import { h, fill, nameOf, inText } from "../../js/shared/dom.js";
 import { other } from "../../js/shared/turns.js";
 import { ALPHABET } from "./alphabet.js";
-import { problemWith, shapeOf, countLetters, maxLength, known, isUneven } from "./rules.js";
+import { problemWith, shapeOf, countLetters, maxLetters, maxLength, known, isUneven } from "./rules.js";
 
 /** @param {object} api @param {{write:Function,change:Function,ready:Function,letter:Function,solve:Function}} actions */
 export function createView(api, actions) {
@@ -24,8 +24,9 @@ export function createView(api, actions) {
   const text = () => ALPHABET.clean(input.value);
   function check() {
     const value = text(), wrong = value ? problemWith(value, api.settings) : null;
-    counter.textContent = `${value.length} / ${limit}`;
-    counter.classList.toggle("ss-over", value.length > limit);
+    const letters = countLetters(value), most = maxLetters(api.settings);
+    counter.textContent = `${letters} / ${most} letters`;
+    counter.classList.toggle("ss-over", letters > most);
     problem.textContent = wrong ?? "";
     save.disabled = !value || !!wrong || paused;
     fill(preview, value && !wrong && board(shapeOf(value), "ss-tiny"));

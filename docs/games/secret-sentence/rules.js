@@ -15,7 +15,7 @@ import { firstTurn, nextTurn, other, extendTurn } from "../../js/shared/turns.js
 import { ALPHABET } from "./alphabet.js";
 
 export const WORD = { min: 3, max: 20 };
-export const SENTENCE = { words: 2, letters: 10 };
+export const SENTENCE = { words: 2, letters: 5 };
 const both = (x) => x.host && x.guest;
 const isLetter = (c) => ALPHABET.letters.includes(c);
 
@@ -26,7 +26,10 @@ export const newState = (settings) => ({
 });
 
 export const countLetters = (text) => [...ALPHABET.upper(text)].filter(isLetter).length;
-export const maxLength = (settings) => (settings.mode === "word" ? WORD.max : settings.limit);
+/** The most letters a text may have. Spaces, numbers and signs do not count. */
+export const maxLetters = (settings) => (settings.mode === "word" ? WORD.max : settings.limit);
+/** The most characters of any kind, so that signs cannot make a text endless. */
+export const maxLength = (settings) => (settings.mode === "word" ? WORD.max : settings.limit * 2 + 10);
 
 /** What is wrong with this text? Null when it can be used. @returns {string|null} */
 export function problemWith(text, settings) {
@@ -34,7 +37,8 @@ export function problemWith(text, settings) {
   if (text !== ALPHABET.clean(text)) return "Remove extra spaces.";
   const strange = [...ALPHABET.upper(text)].find((c) => !isLetter(c) && !ALPHABET.open.test(c));
   if (strange) return `Only the letters A to Z, numbers and simple signs can be used. Remove "${strange}".`;
-  if (text.length > maxLength(settings)) return `Use at most ${maxLength(settings)} characters.`;
+  if (countLetters(text) > maxLetters(settings)) return `Use at most ${maxLetters(settings)} letters.`;
+  if (text.length > maxLength(settings)) return "Use fewer numbers and signs.";
   if (settings.mode === "word") {
     if (!/^[A-Za-z]*$/.test(text)) return "Write one word, with letters only.";
     return text.length < WORD.min ? `Use at least ${WORD.min} letters.` : null;
