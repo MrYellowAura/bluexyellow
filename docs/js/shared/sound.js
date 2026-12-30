@@ -66,15 +66,23 @@ const SOUNDS = {
   down: () => note(500, 0, 0.3, { type: "triangle", slide: 0.5, volume: 0.18 }),
   dig: () => { noise(0, 0.12, 700); noise(0.13, 0.14, 500); },
   whoosh: () => noise(0, 0.3, 1600, 0.12),
+  tap: () => note(680, 0, 0.06, { type: "triangle", volume: 0.1 }),
+  /** Rising notes: `step` 0, 1, 2 … */
+  tile: (step = 0) => note(440 * 2 ** ([0, 2, 4, 7, 9][step % 5] / 12 + Math.floor(step / 5)), 0, 0.22, { type: "triangle", volume: 0.15 }),
+  wood: () => { noise(0, 0.06, 900, 0.22); note(190, 0, 0.09, { type: "triangle", volume: 0.16 }); },
+  paper: () => { noise(0, 0.22, 2600, 0.1); noise(0.16, 0.3, 1900, 0.12); },
+  stamp: () => { noise(0, 0.07, 300, 0.4); note(120, 0, 0.12, { volume: 0.25 }); },
+  heat: (level = 0) => note([220, 277, 349, 466, 622][level], 0, 0.36, { type: "triangle", slide: level > 2 ? 1.25 : 0.9, volume: 0.17 }),
+  found: () => [659, 784, 988, 1319].forEach((f, i) => note(f, i * 0.07, 0.4, { type: "triangle", volume: 0.16 })),
   win: () => [523, 659, 784, 1047, 784, 1047].forEach((f, i) => note(f, i * 0.11, 0.35, { type: "triangle", volume: 0.18 })),
   lose: () => [440, 392, 330].forEach((f, i) => note(f, i * 0.18, 0.4, { volume: 0.15 }))
 };
 
 export const sound = {
-  /** @param {keyof SOUNDS} name */
-  play(name) {
+  /** @param {keyof SOUNDS} name @param {number} [value] some sounds have a pitch */
+  play(name, value) {
     if (!context || context.state !== "running" || !preferences.get("sound") || !SOUNDS[name]) return;
-    SOUNDS[name]();
+    SOUNDS[name](value);
   }
 };
 

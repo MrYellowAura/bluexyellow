@@ -95,6 +95,14 @@ class Page {
     if (!spot.free) throw new Error(`${this.name}: ${selector} "${text}" is covered by ${spot.top}`);
     for (const type of ["mousePressed", "mouseReleased"]) await this.call("Input.dispatchMouseEvent", { type, x: spot.x, y: spot.y, button: "left", clickCount: 1 });
   }
+  async tap(x, y) { for (const type of ["mousePressed", "mouseReleased"]) await this.call("Input.dispatchMouseEvent", { type, x, y, button: "left", clickCount: 1 }); }
+  /** Draws with the left button through these places on the page. */
+  async drag(points) {
+    const send = (type, [x, y], buttons) => this.call("Input.dispatchMouseEvent", { type, x, y, button: "left", buttons, clickCount: 1 });
+    await send("mousePressed", points[0], 1);
+    for (const p of points.slice(1)) await send("mouseMoved", p, 1);
+    await send("mouseReleased", points.at(-1), 0);
+  }
   async type(selector, text) {
     await this.until(`document.querySelector(${JSON.stringify(selector)})`);
     await this.run(`(() => { const e = document.querySelector(${JSON.stringify(selector)}); e.focus(); e.select?.(); })()`);

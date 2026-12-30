@@ -1,0 +1,55 @@
+/* Hide & Seek Mess: the picture fills the screen; only a slim frame belongs to the game. */
+.game-hide-seek { color-scheme: light; color: #1d2433; background: #1d2433; overflow: hidden; }
+.game-hide-seek .hs-page { position: absolute; inset: 0; display: flex; flex-direction: column; }
+.game-hide-seek .zoom { flex: 1; min-height: 0; background: #1d2433; }
+.game-hide-seek .hs-loading { position: absolute; inset: 0; display: grid; place-items: center; color: #fff; font: 800 1.4rem/1 var(--display); pointer-events: none; }
+.game-hide-seek .hs-marks, .game-hide-seek .hs-picked { position: absolute; inset: 0; pointer-events: none; }
+
+.game-hide-seek .hs-panel { flex: none; min-height: 72px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px clamp(12px, 3vw, 28px); background: #fff; font-size: 1.05rem; }
+.game-hide-seek .hs-choice { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.game-hide-seek .hs-choice canvas { width: 58px; height: 58px; object-fit: contain; flex: none; }
+.game-hide-seek .hs-buttons { display: flex; gap: 8px; flex: none; }
+.game-hide-seek .hs-panel .button { --card: #fff; --line: #aeb6c6; --shadow: none; color: #1d2433; }
+.game-hide-seek .hs-panel .button.primary { background: #1d2433; border-color: #1d2433; color: #fff; box-shadow: none; }
+
+.game-hide-seek .hs-top { position: absolute; top: 10px; left: 10px; right: 10px; display: grid; justify-items: center; gap: 8px; pointer-events: none; }
+.game-hide-seek .hs-news { max-width: 620px; padding: 9px 17px; border-radius: 16px; background: #fff; box-shadow: 0 3px 14px rgb(0 0 0 / 0.35); font-weight: 600; text-align: center; }
+.game-hide-seek .hs-new { animation: hs-drop 0.35s cubic-bezier(0.3, 1.6, 0.5, 1); }
+.game-hide-seek .hs-news em { font-style: normal; text-decoration: underline; text-underline-offset: 3px; }
+.game-hide-seek .hs-hints { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.game-hide-seek .hs-hints li { padding: 5px 12px; border-radius: 12px; background: #1d2433; color: #fff; font-size: 0.92rem; font-weight: 600; }
+.game-hide-seek .hs-word { display: inline-block; padding: 1px 9px; border-radius: 9px; }
+
+/* Blue to red, always with a sign and a word */
+.game-hide-seek .hs-heat-none { background: #434b5e; color: #fff; }
+.game-hide-seek .hs-heat-0 { background: #1c4fa0; color: #fff; }
+.game-hide-seek .hs-heat-1 { background: #2a7f9e; color: #fff; }
+.game-hide-seek .hs-heat-2 { background: #ffd23f; color: #1d2433; }
+.game-hide-seek .hs-heat-3 { background: #f07d1a; color: #1d2433; }
+.game-hide-seek .hs-heat-4 { background: #c4202b; color: #fff; }
+.game-hide-seek .hs-heat-found { background: #17734a; color: #fff; }
+
+.game-hide-seek .hs-pin { position: absolute; width: 34px; height: 34px; margin: -17px; border-radius: 50%; display: grid; place-items: center; transform: scale(var(--unzoom, 1)); box-shadow: 0 0 0 3px #fff, 0 2px 8px rgb(0 0 0 / 0.6); font: 800 17px/1 var(--display); white-space: nowrap; pointer-events: none; }
+.game-hide-seek .hs-theirs { border-radius: 10px; }
+.game-hide-seek .hs-flash { z-index: 3; }
+.game-hide-seek .hs-flash::after { content: ""; position: absolute; inset: -8px; border-radius: 50%; border: 4px solid #fff; animation: hs-ring 0.9s 3; }
+.game-hide-seek .hs-home, .game-hide-seek .hs-name { width: auto; height: auto; padding: 7px 13px; margin: 0; border-radius: 12px; background: #1d2433; color: #fff; translate: -50% -50%; }
+.game-hide-seek .hs-name { translate: -50% 0; margin-top: 66px; font-size: 19px; }
+.game-hide-seek .hs-host, .game-hide-seek .hs-by-host { background: #b5371f; color: #fff; }
+.game-hide-seek .hs-guest, .game-hide-seek .hs-by-guest { background: #0f6b65; color: #fff; }
+.game-hide-seek .hs-step.hs-by-guest { border-radius: 9px; }
+.game-hide-seek .hs-key { padding: 3px 10px; border-radius: 9px; }
+.game-hide-seek .hs-lifted { position: absolute; filter: drop-shadow(0 10px 14px rgb(0 0 0 / 0.55)); }
+.game-hide-seek .hs-wiggle { animation: hs-wiggle 0.5s ease-in-out; }
+
+@keyframes hs-drop { from { transform: translateY(-20px) scale(0.92); opacity: 0; } }
+@keyframes hs-ring { from { transform: scale(0.8); } to { transform: scale(2.3); opacity: 0; } }
+@keyframes hs-wiggle { 0% { transform: scale(0.8); } 30% { transform: scale(1.18) rotate(-6deg); } 60% { transform: scale(1.06) rotate(5deg); } }
+
+@media (max-width: 620px) {
+  .game-hide-seek .hs-panel { flex-wrap: wrap; justify-content: center; gap: 8px; padding: 8px 12px; font-size: 1rem; }
+  .game-hide-seek .hs-choice { flex: 1 1 100%; line-height: 1.25; }
+  .game-hide-seek .hs-choice canvas { width: 46px; height: 46px; }
+  .game-hide-seek .hs-buttons { flex: 1 1 100%; }
+  .game-hide-seek .hs-buttons .button { flex: 1; }
+}
