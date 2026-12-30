@@ -2,7 +2,7 @@
 import { PAGE, MAX_POINTS, draw, encode, makeId, nextNumber, isFull } from "./marks.js";
 import { newCanvas, paintMark, paintFill } from "./brushes.js";
 
-const KEEP_EVERY = 30;
+const KEEP_EVERY = 30, KEEP = 5;
 
 /**
  * @param {{paper?:string, erases?:(mark:object, layer:number)=>boolean}} [o]
@@ -11,6 +11,7 @@ const KEEP_EVERY = 30;
 export function createBoard({ paper = "#ffffff", erases = (mark, layer) => mark.layer === layer } = {}) {
   const canvas = newCanvas(), ctx = canvas.getContext("2d");
   const seen = newCanvas(), below = newCanvas();       // the finished picture, and one layer while it is erased
+  seen.getContext("2d", { willReadFrequently: true });
   let layers = new Map(), shown = [], kept = [], log = null, tint = null, frame = 0;
   /** Own lines that the other device has not confirmed yet. @type {Map<string, object>} */
   const own = new Map();
@@ -45,7 +46,13 @@ export function createBoard({ paper = "#ffffff", erases = (mark, layer) => mark.
     }
     if (shown.length % KEEP_EVERY === 0) {
       kept.push({ n: shown.length, layers: new Map([...layers].map(([k, c]) => { const x = newCanvas(); x.getContext("2d").drawImage(c, 0, 0); return [k, x]; })) });
-      if (kept.length > 2) kept.shift();
+      if (kept.length > KEEP) {
+        // Drop the one that is missed least: many checkpoints near the end, few further back.
+        const gap = (i) => (kept[i + 1].n - (kept[i - 1]?.n ?? 0)) / (shown.length - kept[i].n);
+        let least = 0;
+        for (let i = 1; i < kept.length - 1; i++) if (gap(i) < gap(least)) least = i;
+        kept.splice(least, 1);
+      }
     }
   }
   /** Goes back to the newest kept picture that is still right. */

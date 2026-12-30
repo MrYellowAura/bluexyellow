@@ -12,9 +12,9 @@ The goal: a new agent can understand the project from here **without reading all
 |---|---|
 | **Name** | Working title: Duo Arcade |
 | **What it is** | A website where two friends connect once and play many games |
-| **Website version** | 0.1.0 (in `docs/js/config.js` and `package.json`) |
+| **Website version** | 0.2.0 (in `docs/js/config.js` and `package.json`) |
 | **GitHub Pages address** | https://mryellowaura.github.io/bluexyellow/ (`publicUrl` in `docs/js/config.js`), published from `main`, folder `/docs` |
-| **Current task** | `PROMPT.md`: steps 1 to 3 are done. **Stopped at step 4: the owner tests with a friend on a different Wi-Fi** |
+| **Current task** | `PROMPT.md`: steps 1 to 10 are done, except: **step 8 stops at 8 paintings until the owner approves them** (then 120 more), and step 4, the owner's test with a friend on a different Wi-Fi |
 
 ---
 
@@ -29,17 +29,18 @@ Status: **Planned**, **In progress**, **Playable** or **Finished**.
 | Chat and quick texts | Playable | `docs/js/chat/` |
 | Temporary storage | Playable | `docs/js/storage/storage-session.js` |
 | Node.js server and saving | Playable | `server.js`, `server/`, `docs/js/storage/storage-server.js` |
-| Player history | Playable (first version; step 9 improves it) | `docs/js/shared/stats.js`, `docs/js/app/dialogs.js` |
+| Player history | Playable | `docs/js/shared/stats.js`, `docs/js/app/dialogs.js` |
 | Turns, secrets, Rock Paper Scissors | Playable | `docs/js/shared/match.js`, `rps.js`, `turns.js`, `secrets.js`, `docs/js/app/rps-view.js` |
-| Drawing tools | Planned | - |
+| Drawing tools, live board, gallery | Playable | `docs/js/shared/drawing/`, `docs/css/drawing.css` |
+| Zoom and drag for pictures | Playable | `docs/js/shared/zoom.js` |
 
 | Game | Status | Version | Folder |
 |---|---|---|---|
 | Number Hunt | Playable | 1.0.0 | `docs/games/number-hunt/` |
-| Hide & Seek Mess | Planned | - | - |
-| Secret Sentence | Planned | - | - |
-| Pass the Drawing | Planned | - | - |
-| Paint Together | Planned | - | - |
+| Hide & Seek Mess | Playable, 10 pictures | 1.0.0 | `docs/games/hide-seek/` |
+| Secret Sentence | Playable | 1.0.0 | `docs/games/secret-sentence/` |
+| Pass the Drawing | Playable, 100 themes | 1.0.0 | `docs/games/pass-drawing/` |
+| Paint Together | In progress: complete game, **8 of 128 paintings, waiting for approval** | 1.0.0 | `docs/games/paint-together/` |
 
 ---
 
@@ -60,6 +61,14 @@ Other messages: `welcome, refused, state, profile, ready, suggest, ask-stop, lea
 
 **Games.** A game gets only `createGameApi()` (`shared/game-api.js`). `app/game-runner.js` loads it, draws the shared bar and removes it. Differences from the first draft of `ADD_A_GAME.md`: `onMessage` also receives your **own** actions, so both games change state in the same way; turns live in the game's rules (`shared/turns.js`) and are shown with `api.turns.show(turn)`; `$...` messages come from the system (list at the top of `match.js`). An error in a game stops it and returns both to the menu.
 
+Also in the API: `memory.get/set` (one small value per game, kept in this tab until the lobby ends), `secret.keep/kept` (a draft that survives a refresh), and `finish({ pictures: [{ src, label }] })` (shown on this device's results screen, never sent or saved). A turn with `player: "both"` is a timer for both players.
+
+**Drawing.** `shared/drawing/marks.js` is the picture as data (pure, tested): lines with ID, player, layer and points. A line gets its place in the order when its `end` message arrives, so both devices build the same picture. `brushes.js` paints one line, `board.js` shows the log and sends pen movements about 25 times per second, `tools.js` is the tool box, `gallery.js` shows a finished picture. The page is always 1200 x 900, on every device. Your own line is visible at once and replaced when the host confirms it. Every 30 lines the board keeps a copy, so undo does not repaint everything. Layers: in Pass the Drawing one per round (the eraser touches only its own player's), in Paint Together only one. A drawing game sets `lazySave: true`: the host then saves every 2 s and at each pause, not after each message. Limit: 2 million characters per picture.
+
+**Paintings.** Data in `docs/games/paint-together/paintings/`. The guide of a task is the outline of the same shapes that make the example (`class="x"` leaves a shape out).
+
+**Phone.** Below 900 px width the bar has two rows. Below 480 px **height** (a turned phone) it has one row, the tools stand beside the picture and the chat is a narrow column.
+
 **Secrets.** `api.secret.lock/reveal`. Hash = SHA-256 of `[matchId, player, label, secret, salt]` as JSON. The own SHA-256 is synchronous, so messages cannot overtake each other. Rock Paper Scissors uses the same lock.
 
 **Timers.** The host ends a turn with `$timeout`, 1.5 s after the deadline, and only if the guest was heard recently. A pause gives the time back (`$resume`).
@@ -77,11 +86,13 @@ Other messages: `welcome, refused, state, profile, ready, suggest, ask-stop, lea
 | Start the Node.js version | `npm start`, then http://localhost:3000 |
 | Start the static version like GitHub Pages | `npm run static`, then http://duo.localhost:4000/repo/ |
 | Two test players without internet | also `npm run broker`, and add `?broker=local` to both addresses |
-| Run the tests | `npm test`, `npm run test:browser` (needs Chrome; about one minute; five parts run at the same time) |
-| One part only | `npm run test:browser -- lobby` (or `match`, `series`, `many`, `slow`, `public`) |
+| Run the tests | `npm test`, `npm run test:browser` (needs Chrome; about 80 seconds; ten parts run at the same time) |
+| One part only | `npm run test:browser -- lobby` (or `match`, `series`, `many`, `slow`, `all`, a game ID, `public`) |
 | Screenshots | the browser test writes them to `screenshots/` |
 | Add a game | `node tools/new-game.js <game-id>`, then one line in `docs/games/registry.js` |
-| Redraw the Number Hunt card | `node tools/number-hunt-card.js` |
+| Redraw a menu card | `node tools/<game-id>-card.js` |
+| Look at all paintings and guides | `node tools/painting-sheets.js`, then `screenshots/paintings-*.png` |
+| Add a painting | one entry in `docs/games/paint-together/paintings/{easy,medium,hard}.js`; the format is explained in `easy.js` |
 | Back up player data | http://localhost:3000/api/export, or copy `data/` |
 | Publish | push to GitHub; Settings > Pages > branch, `/docs` |
 | New website version | change it in `docs/js/config.js` **and** `package.json` (a test compares them) |
@@ -118,6 +129,9 @@ New format: raise `DATA_VERSION` in `server/database.js` and add a function to `
 | Folder `server/` and `docs/css/art/` added to the plan in `RULES.md` | One clear job per file |
 | After "Play again" the loser starts; a game chosen from the menu begins with Rock Paper Scissors | `GAMES.md` names only "Play again" |
 | The test broker address `127.0.0.1:9000` is in the security policy | Both versions must be the same files, also in tests. It is accepted only on this computer |
+| The eraser in Paint Together erases everything; in Pass the Drawing only your own marks | One is a shared picture; in the other, wiping out a friend's work would spoil the game (`GAMES.md`) |
+| Going back a step in Paint Together needs both players | Same as Continue, so nobody is surprised |
+| "Who drew what", replay and undo use the list of lines, not pixels | Small messages, and both pictures stay equal |
 | No library for browser tests | `tools/browser.js` controls the installed Chrome |
 
 ---
@@ -127,9 +141,11 @@ New format: raise `DATA_VERSION` in `server/database.js` and add a function to `
 **Problems:**
 - Two real networks and a real phone were not tested yet (step 4 of the build order).
 - Without a TURN server, some mobile and university networks cannot connect.
-- Only Chrome was tested. Firefox and Safari were not.
+- Only Chrome was tested. Firefox and Safari were not. In another browser, soft edges can differ by a few pixels, so a **Fill** could cover a slightly different area on the two devices.
 - If the host closes the tab (not a refresh), the lobby is lost. The guest keeps waiting until they press Leave.
 - The player who starts Number Hunt has a small advantage (first to find wins is **[LOCKED]**).
+- Only 8 of the 128 paintings exist. The other 120 wait for the owner's approval of the style.
+- Number Hunt needs a little scrolling on a turned phone.
 
 **Ideas for later (do not build without a request):**
 - Optional PIN for usernames
@@ -167,3 +183,13 @@ New format: raise `DATA_VERSION` in `server/database.js` and add a function to `
 **Tested:** `npm test`: 44 tests pass. `npm run test:browser`: all five parts pass with one Node.js window (laptop size) and one static window in a subfolder (360 px phone size): wrong codes, full lobby, chat with Kurdish text, refresh of either player in lobby and game, slow and silent connection (simulated), broker loss, quick clicks, 8 matches in a row, history, saving once, no console errors. One full match through the real public PeerJS broker, both windows on the same computer. A game made with `tools/new-game.js` is playable, and a crashing game returns both to the lobby (tested in a copy). Screenshots of laptop and phone were looked at and corrected
 **Not tested / problems:** two different networks, a real phone, Firefox, Safari, GitHub Pages itself, sound by ear
 **Next:** the owner plays with a friend on a different Wi-Fi. Then step 5: Hide & Seek Mess
+
+---
+
+### 0.2.0 - 2026-12-30 - Four more games (steps 5 to 10; Paint Together with 8 paintings)
+**Added:** Hide & Seek Mess, Secret Sentence, Pass the Drawing, Paint Together (8 of 128 paintings), shared zoom, shared drawing tools and gallery, pictures on the results screen, layout for a turned phone, public address in README and invite links
+**Changed:** `match.js`: locking a secret twice quickly no longer breaks its verification; optional `lazySave`. Results of team games say "Finished together". History table fits on a phone
+**Files:** `docs/games/*`, `docs/js/shared/{zoom,match,game-api,sound,dom}.js`, `docs/js/shared/drawing/`, `docs/css/{drawing,play,chat,lobby,base}.css`, `tests/`, `tools/`
+**Tested:** `npm test`: 87 pass. `npm run test:browser`: all ten parts pass (76 s), Node.js laptop window with a static phone window in a subfolder: every game with refresh of both players at its stages, all five games in one lobby without reconnecting (Hide & Seek was stopped there; its own part plays complete matches), pictures equal pixel by pixel on both devices, undo with 740 lines about 0.2 s, no unnamed or tiny buttons, no console errors. One Number Hunt match through the real public broker. The first page is about 350 KB, the largest game about 140 KB. Screenshots of laptop, phone and turned phone were looked at and corrected
+**Not tested / problems:** two different networks, a real phone, Firefox, Safari, sound by ear
+**Next:** the owner looks at the 8 paintings. After approval: the other 120

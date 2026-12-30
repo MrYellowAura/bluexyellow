@@ -2,5 +2,7 @@
 export const games = [
   "number-hunt",
   "hide-seek",
-  "secret-sentence"
+  "secret-sentence",
+  "pass-drawing",
+  "paint-together"
 ];

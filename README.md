@@ -4,6 +4,14 @@
 
 A website where two friends connect once and play many games together. The connection stays open between games.
 
+| Game | What you do |
+|---|---|
+| **Number Hunt** | Find your friend's secret number first |
+| **Hide & Seek Mess** | Hide in one of many objects, and find your friend |
+| **Secret Sentence** | Uncover your friend's sentence, letter by letter |
+| **Pass the Drawing** | Draw, swap, and continue what your friend began |
+| **Paint Together** | Paint one picture together, live and step by step |
+
 ## Start it on your laptop (Node.js version)
 
 You need Node.js 20 or newer. There is nothing to install.
@@ -60,7 +68,7 @@ That file is public. Use credentials that expire or have a small limit, and neve
 | Command | What it does |
 |---|---|
 | `npm test` | Rules, secrets, reconnecting, storage and server |
-| `npm run test:browser` | Two real Chrome windows, one per version. About one minute. Pictures go to `screenshots/` |
+| `npm run test:browser` | Two real Chrome windows, one per version. About 80 seconds. Pictures go to `screenshots/` |
 | `npm run test:browser -- public` | One match through the real public broker |
 
 To try it alone: run `npm start`, `npm run static` and `npm run broker` in three terminals. Then open `http://localhost:3000/?broker=local` and `http://duo.localhost:4000/repo/?broker=local`.

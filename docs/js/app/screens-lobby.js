@@ -213,12 +213,12 @@ export function resultsScreen(lobby, { sendChat }) {
       !result.verified && h("p.lead", {}, "The answers and the revealed secrets do not match, so this result does not count."),
       pictures.length > 0 && h("div.result-pictures", {}, pictures.map((p) => h("figure", {}, h("img", { src: p.src, alt: p.label }), h("figcaption", { dir: "auto" }, p.label)))),
       h("dl.result-lines", {}, result.lines.map((l) => h("div", {}, h("dt", {}, l.label), h("dd", { dir: "auto" }, l.value)))),
-      result.verified && h("p", {}, "Score in this lobby: ", score),
+      result.verified && h("p", {}, result.kind === "team" ? "Finished together in this lobby: " : "Score in this lobby: ", score),
       actions,
       h("p.quiet", {}, `${manifest.name}. ${lobby.state.saving.label}.`)),
     update() {
       const { score: s } = lobby.state;
-      score.textContent = isHost ? `${s.host} : ${s.guest}` : `${s.guest} : ${s.host}`;
+      score.textContent = result.kind === "team" ? String(s.team) : isHost ? `${s.host} : ${s.guest}` : `${s.guest} : ${s.host}`;
       if (state === lobby.online) return;
       state = lobby.online;
       const button = (text, onclick, primary) => h("button.button", { type: "button", disabled: !lobby.online && primary, class: primary ? "primary" : "", onclick }, text);

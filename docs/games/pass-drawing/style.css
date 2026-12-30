@@ -1,0 +1,79 @@
+/* Pass the Drawing: a desk with notebook paper, washi tape and crayons. */
+.game-pass-drawing { --pd-ink: #3b3355; --ink: #3b3355; --card: #fff; --line: #cfc7e0; --soft: #655c80; color-scheme: light; color: var(--pd-ink); overflow: hidden;
+  background: radial-gradient(circle at 12px 12px, #f8cfd8 3px, transparent 3.6px) 0 0 / 24px 24px, #fbe0e4; }
+.game-pass-drawing .pd-page, .game-pass-drawing .pd-desk, .game-pass-drawing .pd-look { position: absolute; inset: 0; display: flex; flex-direction: column; min-height: 0; }
+.game-pass-drawing .pd-top, .game-pass-drawing .pd-looktop { position: relative; z-index: 3; display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px clamp(10px, 3vw, 30px) 4px; }
+.game-pass-drawing .pd-tape { padding: 7px 26px; margin-bottom: -16px; background: repeating-linear-gradient(45deg, #ffd65c 0 10px, #ffcb3b 10px 20px); clip-path: polygon(0 0, 100% 0, calc(100% - 7px) 25%, 100% 50%, calc(100% - 7px) 75%, 100% 100%, 0 100%, 7px 75%, 0 50%, 7px 25%); transform: rotate(-1.2deg); line-height: 1.2; }
+.game-pass-drawing .pd-tape strong { display: block; font: 800 1.3rem/1.15 var(--display); }
+.game-pass-drawing .pd-tape small { color: var(--pd-ink); }
+.game-pass-drawing .pd-side { display: flex; align-items: center; gap: 12px; }
+.game-pass-drawing .pd-friend { font-weight: 650; }
+.game-pass-drawing .button { --shadow: 0 3px 0 #d9b7c6; }
+.game-pass-drawing .button.primary { background: #6c4bd1; border-color: #6c4bd1; color: #fff; box-shadow: 0 3px 0 #452c96; }
+.game-pass-drawing .pd-sheet { position: relative; flex: 1; min-height: 0; overflow: hidden; }
+.game-pass-drawing .pd-sheet > .zoom { position: absolute; inset: 0; }
+.game-pass-drawing .pd-paper, .game-pass-drawing .gallery-page { box-shadow: 0 0 0 calc(3px * var(--unzoom, 1)) #e6d9cf, 0 8px 26px rgb(90 40 70 / 0.35); border-radius: 6px; }
+.game-pass-drawing .zoom-stage { inset: 12px; overflow: visible; cursor: crosshair; }
+.game-pass-drawing .gallery .zoom-stage { cursor: grab; }
+.game-pass-drawing .pd-stamping .zoom-stage { cursor: cell; }
+.game-pass-drawing .pd-resting { opacity: 0.75; }
+.game-pass-drawing .pd-out .zoom-stage { animation: pd-out 0.75s ease-in forwards; }
+.game-pass-drawing .pd-in .zoom-stage { animation: pd-in 0.85s cubic-bezier(0.2, 1.2, 0.4, 1); }
+@keyframes pd-out { to { transform: translateX(110vw) rotate(9deg); } }
+@keyframes pd-in { from { transform: translateX(-110vw) rotate(-9deg); } }
+.game-pass-drawing .pd-curtain { position: absolute; inset: 0; z-index: 2; display: grid; place-items: center; }
+.game-pass-drawing .pd-card, .game-pass-drawing .pd-note { padding: 26px 40px; background: #fff; border-radius: 8px; box-shadow: 0 14px 34px rgb(90 40 70 / 0.4); text-align: center; transform: rotate(-2deg); animation: pd-pop 0.4s cubic-bezier(0.3, 1.6, 0.5, 1); max-width: 88%;
+  background-image: repeating-linear-gradient(transparent 0 27px, #dbe7f6 27px 28px); }
+.game-pass-drawing .pd-card h2 { font-size: clamp(1.8rem, 5vw, 3rem); }
+.game-pass-drawing .pd-note { padding: 12px 32px; align-self: end; margin-bottom: 26px; }
+@keyframes pd-pop { from { transform: scale(0.5) rotate(8deg); opacity: 0; } }
+
+.game-pass-drawing .dt { --dt-back: #fff8ef; --dt-line: #dccbd8; padding-inline: clamp(8px, 3vw, 30px); border-top: 3px dashed #eab7c3; }
+.game-pass-drawing .dt-colors { grid-template-columns: repeat(auto-fit, minmax(38px, 1fr)); }
+.game-pass-drawing .dt-tool { max-width: 74px; }
+@media (min-width: 761px) and (min-height: 561px) {
+  .game-pass-drawing .dt { grid-template-columns: minmax(300px, 420px) 1fr; column-gap: 26px; align-items: end; }
+  .game-pass-drawing .dt-colors { grid-column: 2; grid-row: 1 / 3; grid-template-columns: repeat(13, minmax(0, 1fr)); align-self: center; }
+  .game-pass-drawing .dt-color { min-width: 0; }
+}
+
+.game-pass-drawing .pd-stage { flex: 1; min-height: 0; display: flex; }
+.game-pass-drawing .gallery { flex: 1; }
+.game-pass-drawing .pd-tabs { display: flex; gap: 8px; min-width: 0; }
+.game-pass-drawing .pd-tab { min-height: 48px; padding: 4px 16px; border: 0; border-radius: 12px 12px 4px 4px; background: #f3c3cd; text-align: start; line-height: 1.2; display: grid; }
+.game-pass-drawing .pd-tab small { color: inherit; }
+.game-pass-drawing .pd-tab[aria-pressed="true"] { background: #fff; box-shadow: 0 -4px 0 #6c4bd1; }
+.game-pass-drawing .pd-stampbar { display: flex; justify-content: center; align-items: center; gap: 10px; padding: 4px 10px 8px; background: #fff8ef; border-top: 3px dashed #eab7c3; }
+.game-pass-drawing .pd-kinds { display: flex; overflow-x: auto; gap: 2px; scrollbar-width: none; }
+.game-pass-drawing .pd-stamp { flex: none; width: 50px; height: 50px; padding: 4px; border: 0; border-radius: 12px; background: none; display: grid; place-items: center; }
+.game-pass-drawing .pd-stamp[aria-pressed="true"] { background: #e4dbfb; box-shadow: inset 0 0 0 3px #6c4bd1; }
+.game-pass-drawing .pd-stamps { position: absolute; inset: 0; pointer-events: none; }
+.game-pass-drawing .pd-mark { position: absolute; width: 130px; height: 130px; margin: -65px; mix-blend-mode: multiply; opacity: 0.88; }
+.game-pass-drawing .pd-fresh { animation: pd-stamp 0.22s ease-in; }
+@keyframes pd-stamp { from { transform: scale(2.4); opacity: 0; } }
+
+@media (max-width: 620px) {
+  .game-pass-drawing .pd-tape { padding: 5px 18px; }
+  .game-pass-drawing .pd-tape strong { font-size: 1.05rem; }
+  .game-pass-drawing .pd-looktop { align-items: end; gap: 6px; padding-inline: 8px; }
+  .game-pass-drawing .pd-tab { padding: 4px 9px; font-size: 0.86rem; }
+  .game-pass-drawing .pd-looktop .pd-side { flex-direction: column; gap: 2px; align-items: end; font-size: 0.86rem; }
+  .game-pass-drawing .pd-stampbar small { display: none; }
+  .game-pass-drawing .pd-stamp { width: 44px; height: 44px; }
+}
+
+/* A turned phone: the page on the left, everything else on the right. */
+@media (max-height: 480px) {
+  .game-pass-drawing .pd-desk:not([hidden]) { display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) 236px; }
+  .game-pass-drawing .pd-sheet { grid-row: 1 / 3; }
+  .game-pass-drawing .pd-top { grid-column: 2; flex-wrap: wrap; justify-content: center; padding: 6px; gap: 6px; background: #fff8ef; }
+  .game-pass-drawing .pd-tape { margin: 0; padding: 4px 16px; }
+  .game-pass-drawing .pd-tape strong { font-size: 1rem; }
+  .game-pass-drawing .dt { grid-column: 2; border-top: 0; padding: 4px 8px; }
+  .game-pass-drawing .zoom-stage { inset: 8px; }
+  .game-pass-drawing .pd-card { padding: 12px 24px; }
+  .game-pass-drawing .pd-looktop { padding-block: 4px 0; }
+  .game-pass-drawing .pd-tab { min-height: 44px; font-size: 0.88rem; }
+  .game-pass-drawing .pd-stampbar { padding-block: 0; }
+  .game-pass-drawing .pd-stamp { width: 44px; height: 44px; }
+}

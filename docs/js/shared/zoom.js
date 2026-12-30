@@ -36,6 +36,7 @@ export function createZoom(content, { width, height, max = 3, label = "Picture",
     y = keep(y, height * scale, b.height);
     content.style.transform = `translate(${x}px, ${y}px) scale(${scale})`;
     content.style.setProperty("--unzoom", String(1 / scale));
+    el.classList.toggle("zoom-whole", fitted);
     onChange(scale);
   }
   /** Zooms while the place under (px, py) stays there. */

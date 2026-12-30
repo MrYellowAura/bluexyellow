@@ -54,6 +54,11 @@
 @keyframes ss-wave { 0% { transform: none; } 45% { transform: translateY(-14px) rotate(-3deg); } }
 @keyframes ss-pop { from { transform: scale(0.92); } }
 
+/* A turned phone: smaller rows, so all letters are visible. */
+@media (max-height: 480px) {
+  .game-secret-sentence .ss-page { padding: 6px; }
+  .game-secret-sentence .ss-felt { padding: 7px 8px; gap: 5px; border-width: 5px; max-height: 38dvh; overflow-y: auto; }
+}
 @media (max-width: 620px) {
   .game-secret-sentence .ss-page { padding: 8px; }
   .game-secret-sentence .ss-felt { border-width: 5px; padding: 10px 6px; gap: 9px; max-height: 46dvh; overflow-y: auto; }

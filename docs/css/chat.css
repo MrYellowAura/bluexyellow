@@ -37,7 +37,7 @@
 .left { padding: 0 18px 6px; }
 .left:empty { display: none; }
 
-@media (max-width: 900px) {
+@media (max-width: 900px) and (min-height: 481px) {
   .chat { inset: auto 0 0; width: auto; height: 46dvh; border: 0; border-top: 2px solid var(--line); border-radius: 22px 22px 0 0; box-shadow: 0 -8px 30px rgb(5 20 30 / 0.18); animation-name: rise; }
   .chat-open #main { margin-right: 0; margin-bottom: 46dvh; }
   .chat-open #overlay { right: 0; bottom: 46dvh; }
@@ -45,4 +45,14 @@
   .chat-list { padding: 8px 14px; }
   .quick { flex-wrap: nowrap; }
 }
-@media (min-width: 901px) { .chat-open #notices { right: 362px; } }
+@media (min-width: 901px), (max-height: 480px) { .chat-open #notices { right: 362px; } }
+/* A turned phone: a narrow chat beside the game. */
+@media (max-height: 480px) {
+  .chat { --chat: 264px; }
+  .chat-open #main { margin-right: 264px; }
+  .chat-open #overlay { right: 264px; }
+  .chat-open #notices { right: 276px; }
+  .chat-head { padding-block: 0; }
+  .chat-list { padding: 6px 12px; }
+  .quick { flex-wrap: nowrap; }
+}

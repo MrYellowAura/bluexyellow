@@ -1,7 +1,7 @@
 /**
  * Two real browsers: the host uses the Node.js version, the friend the static version in a subfolder.
  * Run: npm run test:browser            all parts at the same time (pictures are saved in screenshots/)
- *      npm run test:browser -- lobby   one part: lobby, match, series, many, slow, or a game (see games.js)
+ *      npm run test:browser -- lobby   one part: lobby, match, series, many, slow, all (every game in one lobby), or a game (see games.js)
  *      npm run test:browser -- public  one short match through the real public broker; needs internet
  */
 import fs from "node:fs";
@@ -330,7 +330,7 @@ try {
       await guest.click(".player", "Miss Blue"); await guest.sees("Your matches together"); await sleep(250); await shot(guest, "21-shared-record-phone"); await guest.press("Escape");
     });
   }
-  await gameParts[part]?.({ host, guest, both, step, shot, sleep, startMatch, hostStarts, data, STATIC });
+  await gameParts[part]?.({ host, guest, both, step, shot, sleep, startMatch, hostStarts, hide, guess, data, STATIC });
   if (part === "lobby") await step("the menu is not rebuilt while nothing changes", async () => {
     await sleep(1500);
     await host.run("window.__card = document.querySelector('.card')"); await sleep(2500);

@@ -137,5 +137,211 @@ export const gameParts = {
       await host.sees("Look at both"); await host.click("button", "Leave the game"); await host.click("dialog button", "Stop game"); await guest.sees("picks the game");
       assert.equal(savedMatches(data).length, 1);
     });
+  },
+
+  async "pass-drawing"(t) {
+    const { host, guest, both, step, shot, sleep, startMatch, data } = t;
+    const open = (page) => page.until("document.querySelector('.pd-curtain').hidden && !document.querySelector('.pd-done').disabled", 20000);
+    /** Draws through places of the page, written as parts of its width and height. */
+    const draw = async (page, points) => {
+      const b = await page.run("(() => { const b = document.querySelector('.pd-paper').getBoundingClientRect(); return { x: b.x, y: b.y, w: b.width, h: b.height }; })()");
+      await page.drag(points.map(([x, y]) => [b.x + x * b.w, b.y + y * b.h]));
+      await sleep(80);
+    };
+    const circle = (cx, cy, r, n = 26) => Array.from({ length: n + 1 }, (_, i) => [cx + Math.cos((i / n) * 6.3) * r * 0.75, cy + Math.sin((i / n) * 6.3) * r]);
+    const pick = async (page, tool, color) => { await page.click(`.dt-tool[data-tool="${tool}"]`); if (color) { if (page === guest) await page.click(".dt-now"); await page.click(`.dt-color[data-color="${color}"]`); } if (color && page === guest) await page.click(".dt-now"); };
+    /** The visible picture as a number, to compare both devices. */
+    const print = (page, selector) => page.run(`(async () => { await new Promise((r) => setTimeout(r, 250)); const c = document.querySelector(${JSON.stringify(selector)}), d = c.getContext("2d").getImageData(0, 0, c.width, c.height).data; let h = 0, ink = 0; for (let i = 0; i < d.length; i++) { h = (Math.imul(h, 31) + d[i]) | 0; if (i % 4 < 3 && d[i] < 200) ink++; } return { h, ink }; })()`);
+    await step("both get a theme and draw with every tool", async () => {
+      await startMatch("Pass the Drawing", ["Unlimited"]);
+      await host.sees("Your theme"); await guest.sees("Your theme"); await sleep(500); await shot(host, "50-pass-theme-laptop");
+      await Promise.all(both.map(open));
+      await draw(host, circle(0.3, 0.5, 0.25)); await pick(host, "fill", "#ffb02e"); await draw(host, [[0.3, 0.5]]);
+      await pick(host, "crayon", "#2f8fe0"); await draw(host, [[0.05, 0.85], [0.3, 0.8], [0.6, 0.88], [0.95, 0.82]]);
+      await pick(host, "water", "#e667b8"); await draw(host, circle(0.7, 0.4, 0.18));
+      await pick(host, "marker", "#1b7340"); await draw(host, [[0.6, 0.2], [0.9, 0.2]]);
+      await pick(host, "eraser"); await draw(host, [[0.62, 0.15], [0.7, 0.25]]);
+      await pick(guest, "crayon", "#e5383b"); await draw(guest, circle(0.5, 0.45, 0.3)); await draw(guest, [[0.4, 0.4], [0.41, 0.41]]); await draw(guest, [[0.6, 0.4], [0.61, 0.41]]); await draw(guest, [[0.4, 0.55], [0.5, 0.62], [0.6, 0.55]]);
+      await shot(host, "51-pass-draw-laptop"); await shot(guest, "51-pass-draw-phone");
+      await guest.click(".dt-now"); await sleep(150); await shot(guest, "52-pass-colors-phone"); await guest.click(".dt-now");
+      const before = (await print(host, ".pd-paper canvas")).ink;
+      await host.click("button", "Undo your last mark"); await sleep(100); assert.ok((await print(host, ".pd-paper canvas")).ink > before, "undo brings back what was erased");
+      await host.click("button", "Bring it back"); await sleep(100); assert.equal((await print(host, ".pd-paper canvas")).ink, before);
+    });
+    await step("refresh of both keeps the drawing", async () => {
+      const [a, b] = [await print(host, ".pd-paper canvas"), await print(guest, ".pd-paper canvas")];
+      await refreshBoth(t, "document.querySelector('.pd-curtain')?.hidden === true && !!document.querySelector('.pd-paper canvas')");
+      assert.deepEqual(await print(host, ".pd-paper canvas"), a); assert.deepEqual(await print(guest, ".pd-paper canvas"), b);
+    });
+    await step("done, swap, and both continue the other's page", async () => {
+      const [a, b] = [await print(host, ".pd-paper canvas"), await print(guest, ".pd-paper canvas")];
+      await host.click(".pd-done", "Done"); await guest.sees("is done"); await guest.click(".pd-done", "Done");
+      await host.sees("Swap!"); await sleep(1500); await shot(host, "53-pass-swap-laptop");
+      await Promise.all(both.map(open)); await sleep(300);
+      assert.deepEqual(await print(host, ".pd-paper canvas"), b, "the host sees exactly what the guest drew"); assert.deepEqual(await print(guest, ".pd-paper canvas"), a);
+      await draw(host, [[0.2, 0.1], [0.5, 0.05], [0.8, 0.1]]); await draw(guest, [[0.2, 0.9], [0.8, 0.95]]);
+      const inked = (await print(host, ".pd-paper canvas")).ink;
+      await pick(host, "eraser"); await draw(host, circle(0.5, 0.45, 0.3)); assert.ok(Math.abs((await print(host, ".pd-paper canvas")).ink - inked) < 40, "the eraser leaves the friend's marks");
+      await guest.click(".chat-button"); await sleep(300); await shot(guest, "54-pass-chat-phone"); await guest.click(".chat-button");
+      for (const p of both) await p.click(".pd-done", "Done");
+      await sleep(400); await Promise.all(both.map(open)); await draw(host, [[0.1, 0.1], [0.2, 0.2]]);
+      for (const p of both) await p.click(".pd-done", "Done");
+    });
+    await step("gallery: who drew what, rounds, replay, stamps, save, and both devices agree", async () => {
+      await host.sees("Who drew what"); await guest.sees("Finish"); await sleep(400);
+      await host.click(".pd-tab"); await guest.click(".pd-tab");
+      assert.deepEqual(await print(host, ".gallery-page canvas"), await print(guest, ".gallery-page canvas"));
+      await host.click(".pd-stamp:nth-child(2)"); const b = await host.run("(() => { const b = document.querySelector('.gallery-page').getBoundingClientRect(); return [b.x + b.width * .8, b.y + b.height * .75]; })()"); await host.tap(...b);
+      await guest.until("document.querySelectorAll('.pd-mark').length === 1"); await guest.click(".pd-stamp:nth-child(5)");
+      await sleep(400); await shot(host, "55-pass-gallery-laptop"); await shot(guest, "55-pass-gallery-phone");
+      await host.click("button", "Who drew what"); await sleep(300); await shot(host, "56-pass-who-laptop"); await host.click("button", "Who drew what");
+      await host.click("button", "Replay"); await sleep(1200); await host.click("button", "Stop");
+      await host.run("(() => { const click = HTMLAnchorElement.prototype.click; HTMLAnchorElement.prototype.click = function () { window.__saved = this.download; }; })()");
+      await host.click("button", "Save as picture"); await host.until("window.__saved?.endsWith('.png')");
+      await host.click("button", "Finish"); await guest.sees("is finished"); await guest.click("button", "Finish");
+      await host.sees("You did it together!"); await guest.sees("You did it together!"); await sleep(700);
+      assert.equal(await guest.run("document.querySelectorAll('.result-pictures img').length"), 2);
+      await shot(host, "57-pass-result-laptop"); await shot(guest, "57-pass-result-phone");
+      assert.deepEqual(savedMatches(data).map((m) => [m.kind, m.winner]), [["team", null]]);
+    });
+    await step("the timer swaps by itself, also while somebody draws", async () => {
+      await host.click("button", "Change settings"); await host.click(".choice", "30 s"); await guest.sees("30 s"); for (const p of both) await p.click("button", "Ready");
+      await Promise.all(both.map(open));
+      assert.ok(Number(await guest.run("document.querySelector('.clock').textContent")) >= 29);
+      await draw(host, [[0.2, 0.2], [0.7, 0.7]]);
+      await guest.sees("Round 2 of 3", 40000);
+      await host.click("button", "Leave the game"); await host.click("dialog button", "Stop game"); await guest.sees("picks the game");
+    });
+  },
+
+  async "paint-together"(t) {
+    const { host, guest, both, step, shot, sleep, startMatch, data } = t;
+    const print = (page, selector = ".pt-paper canvas") => page.run(`(async () => { await new Promise((r) => setTimeout(r, 250)); const c = document.querySelector(${JSON.stringify(selector)}), d = c.getContext("2d").getImageData(0, 0, c.width, c.height).data; let h = 0, ink = 0; for (let i = 0; i < d.length; i++) { h = (Math.imul(h, 31) + d[i]) | 0; if (i % 4 < 3 && d[i] < 200) ink++; } return { h, ink }; })()`);
+    const draw = async (page, points) => {
+      const b = await page.run("(() => { const b = document.querySelector('.pt-paper').getBoundingClientRect(); return { x: b.x, y: b.y, w: b.width, h: b.height }; })()");
+      await page.drag(points.map(([x, y]) => [b.x + x * b.w, b.y + y * b.h]));
+    };
+    const wave = (y, from = 0.05, to = 0.95) => Array.from({ length: 24 }, (_, i) => [from + ((to - from) * i) / 23, y + Math.sin(i / 3) * 0.04]);
+    const tool = (page, name) => page.click(`.dt-tool[data-tool="${name}"]`);
+    const color = async (page, c) => { if (page === guest) await page.click(".dt-now"); await page.click(`.dt-color[data-color="${c}"]`); if (page === guest) await page.click(".dt-now"); };
+    const same = async () => { await sleep(300); const [a, b] = [await print(host), await print(guest)]; assert.deepEqual(a, b, "both see the same picture"); return a; };
+    await step("the guest likes a painting and the host picks it", async () => {
+      await startMatch("Paint Together", ["Medium"]);
+      await guest.click(".pt-card", "Noodles at Midnight"); await host.sees("likes this"); await sleep(500);
+      await shot(host, "60-paint-pick-laptop"); await shot(guest, "60-paint-pick-phone");
+      await host.click(".pt-card", "Noodles at Midnight"); await guest.sees("Paint the dark houses"); await host.sees("Draw small lit windows"); await sleep(400);
+      assert.equal(await host.run("getComputedStyle(document.querySelector('.pt-mine > :last-child path')).stroke"), "rgb(200, 67, 42)", "the own outline has the player's colour");
+      await shot(host, "60-paint-guide-laptop"); await shot(guest, "60-paint-guide-phone");
+    });
+    await step("both paint live at the same time with every tool", async () => {
+      const y = { pencil: 0.1, ink: 0.18, marker: 0.27, chalk: 0.36, water: 0.47, oil: 0.58, spray: 0.7 };
+      const colors = ["#1c1f26", "#1f3f86", "#ef4f3f", "#4c9a4e", "#e566a4", "#f6c235", "#5e45a8"];
+      let i = 0;
+      for (const [name, at] of Object.entries(y)) {
+        const c = colors[i++];
+        await tool(host, name); await color(host, c); await tool(guest, name === "oil" ? "ink" : "oil"); await color(guest, colors[i % 7]);
+        await Promise.all([draw(host, wave(at, 0.05, 0.6)), draw(guest, wave(at + 0.03, 0.65, 0.93))]);
+      }
+      await guest.until("!document.querySelector('.pt-cursor').hidden");
+      await same(); await shot(host, "61-paint-tools-laptop"); await shot(guest, "61-paint-tools-phone");
+    });
+    await step("line types, symmetry, erasing and filling are equal on both devices", async () => {
+      await host.click("button", "More about the brush"); await host.click(".dt-choice", "Dashes"); await host.click(".dt-choice", "Four sides"); await sleep(200); await shot(host, "62-paint-options-laptop");
+      await tool(host, "marker"); await draw(host, wave(0.05, 0.1, 0.4)); const before = await same();
+      await tool(guest, "eraser"); await draw(guest, wave(0.3, 0.1, 0.9)); const erased = await same(); assert.ok(erased.ink < before.ink, "one shared picture: the eraser takes everything");
+      await tool(guest, "fill"); await color(guest, "#1f5a41"); await draw(guest, [[0.5, 0.86]]); assert.ok((await same()).ink > erased.ink + 100000);
+      await guest.click("button", "Undo your last mark"); await sleep(200); assert.deepEqual(await same(), erased); await guest.click("button", "Bring it back");
+    });
+    await step("guide and example can be hidden and are never part of the picture", async () => {
+      const before = await same();
+      for (const p of both) { await p.click(".pt-small", "Guide"); await p.click(".pt-small", "Example"); }
+      assert.equal(await host.run("document.querySelector('.pt-guides').hidden && document.querySelector('.pt-sample').hidden"), true); assert.deepEqual(await same(), before);
+      for (const p of both) { await p.click(".pt-small", "Guide"); await p.click(".pt-small", "Example"); }
+      await guest.click(".pt-sample"); await sleep(200); await shot(guest, "63-paint-example-phone"); await guest.click(".pt-sample");
+    });
+    await step("refresh of both keeps picture and step; both press Continue; one step back", async () => {
+      await host.click(".pt-go button", "Continue"); await guest.sees("is happy with this step"); await guest.click(".pt-go button", "Continue"); await host.sees("Paint the wooden noodle stand", 3000).catch(async () => guest.sees("Paint the wooden noodle stand"));
+      const before = await same();
+      await refreshBoth(t, "document.querySelector('.pt-studio')?.hidden === false && !!document.querySelector('.pt-now')");
+      assert.deepEqual(await same(), before); assert.equal(await guest.run("document.querySelector('.pt-now').textContent"), "2");
+      for (const p of both) await p.click(".pt-go button", "Back"); await guest.until("document.querySelector('.pt-now').textContent === '1'");
+      for (let i = 0; i < 5; i++) { for (const p of both) await p.click(".pt-go button.primary"); await sleep(250); }
+    });
+    await step("undo in a large painting stays quick", async () => {
+      const ms = await host.run(`(async () => {
+        const { createBoard } = await import("./js/shared/drawing/board.js"), M = await import("./js/shared/drawing/marks.js");
+        const style = { t: "oil", c: "#336699", s: 20, a: 1, f: 0, l: "solid", m: "none" }; let log = M.newLog();
+        for (let i = 1; i <= 400; i++) for (const by of ["host", "guest"]) { if (by === "host" && i > 340) continue; const id = by[0] + i, p = M.encode(Array.from({ length: 60 }, (_, k) => [100 + k * 15, (i * 37 + k) % 880])); log = M.draw(M.draw(log, by, { op: "mark", id, g: id, style, p }), by, { op: "end", id, p: "" }); }
+        const board = createBoard(); board.now(log); board.canvas.getContext("2d").getImageData(0, 0, 1, 1);
+        const a = performance.now(); board.now(M.draw(log, "host", { op: "undo" })); board.canvas.getContext("2d").getImageData(0, 0, 1, 1); const ms = performance.now() - a; board.destroy(); return Math.round(ms); })()`);
+      console.log(`    740 marks, undo of a mark 60 marks back: ${ms} ms`); assert.ok(ms < 1500, ms + " ms");
+    });
+    await step("result: title together, who drew what, and a finished match without score", async () => {
+      await host.sees("Who drew what"); await guest.sees("Hang it up"); await sleep(500);
+      assert.deepEqual(await print(host, ".gallery-page canvas"), await print(guest, ".gallery-page canvas"));
+      await shot(host, "64-paint-result-laptop"); await shot(guest, "64-paint-result-phone");
+      await guest.type(".pt-title", "Our <b>noodles</b> \u0626"); await guest.click("button", "Use this title"); await host.until("document.querySelector('.pt-title').value.includes('<b>noodles</b>')");
+      await host.click("button", "Who drew what"); await sleep(300); await shot(host, "65-paint-who-laptop"); await host.click("button", "Who drew what");
+      await host.click("button", "Hang it up"); await guest.sees("likes this title"); await guest.click("button", "Hang it up");
+      await host.sees("You did it together!"); await guest.sees("Our <b>noodles</b>"); await sleep(600); await shot(host, "66-paint-end-laptop"); await shot(guest, "66-paint-end-phone");
+      assert.deepEqual(savedMatches(data).map((m) => [m.gameId ?? m.game, m.kind, m.winner]).at(-1).slice(1), ["team", null]);
+      await host.click("button", "Back to games"); await guest.sees("picks the game");
+    });
+  },
+
+  /** All games one after another in one lobby, on a phone that is turned around in every game. */
+  async all(t) {
+    const { host, guest, both, step, shot, sleep, startMatch, hostStarts, hide, guess, data } = t;
+    const log = [];
+    const next = async () => { await host.click("button", "Back to games"); await guest.sees("picks the game"); };
+    /** Every visible button needs a name and enough space for a finger, and nothing may be wider than the page. */
+    const check = async (name) => {
+      await guest.size(740, 360, true); await sleep(450); await shot(guest, `70-turned-${name}-phone`);
+      for (const page of both) {
+        const bad = await page.run(`[...document.querySelectorAll("button, input, textarea, select")].filter((e) => e.checkVisibility()).map((e) => ({ e, b: e.getBoundingClientRect() })).filter(({ e, b }) => !(e.innerText?.trim() || e.ariaLabel || e.title || e.labels?.length || e.placeholder) || (e.tagName === "BUTTON" && !e.dataset.color && !e.closest(".hs-page") && Math.min(b.width, b.height) < 36)).map(({ e, b }) => e.outerHTML.slice(0, 110) + " " + Math.round(b.width) + "x" + Math.round(b.height))`);
+        if (bad.length) log.push(`${name}, ${page.name}: ${bad.slice(0, 4).join(" | ")}`);
+        if (await page.run("document.documentElement.scrollWidth > innerWidth || (document.querySelector('.game')?.scrollWidth ?? 0) > (document.querySelector('.game')?.clientWidth ?? 0) + 1")) log.push(`${name}, ${page.name}: wider than the page`);
+      }
+      if (name === "paint") {
+        await guest.click(".dt-now"); await sleep(200); await shot(guest, "70-turned-colors-phone"); await guest.click(".dt-now");
+        await guest.click(".chat-button"); await sleep(350); await shot(guest, "70-turned-chat-phone"); await guest.click(".chat-button");
+      }
+      await guest.size(360, 740, true); await sleep(200);
+    };
+    await step("one chat message at the start, and marks to notice any reload", async () => {
+      await guest.click(".chat-button"); await guest.type(".chat textarea", "Let us play everything"); await guest.press("Enter"); await guest.click(".chat-button");
+      for (const p of both) await p.run("window.__same = true");
+    });
+    await step("Pass the Drawing", async () => {
+      await startMatch("Pass the Drawing", ["Unlimited"]);
+      for (let i = 0; i < 3; i++) { for (const p of both) await p.click(".pd-done", "Done"); if (!i) await sleep(300); if (i === 1) await check("pass"); }
+      await host.sees("Who drew what"); await check("pass-gallery"); for (const p of both) await p.click("button", "Finish"); await host.sees("You did it together!"); await next();
+    });
+    await step("Secret Sentence", async () => {
+      await startMatch("Secret Sentence", ["One Word"]);
+      await host.type(".ss-input", "planet"); await host.press("Enter"); await guest.type(".ss-input", "guitar"); await guest.click(".ss-button", "Hide it"); for (const p of both) await p.click(".ss-button", "Play with these").catch(() => {});
+      await hostStarts(); await sleep(400); await check("sentence");
+      await host.click(".ss-button", "Solve it"); await host.type(".ss-solve .ss-input", "guitar"); await host.click(".ss-button", "This is it!"); await host.sees("You win!", 12000); await next();
+    });
+    await step("Hide & Seek Mess, stopped by the host", async () => {
+      await startMatch("Hide & Seek Mess"); await host.until("document.querySelector('.game canvas')"); await sleep(900); await check("hide-seek");
+      await host.click("button", "Leave the game"); await host.click("dialog button", "Stop game"); await guest.sees("picks the game");
+    });
+    await step("Paint Together", async () => {
+      await startMatch("Paint Together", ["Easy"]); await host.click(".pt-card", "Snail Post"); await guest.sees("Continue"); await check("paint");
+      for (let i = 0; i < 3; i++) { for (const p of both) await p.click(".pt-go button.primary"); await sleep(300); }
+      await host.sees("Hang it up"); await check("paint-result"); for (const p of both) await p.click("button", "Hang it up"); await host.sees("You did it together!"); await next();
+    });
+    await step("Number Hunt", async () => {
+      await startMatch("Number Hunt"); await hide(host, 5); await hide(guest, 6); await hostStarts(); await check("number"); await guess(host, 6); await host.sees("You win!", 9000); await next();
+    });
+    await step("the same connection, page and chat all the time; four results; the history shows them", async () => {
+      for (const p of both) assert.equal(await p.run("window.__same"), true);
+      await host.click(".chat-button"); await host.sees("Let us play everything"); await host.click(".chat-button");
+      assert.deepEqual(savedMatches(data).map((m) => [m.game, m.kind]), [["pass-drawing", "team"], ["secret-sentence", "winner"], ["paint-together", "team"], ["number-hunt", "winner"]]);
+      await host.click("button.player"); await host.sees("Team games"); await sleep(300); await shot(host, "71-history-laptop"); await host.press("Escape");
+      await guest.click("button.player"); await guest.until("document.querySelector('dialog[open]')"); await sleep(300); await shot(guest, "71-history-phone"); await guest.press("Escape");
+    });
+    await step("buttons have names and enough space, also on a turned phone", async () => assert.deepEqual(log, []));
   }
 };

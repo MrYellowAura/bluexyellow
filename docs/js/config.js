@@ -4,7 +4,7 @@ export const config = {
   name: "Duo Arcade",
 
   /** Website version. Increase it with every change (also in package.json). */
-  version: "0.1.0",
+  version: "0.2.0",
 
   /**
    * Your GitHub Pages address, for example "https://name.github.io/repo/".

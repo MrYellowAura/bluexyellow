@@ -53,3 +53,9 @@
   .game-hide-seek .hs-buttons { flex: 1 1 100%; }
   .game-hide-seek .hs-buttons .button { flex: 1; }
 }
+
+/* A turned phone: the panel is beside the picture. */
+@media (max-height: 480px) {
+  .game-hide-seek .hs-page { flex-direction: row; }
+  .game-hide-seek .hs-page > .hs-panel { width: 210px; flex-direction: column; flex-wrap: nowrap; justify-content: center; overflow-y: auto; font-size: 0.95rem; padding: 8px 12px; text-align: center; }
+}
