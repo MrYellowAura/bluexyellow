@@ -11,7 +11,7 @@ export const config = {
    * Invite links use it when you host from http://localhost:3000.
    * While it is empty, invite links only work when you host from GitHub Pages itself.
    */
-  publicUrl: "",
+  publicUrl: "https://mryellowaura.github.io/bluexyellow/",
 
   /** Added before the room code, so our codes never collide with other PeerJS websites. */
   peerPrefix: "duo-arcade-v1-",

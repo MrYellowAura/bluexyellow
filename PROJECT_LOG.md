@@ -13,7 +13,7 @@ The goal: a new agent can understand the project from here **without reading all
 | **Name** | Working title: Duo Arcade |
 | **What it is** | A website where two friends connect once and play many games |
 | **Website version** | 0.1.0 (in `docs/js/config.js` and `package.json`) |
-| **GitHub Pages address** | Not set (`publicUrl` in `docs/js/config.js` is empty) |
+| **GitHub Pages address** | https://mryellowaura.github.io/bluexyellow/ (`publicUrl` in `docs/js/config.js`), published from `main`, folder `/docs` |
 | **Current task** | `PROMPT.md`: steps 1 to 3 are done. **Stopped at step 4: the owner tests with a friend on a different Wi-Fi** |
 
 ---

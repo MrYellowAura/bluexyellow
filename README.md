@@ -1,5 +1,7 @@
 # Duo Arcade
 
+**▶ Play it here: https://mryellowaura.github.io/bluexyellow/**
+
 A website where two friends connect once and play many games together. The connection stays open between games.
 
 ## Start it on your laptop (Node.js version)
@@ -17,7 +19,9 @@ Open **http://localhost:3000**. Your player history is saved in the `data/` fold
 1. Create a repository on GitHub and push this project to it. `data/` is ignored, so your player history is not uploaded.
 2. On GitHub, open **Settings > Pages > Deploy from a branch**, choose your branch and the **`/docs`** folder, and save.
 3. After a minute or two your website is at `https://<name>.github.io/<repository>/`.
-4. Write that address in `docs/js/config.js` as `publicUrl`, then commit and push again. **Copy invite link** now works from your laptop too.
+4. Write that address in `docs/js/config.js` as `publicUrl`, then commit and push again. **Copy invite link** then works from your laptop too.
+
+This project is already set up: it is published from the branch `main` at https://mryellowaura.github.io/bluexyellow/
 
 Both versions use exactly the same files in `docs/`. After a change, push it, so you and your friend have the same version. The website tells you when the versions differ.
 
