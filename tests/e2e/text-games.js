@@ -173,31 +173,35 @@ export const textParts = {
   },
 
   async "dont-say-it"(t) {
-    const { host, guest, both, step, shot, sleep, startMatch, data } = t;
-    const word = (page) => page.run("document.querySelector('.ds-card h2').textContent"), number = (page) => page.run("document.querySelectorAll('.ds-no li').length");
+    const { host, guest, both, step, shot, startMatch, data } = t;
+    const word = (page) => page.run("document.querySelector('.ds-card h2').textContent"), number = (page) => page.run("document.querySelectorAll('.ds-card .ds-no li').length"), choices = (page) => page.run("[...document.querySelectorAll('.ds-picks .ds-pick')].map((e) => e.innerText)");
     const say = async (page, text) => { await page.type(".ds-say .tg-input", text); await page.press("Enter"); };
     const all = async (text) => { for (const p of both) await p.click("button", text); };
-    await step("an own card, and the first turn", async () => {
-      await startMatch("Don't Say It", ["Unlimited"]); await host.sees("Our Cards"); await host.type(".ds-board .tg-field:nth-of-type(1) .tg-input", "پشیلەکەمان"); await host.run("document.querySelectorAll('.ds-five .tg-input').forEach((e, i) => { e.value = ['fur', 'میاو', 'Mimi', 'sofa', 'loud'][i]; e.dispatchEvent(new Event('input')); })"); await host.click("button", "Keep this card"); await host.sees("Mimi"); await look(t, "100-parrot-own");
-      await refreshBoth(t); await host.sees("Mimi"); assert.ok(!(await memory(guest)).includes("Mimi")); await host.click("button", "Start the show"); await guest.sees("made 1 card"); await guest.click("button", "Start without"); await host.sees("You describe"); await guest.sees("You guess"); await look(t, "101-parrot-ready"); await all("I'm ready"); await host.until("!!document.querySelector('.ds-no')"); await guest.sees("? ? ?");
+    const duel = async () => { await host.click(".hand-button", "Rock"); await guest.click(".hand-button", "Scissors"); await host.until("document.querySelector('.rps').hidden && !!document.querySelector('.ds-roles')"); };
+    const choose = async (page, k = 1) => { await page.until("!!document.querySelector('.ds-picks')"); await page.click(`.ds-picks .ds-pick:nth-child(${k})`); await page.until("!!document.querySelector('.ds-card .ds-no')"); };
+    await step("how to play, and an own word", async () => {
+      await startMatch("Don't Say It", ["5", "4", "Unlimited"]); await host.sees("How to play"); await look(t, "100-parrot-how"); await host.click("summary"); await host.type(".ds-more .tg-field .tg-input", "پشیلەکەمان"); await host.run("document.querySelectorAll('.ds-five .tg-input').forEach((e, i) => { e.value = ['fur', 'میاو', 'Mimi', 'sofa', 'loud'][i]; e.dispatchEvent(new Event('input')); })"); await host.click("button", "Keep this word"); await host.sees("Mimi"); await guest.click("summary"); await look(t, "100-parrot-own");
+      await refreshBoth(t); await host.sees("Mimi"); assert.ok(!(await memory(guest)).includes("Mimi")); await host.click("button", "Start with our words"); await guest.sees("added 1 own word"); await guest.click("button", "Start");
+    });
+    await step("Rock Paper Scissors, the winner chooses the role, then a word from five", async () => {
+      await duel(); await guest.sees("won and chooses"); await look(t, "101-parrot-role"); await refreshBoth(t); await host.click(".ds-roles .ds-pick", "Describe"); await guest.sees("is choosing a secret word"); await host.until("!!document.querySelector('.ds-picks')");
+      const list = await choices(host); assert.equal(list.length, 5); assert.ok(list[0].includes("Mimi")); await look(t, "101-parrot-pick"); await refreshBoth(t); assert.deepEqual(await choices(host), list, "the same words after a refresh"); assert.ok(!(await memory(guest)).includes("Mimi")); await choose(host, 2); await guest.sees("? ? ?");
     });
     await step("the parrot stops a clue, the other learns nothing", async () => {
-      const secret = await word(host); assert.equal(await number(host), 5); assert.equal(await number(guest), 0); await say(host, "It is " + secret); await host.sees("YOU CAN'T SAY"); await guest.sees("Forbidden!"); assert.ok(!(await memory(guest)).includes(secret), secret); await shot(host, "102-parrot-scream-laptop"); await shot(guest, "102-parrot-scream-phone");
+      const secret = await word(host); assert.equal(await number(host), 5); assert.equal(await number(guest), 0); await say(host, "It is " + secret); await host.sees("YOU CAN'T SAY"); await guest.sees("Forbidden!"); assert.ok(!(await guest.run("JSON.stringify({ ...sessionStorage }) + document.querySelector('.tg-main').innerText")).includes(secret), secret); await shot(host, "102-parrot-scream-laptop"); await shot(guest, "102-parrot-scream-phone");
       await host.type(".ds-say .tg-input", ""); await host.run("document.querySelector('.ds-say .tg-input').value = ''"); await say(host, "تۆ دەیزانیت 😀"); await guest.sees("تۆ دەیزانیت"); await say(guest, "zzz <b>"); await host.click(".ds-marks button", "Almost!"); await guest.sees("Almost!"); await guest.type(".ds-say .tg-input", "unfinished"); await host.sees("is writing");
       await refreshBoth(t); assert.equal(await word(host), secret); assert.equal(await guest.run("document.querySelector('.ds-say .tg-input').value"), "unfinished"); await look(t, "103-parrot-play"); await turned(t, "103-parrot-play");
-      await say(guest, secret.toLowerCase()); await guest.sees("Guessed: " + secret); await host.until(`document.querySelector('.ds-card h2')?.textContent !== ${JSON.stringify(secret)}`);
+      await guest.click("button", "Cheeky!"); await host.sees("says: cheeky"); await say(guest, secret.toLowerCase()); await guest.sees("You guessed it!"); await host.sees("guessed it!"); await guest.sees(secret); await look(t, "104-parrot-recap");
+      assert.equal(await host.run("document.querySelector('.ds-board > .primary').disabled"), true); await refreshBoth(t); await all("No way"); await guest.sees("does not count"); await all("Change roles");
     });
-    await step("count it, cheeky, skip, and the recap", async () => {
-      await say(host, "hmm hmm"); await guest.sees("hmm hmm"); await guest.click("button", "Cheeky!"); await host.sees("says: cheeky"); await say(guest, "nearly this"); await host.click(".ds-count"); await host.sees("Guessed:");
-      for (let i = 0; i < 3; i++) { await host.until(`document.querySelector('.tg-row .button')?.textContent === ${JSON.stringify(["Skip (2 free)", "Skip (1 free)", "Skip (−1)"][i])}`); await host.click(".tg-row .button", "Skip"); }
-      await host.sees("Does it count?"); await guest.sees("Does it count?"); assert.equal(await host.run("document.querySelector('.ds-board > .primary').disabled"), true); await look(t, "104-parrot-recap"); await refreshBoth(t); await all("No way"); await guest.sees("does not count"); await all("Change roles");
+    await step("the other rounds: count it, give up, and the parrot's opinion", async () => {
+      await host.sees("is choosing a secret word"); await guest.until("!!document.querySelector('.ds-picks')"); await look(t, "104-parrot-pick-phone"); await choose(guest, 1); await say(guest, "it is nice"); await host.sees("it is nice"); await say(host, "nearly this"); await guest.click(".ds-count"); await host.sees("You guessed it!"); await all("Change roles");
+      await choose(host, 3); await guest.sees("? ? ?"); await guest.click("button", "Give up this word"); await guest.click("button", "Really give up?"); await host.sees("Not this time!"); await all("Change roles");
+      await choose(guest, 2); const w = await word(guest); await host.sees("? ? ?"); await say(host, w); await guest.sees("guessed it!"); await all("opinion");
+      await host.sees("The parrot says"); await host.sees("2 points together"); await guest.sees("Your first record!"); await host.click(".ds-vote", "it is nice"); await guest.sees("★ Miss Blue"); await look(t, "105-parrot-end"); await finishBoth(t); await host.sees("You did it together!"); assert.deepEqual(savedMatches(data).map((m) => [m.game, m.kind]), [["dont-say-it", "team"]]); assert.ok(!/nice|Mimi|پشیلە/.test(serverText(data)));
     });
-    await step("the other turns and the parrot's opinion", async () => {
-      for (let turn = 2; turn <= 4; turn++) { await host.sees(`Turn ${turn} of 4`); await all("I'm ready"); const p = turn % 2 ? host : guest, q = turn % 2 ? guest : host; await p.until("!!document.querySelector('.ds-no')"); await say(p, "it is nice"); await q.sees("it is nice"); for (let i = 0; i < 5; i++) { await p.until(`document.querySelector('.ds-no') && document.querySelectorAll('.ds-log .ds-before').length === ${i ? 1 : 0}`); const w = await word(p); await say(q, w); await p.until(`document.querySelector('.ds-card h2')?.textContent !== ${JSON.stringify(w)}`); } await all(turn < 4 ? "Change roles" : "opinion"); }
-      await host.sees("The parrot says"); await guest.sees("Your first record!"); await host.click(".ds-vote", "it is nice"); await guest.sees("★ Miss Blue"); await look(t, "105-parrot-end"); await finishBoth(t); await host.sees("You did it together!"); assert.deepEqual(savedMatches(data).map((m) => [m.game, m.kind]), [["dont-say-it", "team"]]); assert.ok(!/nice|Mimi|پشیلە/.test(serverText(data)));
-    });
-    await step("against each other: this game has a winner", async () => {
-      await host.click("button", "Change settings"); await host.click(".choice", "Against each other"); await host.click(".choice", "2 min"); await guest.sees("2 min"); await all("Ready"); await host.sees("Mimi"); await host.click("button", "Start the show"); await guest.click("button", "Start without"); await all("I'm ready"); await host.sees("You describe"); await guest.sees("120"); await stop(t);
+    await step("against each other, with a clock: this game has a winner", async () => {
+      await host.click("button", "Change settings"); await host.click(".choice", "Against each other"); await host.click(".choice", "7"); await host.click(".choice", "2 min"); await guest.sees("2 min"); await all("Ready"); await host.sees("Mimi"); await host.click("button", "Start with our words"); await guest.click("button", "Start"); await duel(); await host.click(".ds-roles .ds-pick", "Guess"); await guest.until("document.querySelectorAll('.ds-picks .ds-pick').length === 7"); await look(t, "106-parrot-seven"); await choose(guest); await host.sees("You guess"); await stop(t);
     });
   }
 };

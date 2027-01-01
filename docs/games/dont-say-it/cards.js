@@ -1,5 +1,8 @@
-/** 256 cards: 32 in each of 8 categories. "word | five forbidden words | e, m or h" (easy, medium, hard). The order gives the number, so add new cards only at the end of a list that is not in use yet. */
-export const CATEGORIES = { food: "Food and Tea", home: "Home Life", nature: "Animals and Nature", places: "Places and Travel", love: "Feelings and Love", screen: "Films, Music and Internet", kurdish: "Kurdish Life", absurd: "Absurd Things" };
+import { WORDS } from "./words.js";
+
+/** The first 256 cards: 32 in each of 8 categories. The other 744 are in words.js, so together there are 1000. "word | five forbidden words | e, m or h" (easy, medium, hard). The order gives the number, so never add a card here: add it at the very end of words.js. */
+export const CATEGORIES = { food: "Food and Tea", home: "Home Life", nature: "Animals and Nature", places: "Places and Travel", love: "Feelings and Love", screen: "Films, Music and Internet", kurdish: "Kurdish Life", absurd: "Absurd Things",
+  animals: "More Animals", meals: "More Food", people: "People and Jobs", body: "Body", clothes: "Clothes", house: "Around the House", towns: "Towns and Countries", weather: "Sky and Earth", play: "Sport and Play", work: "School and Work", travel: "On the Way", ideas: "Feelings and Ideas", stories: "Stories and Sound" };
 const TEXT = {
   food: `Pizza|cheese, Italy, slice, round, delivery|e
 Tea|drink, hot, cup, sugar, leaves|e
@@ -259,5 +262,4 @@ An argument between two spoons|fork, soup, fight, eat, kitchen|h
 The last slice of happiness|cake, piece, happy, joy, eat|h`
 };
 /** @type {{id:number, category:string, word:string, no:string[], level:"e"|"m"|"h"}[]} */
-export const CARDS = Object.entries(TEXT).flatMap(([category, text]) => text.trim().split("\n").map((line) => { const [word, no, level] = line.split("|"); return { category, word, no: no.split(", "), level }; })).map((c, i) => ({ id: i + 1, ...c }));
-export const LEVELS = { e: "easy", m: "medium", h: "hard" };
+export const CARDS = [...Object.entries(TEXT), ...Object.entries(WORDS)].flatMap(([category, text]) => text.trim().split("\n").map((line) => { const [word, no, level] = line.split("|"); return { category, word, no: no.split(", "), level }; })).map((c, i) => ({ id: i + 1, ...c }));

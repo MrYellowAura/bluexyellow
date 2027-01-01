@@ -11,6 +11,19 @@
 .game-dont-say-it .ds-board h2 { font-size: clamp(1.5rem, 5vw, 2.2rem); }
 .game-dont-say-it .ds-board > .tg-field { width: 100%; }
 .game-dont-say-it .ds-five { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; width: 100%; }
+.game-dont-say-it .ds-how { margin: 0; padding-inline-start: 1.5em; display: grid; gap: 7px; text-align: start; }
+.game-dont-say-it .ds-example { width: 100%; display: grid; gap: 5px; justify-items: center; padding: 10px; border-radius: 12px; background: #fff0bd; }
+.game-dont-say-it .ds-example > strong { font-size: 1.3rem; }
+.game-dont-say-it .ds-more { width: 100%; }
+.game-dont-say-it .ds-more[open] { display: grid; gap: 10px; justify-items: center; }
+.game-dont-say-it .ds-more > * + * { margin-top: 10px; }
+.game-dont-say-it .ds-more summary { min-height: 44px; padding: 10px; font-weight: 700; cursor: pointer; }
+.game-dont-say-it .ds-more .tg-field { width: 100%; }
+.game-dont-say-it .ds-picks, .game-dont-say-it .ds-roles { width: 100%; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr)); gap: 10px; }
+.game-dont-say-it .ds-pick { min-height: 64px; display: grid; gap: 3px; align-content: center; justify-items: center; padding: 9px 12px; border: 3px solid #241a44; border-radius: 14px; background: #ffe27a; color: inherit; font: inherit; overflow-wrap: anywhere; cursor: pointer; }
+.game-dont-say-it .ds-pick strong { font-size: 1.25rem; }
+.game-dont-say-it .ds-pick:hover { background: #ffd23f; }
+.game-dont-say-it .ds-pick:disabled { opacity: 0.55; }
 .game-dont-say-it .ds-own { width: 100%; margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
 .game-dont-say-it .ds-own:empty { display: none; }
 .game-dont-say-it .ds-own li { display: grid; grid-template-columns: 1fr auto; align-items: center; padding: 6px 6px 6px 14px; border-radius: 10px; background: #fff0bd; text-align: start; overflow-wrap: anywhere; }
@@ -44,12 +57,12 @@
 .game-dont-say-it .ds-marks { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 5px; }
 .game-dont-say-it .ds-marks button, .game-dont-say-it .ds-cheeky { min-height: 40px; min-width: 44px; padding: 2px 11px; border: 2px solid #ffc83d; border-radius: 12px; background: #fff; color: inherit; font-size: 0.86rem; font-weight: 700; }
 .game-dont-say-it .ds-marks .ds-count { background: #0d7a55; border-color: #0d7a55; color: #fff; }
-.game-dont-say-it .ds-before { align-self: center; font-weight: 700; font-size: 0.92rem; }
 .game-dont-say-it .ds-empty { align-self: center; }
 .game-dont-say-it .ds-say { width: 100%; display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: start; }
 .game-dont-say-it .ds-say .tg-count { padding: 0 8px; border-radius: 8px; background: #fffdf6; opacity: 1; }
 .game-dont-say-it .ds-flag { padding: 5px 12px; border-radius: 10px; background: #241a44; color: #ffe27a; font-weight: 700; }
 .game-dont-say-it .ds-cards { width: 100%; display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; }
+.game-dont-say-it .ds-one { grid-template-columns: minmax(0, 420px); justify-content: center; }
 .game-dont-say-it .ds-small { display: grid; gap: 6px; align-content: start; justify-items: center; padding: 12px 8px; border: 4px solid #cfc8de; border-radius: 10px; background: #fff; overflow-wrap: anywhere; }
 .game-dont-say-it .ds-small > strong { font-size: 1.15rem; }
 .game-dont-say-it .ds-small .ds-no li { font-size: 0.78rem; padding: 0 7px; background: #f6dbe2; color: #7c1230; text-decoration: none; }

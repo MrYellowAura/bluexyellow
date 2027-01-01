@@ -6,7 +6,7 @@ export const config = {
   tagline: "Two hearts, one playground.",
 
   /** Website version. Increase it with every change (also in package.json). */
-  version: "0.5.1",
+  version: "0.6.0",
 
   /**
    * Your GitHub Pages address, for example "https://name.github.io/repo/".

@@ -198,7 +198,7 @@ The owner's complete rules are in **`NEW_GAMES.md`**. What was decided while bui
 | **7. Poisoned Cupcake** | A pastel bakery at night | Both poison one cupcake. Whoever eats the other's loses. Always an odd number |
 | **8. Two Lies, One Us** | A cosy detective desk | Two lies and one truth. The other finds the true one |
 | **9. Finish My Sentence** | An old notebook, a different page for each category | At least 256 sentences, exactly those of the owner |
-| **10. Don't Say It** | A paper-puppet show with a strict parrot | A secret word and 5 forbidden words |
+| **10. Don't Say It** | A paper-puppet show with a strict parrot | A secret word and 5 forbidden words. One word is one round, chosen from 3, 5 or 7; then the roles change |
 
 All five: only text, Kurdish Sorani or English or both, and no answer is saved on the server.
 

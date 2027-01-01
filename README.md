@@ -19,7 +19,7 @@ A website for a couple: connect once and play many games together. The connectio
 | **Poisoned Cupcake** | Poison one cupcake, smile, and let your friend choose |
 | **Two Lies, One Us** | Write two lies and one truth, and find your friend's true one |
 | **Finish My Sentence** | The notebook begins 256 sentences. You two write the endings |
-| **Don't Say It** | Describe a secret word without the forbidden ones. The parrot is listening |
+| **Don't Say It** | Choose a secret word and describe it without its 5 related words. 1000 words |
 
 The last five are played only with text, in Kurdish Sorani, English or both. No call is needed.
 

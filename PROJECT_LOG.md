@@ -12,7 +12,7 @@ The goal: a new agent can understand the project from here **without reading all
 |---|---|
 | **Name** | Sunflowers and Dolphins (until 0.2.0 the working title was "Duo Arcade") |
 | **What it is** | A website for a couple, who connect once and play many games. Brand: `BRAND.md` |
-| **Website version** | 0.5.1 (in `docs/js/config.js` and `package.json`) |
+| **Website version** | 0.6.0 (in `docs/js/config.js` and `package.json`) |
 | **GitHub Pages address** | https://mryellowaura.github.io/bluexyellow/ (`publicUrl` in `docs/js/config.js`), published from `main`, folder `/docs` |
 | **Current task** | `PROMPT.md`: steps 1 to 10 are done, except: **step 8 stops at 18 paintings (8 for approval, 10 for two) until the owner decides about the other 110**. `NEW_GAMES.md` is done, except the owner's check of `KURDISH_REVIEW.md`. In `PROMPT.md` step 4 is also open: the owner's test with a friend on a different Wi-Fi |
 
@@ -48,7 +48,7 @@ Status: **Planned**, **In progress**, **Playable** or **Finished**.
 | Poisoned Cupcake | Playable | 1.0.0 | `docs/games/poisoned-cupcake/` |
 | Two Lies, One Us | Playable, 80 topics | 1.0.0 | `docs/games/two-lies/` |
 | Finish My Sentence | Playable, 256 sentences in English | 1.0.0 | `docs/games/finish-my-sentence/` |
-| Don't Say It | Playable, 256 cards | 1.0.0 | `docs/games/dont-say-it/` |
+| Don't Say It | Playable, 1000 words, one for each round | 2.0.0 | `docs/games/dont-say-it/` |
 
 ---
 
@@ -164,6 +164,7 @@ New format: raise `DATA_VERSION` in `server/database.js` and add a function to `
 | Eating your own poison also loses, after a warning | Otherwise it would be a free safe bite, and the other could not be sure |
 | Skip uses up a page and "Another sentence" does not; one player is enough | "Skip" and "swap" are both in `NEW_GAMES.md`; nobody must explain it |
 | The Kurdish sentences are empty | The owner wants to check a translation before it appears |
+| Don't Say It: one chosen word for each round instead of many cards in a turn (0.6.0) | The owner and the partner did not understand how to play. The first page now explains it, and own words are optional |
 | No library for browser tests | `tools/browser.js` controls the installed Chrome |
 
 ---
@@ -281,3 +282,13 @@ New format: raise `DATA_VERSION` in `server/database.js` and add a function to `
 **Tested:** `npm test` (149 pass), browser parts `secret-sentence` and `all`, screenshots of writing and of 36 letters on a phone-sized window
 **Not tested / problems:** a real phone, two different networks
 **Next:** the owner checks `KURDISH_REVIEW.md` and decides about the other 110 paintings
+
+---
+
+### 0.6.0 - 2027-01-01 - Don't Say It: one word for each round
+**Changed:** by the owner's request, because the game was hard to understand. Rock Paper Scissors first, and the winner chooses to describe or to guess. The describer chooses a word from a secret list of 3, 5 or 7. One word is one round, then the roles change. The first page explains the game with an example; own words are optional below it. Clearer texts on every page. "Give up this word" replaces the skips. New settings: words to choose from, rounds (4, 6, 8, 10), 1 minute. Old records are not compared with new ones
+**Added:** 744 everyday words with 5 related words each (`words.js`), so there are 1000
+**Files:** `docs/games/dont-say-it/`, `docs/js/config.js`, `package.json`, `GAMES.md`, `NEW_GAMES.md`, `README.md`, `tests/games/dont-say-it.test.js`, `tests/e2e/`
+**Tested:** `npm test` (150 pass). All fifteen browser parts, laptop window with a phone-sized window: a whole match with refresh of both at choosing, playing and judging, the list and the word never on the other device, all ten games in one lobby. In the first of two full runs Same Brain waited too long once ("still a clue"); alone and in the second run it passed. Screenshots of laptop, phone and turned phone were looked at
+**Not tested / problems:** a real phone, two different networks, Firefox, Safari. The words were checked by script (different, 5 related words, not inside each other), not by a second person
+**Next:** the owner plays it with the partner

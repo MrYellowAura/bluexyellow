@@ -374,7 +374,7 @@ assert.ok(await glow(host) > 5000 && await glow(guest) > 5000, "both see the glo
       await host.sees("Next page"); await host.click("button", "Close the book"); await guest.click("button", "Yes, close the book"); await host.sees("Tonight's pages"); await sleep(500); for (const p of both) await p.click(".tg-finish button", "Finish"); await host.sees("You did it together!"); await next();
     });
     await step("Don't Say It, stopped by the host", async () => {
-      await startMatch("Don't Say It", ["2 min"]); for (const p of both) await p.click("button", "Start without"); for (const p of both) await p.click("button", "I'm ready"); await guest.sees("? ? ?"); await check("parrot"); await keyboard("parrot", ".ds-say .tg-input"); await host.click("button", "Leave the game"); await host.click("dialog button", "Stop game"); await guest.sees("picks the game");
+      await startMatch("Don't Say It", ["2 min"]); for (const p of both) await p.click(".ds-board .primary", "Start"); await host.click(".hand-button", "Rock"); await guest.click(".hand-button", "Scissors"); await host.until("document.querySelector('.rps').hidden && !!document.querySelector('.ds-roles')"); await host.click(".ds-roles .ds-pick", "Describe"); await host.click(".ds-picks .ds-pick"); await guest.sees("? ? ?"); await check("parrot"); await keyboard("parrot", ".ds-say .tg-input"); await host.click("button", "Leave the game"); await host.click("dialog button", "Stop game"); await guest.sees("picks the game");
     });
     await step("the same connection, page and chat all the time; six results; the history shows them", async () => {
       for (const p of both) assert.equal(await p.run("window.__same"), true);

@@ -219,6 +219,8 @@ This is where the fun is. Before a turn, the **other** player may send one messa
 
 # 6. Don't Say It 🙊
 
+> **Changed by the owner in 0.6.0:** one word for each round, chosen from a list of 3, 5 or 7. Rock Paper Scissors first, and the winner chooses the role. 1000 words. No skips. Where this text differs, the `README.md` of the game is right.
+
 **Style:** a loud, colourful paper-puppet TV show with a very strict parrot as the judge.
 
 ### Rules [LOCKED]
