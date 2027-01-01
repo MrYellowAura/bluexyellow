@@ -9,5 +9,6 @@ export const games = [
   "poisoned-cupcake",
   "two-lies",
   "finish-my-sentence",
-  "dont-say-it"
+  "dont-say-it",
+  "weight-game"
 ];

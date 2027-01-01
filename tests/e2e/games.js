@@ -349,6 +349,9 @@ assert.ok(await glow(host) > 5000 && await glow(guest) > 5000, "both see the glo
     await step("Number Hunt", async () => {
       await startMatch("Number Hunt"); await hide(host, 5); await hide(guest, 6); await hostStarts(); await check("number"); await guess(host, 6); await host.sees("You win!", 9000); await next();
     });
+    await step("Weight Game", async () => {
+      await startMatch("Weight Game", ["Unlimited"]); await host.until("document.querySelector('.wg-thing')"); await sleep(400); await check("weight"); await host.click("button", "Leave the game"); await host.click("dialog button", "Stop game"); await guest.sees("picks the game");
+    });
     // ---- the text games ----
     const lockBoth = async (selector, words, text) => { for (const [i, p] of both.entries()) { await p.until(`!!document.querySelector(${JSON.stringify(selector)})`); await p.type(selector, words[i]); await p.click("button", text); } };
     /** With the keyboard open, a phone has about half of its height left. The field must stay visible. */

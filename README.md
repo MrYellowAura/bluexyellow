@@ -20,8 +20,9 @@ A website for a couple: connect once and play many games together. The connectio
 | **Two Lies, One Us** | Write two lies and one truth, and find your friend's true one |
 | **Finish My Sentence** | The notebook begins 256 sentences. You two write the endings |
 | **Don't Say It** | Choose a secret word and describe it without its 5 related words. 1000 words |
+| **Weight Game** | Find something in a clay house that weighs just as much as the target. 192 things |
 
-The last five are played only with text, in Kurdish Sorani, English or both. No call is needed.
+Same Brain to Don't Say It are played only with text, in Kurdish Sorani, English or both. No call is needed.
 
 ## Start it on your laptop (Node.js version)
 

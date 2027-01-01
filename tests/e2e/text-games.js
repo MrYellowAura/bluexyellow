@@ -31,6 +31,96 @@ const stop = async ({ host, guest }) => { await host.click("button", "Leave the 
 const catchDownloads = (page) => page.run("(() => { HTMLAnchorElement.prototype.click = function () { (window.__saved ??= []).push(this.download); }; })()");
 
 export const textParts = {
+  async "weight-game"(t) {
+    const { host, guest, both, step, shot, sleep, startMatch, data } = t;
+    const { PLACES, whereIs } = await import("../../docs/games/weight-game/rooms.js"), { THINGS, thing, ROOMS } = await import("../../docs/games/weight-game/data.js"), W = await import("../../docs/games/weight-game/weights.js");
+    const center = (page, sel) => page.run(`(() => { const e = document.querySelector(${JSON.stringify(sel)}).getBoundingClientRect(), s = document.querySelector(".wg-stage").getBoundingClientRect(); return { x: e.x + e.width / 2, y: e.y + e.height / 2, w: e.width, h: e.height, left: s.x + 12, top: s.y + 12, right: s.right - 12, bottom: s.bottom - 12 }; })()`);
+    /** Moves the room with the finger until the place is in the window, then touches it. */
+    const touchIn = async (page, sel) => {
+      await page.until(`document.querySelector(${JSON.stringify(sel)})`);
+      for (let i = 0; i < 14; i++) {
+        const c = await center(page, sel), px = page === host ? 40 : 75;
+        if (c.x > c.left + 20 && c.x < c.right - 20 && c.y > c.top + 20 && c.y < c.bottom - px) return page.tap(c.x, c.y);
+        const mx = (c.left + c.right) / 2, my = (c.top + c.bottom) / 2, far = (v, m) => Math.max(-110, Math.min(110, m - v));
+        await page.drag([[mx, my], [mx + far(c.x, mx) / 2, my + far(c.y, my) / 2], [mx + far(c.x, mx), my + far(c.y, my)]]);
+        await sleep(40); // with reduced motion, the browser reports the new place one frame later
+      }
+      throw new Error(page.name + " cannot reach " + sel);
+    };
+    const visit = async (page, id) => {
+      const { room, box } = whereIs(id);
+      if (await page.run("!!document.querySelector('.wg-tray:not([hidden])')")) await page.click(".wg-inside .icon-button");
+      if (await page.run(`!!document.querySelector('.wg-tab[data-room="${room}"][aria-pressed="false"]')`)) { await page.click(`.wg-tab[data-room="${room}"]`); await sleep(150); }
+      if (box) { await touchIn(page, `.wg-box[data-box="${box}"]`); await page.click(`.wg-small[data-id="${id}"]`); } else await touchIn(page, `.wg-thing[data-id="${id}"]`);
+      await page.until(`document.querySelector('.wg-name')?.textContent.startsWith(${JSON.stringify(thing(id).name)})`);
+    };
+    const choose = async (page, id) => { await visit(page, id); await page.click(".wg-card button", "Choose"); await page.until(`document.querySelector('.wg-basket').innerText.includes(${JSON.stringify(thing(id).name)})`); };
+    const confirm = (page) => page.click(".wg-basket button", "Confirm");
+    const weighed = (page) => page.until("document.querySelector('.wg-weigh:not(.wg-moving)')", 15000);
+    const targetOf = (page) => page.run("document.querySelector('.wg-target strong').textContent");
+    const facts = (page) => page.run("Object.fromEntries(['me', 'them'].map((k) => [k, document.querySelector('.wg-plate.wg-' + k + ' .wg-number').textContent]))");
+
+    await step("the same house for both; every room is tidy", async () => {
+      await startMatch("Weight Game", ["3", "90 s", "The whole house"]);
+      for (const p of both) await p.until("document.querySelectorAll('.wg-thing').length > 30"); await sleep(400);
+      assert.equal(await targetOf(host), await targetOf(guest)); await guest.sees("is exploring");
+      const names = (p) => p.run("[...document.querySelectorAll('.wg-thing')].map((e) => e.ariaLabel).join()");
+      for (const room of ROOMS) {
+        for (const p of both) await p.click(`.wg-tab[data-room="${room}"]`); await look(t, "95-weight-" + room);
+        assert.equal(await names(host), await names(guest), "the fill levels are the same");
+        const small = await guest.run("[...document.querySelectorAll('.wg-thing, .wg-box')].map((e) => e.getBoundingClientRect()).filter((b) => b.width < 43.9 || b.height < 43.9).length"); assert.equal(small, 0, "at least 44 px on a phone");
+        // Every thing lies open: nothing stands in front of it.
+        assert.deepEqual(await host.run("[...document.querySelectorAll('.wg-thing')].filter((e) => { const b = e.getBoundingClientRect(); return !e.contains(document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2)) && !document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2)?.closest('.zoom-bar'); }).map((e) => e.ariaLabel)"), []);
+        for (const b of PLACES[room].boxes) { await touchIn(guest, `.wg-box[data-box="${b.id}"]`); await guest.until("document.querySelector('.wg-inside')"); await sleep(350); await shot(guest, `96-weight-${room}-${b.id}-phone`); await tidy(guest, b.id); await guest.click(".wg-inside .icon-button"); }
+      }
+      await turned(t, "95-weight-garage");
+    });
+    await step("every single thing can be found and touched on a phone", async () => {
+      for (const room of ROOMS) { await guest.click(`.wg-tab[data-room="${room}"]`); for (const { id } of PLACES[room].things) await visit(guest, id); }
+      for (const room of ROOMS) for (const b of PLACES[room].boxes) for (const id of b.things) await visit(guest, id);
+    });
+    await step("weights in this browser are the same as in Node.js", async () => {
+      const sum = (Ws, things) => { let text = ""; for (const x of things) for (let k = 0; k < 3; k++) text += Ws.realWeight(x, Object.fromEntries(things.filter((y) => y.levels).map((y) => [y.id, k])), "check" + k) + " "; return text; };
+      assert.equal(await guest.run(`(async () => { const base = [...document.querySelectorAll("link")].map((l) => l.href).find((h) => h.includes("weight-game")).replace("style.css", ""); const W = await import(base + "weights.js"), { THINGS } = await import(base + "data.js"); return (${sum})(W, THINGS); })()`), sum(W, THINGS));
+    });
+    let first = "";
+    await step("choose, change, refresh, confirm; the other device learns nothing", async () => {
+      await choose(host, "teaspoon"); await sleep(300); await shot(host, "97-weight-drawer-laptop"); await choose(host, "apple"); assert.ok(!(await host.run("document.querySelector('.wg-basket').innerText")).includes("Teaspoon"));
+      assert.ok(!/\d\s?(g|kg)\b/.test(await host.run("document.querySelector('.wg-house').innerText.replace(document.querySelector('.wg-target').innerText, '')")), "no weight before the reveal");
+      await choose(guest, "football"); await look(t, "97-weight-chosen"); await refreshBoth(t, "!!document.querySelector('.wg-thing')");
+      assert.ok((await host.run("document.querySelector('.wg-basket').innerText")).includes("Apple")); assert.ok((await guest.run("document.querySelector('.wg-basket').innerText")).includes("Football"));
+      await confirm(host); await guest.sees("is ready"); await host.sees("is still exploring"); assert.ok(!/apple/i.test(await guest.run("JSON.stringify({ ...sessionStorage })")));
+      await refreshBoth(t, "!!document.querySelector('.wg-thing')"); await host.sees("Your choice"); await confirm(guest);
+      await sleep(700); await shot(host, "98-weight-drop-laptop"); for (const p of both) await p.sees("You 0 : 0"); await sleep(1600); await shot(guest, "98-weight-count-phone");
+      for (const p of both) await weighed(p); const a = await facts(host), b = await facts(guest); assert.deepEqual([a.me, a.them], [b.them, b.me]); first = a.me; await host.sees("usually 140 to 230 g"); await look(t, "99-weight-scale"); await turned(t, "99-weight-scale");
+    });
+    await step("a refresh at the scale; the same thing is a draw; used things stay used", async () => {
+      await refreshBoth(t, "!!document.querySelector('.wg-weigh')"); assert.equal((await facts(host)).me, first);
+      for (const p of both) await p.click("button", "Next round"); await host.sees("Round 2 of 3");
+      await visit(host, "apple"); await host.sees("Already used"); assert.equal(await host.run("document.querySelectorAll('.wg-card button').length"), 0);
+      for (const p of both) { await choose(p, "teddy-bear"); await confirm(p); } for (const p of both) { await weighed(p); await p.sees("The same choice! 1 point for both."); }
+      for (const p of both) await p.click("button", "Next round"); await choose(host, "feather"); await choose(guest, "motor-scooter"); for (const p of both) await confirm(p); for (const p of both) await weighed(p);
+      for (const p of both) await p.click("button", "See the results"); await host.sees("Best guess"); await guest.sees("Funniest miss"); await refreshBoth(t); await look(t, "99-weight-end");
+      await finishBoth(t); await host.sees("Funniest miss"); await sleep(500); await shot(guest, "99-weight-result-phone"); const m = savedMatches(data); assert.deepEqual([m.length, m[0].game, m[0].kind], [1, "weight-game", "winner"]);
+    });
+    await step("Combo in one room, 45 seconds: the time runs out for both", async () => {
+      await host.click("button", "Change settings"); for (const c of ["45 s", "Only the garage", "Combo"]) await host.click(".choice", c); await guest.sees("Combo"); for (const p of both) await p.click("button", "Ready");
+      await host.until("document.querySelector('.wg-thing')"); assert.equal(await host.run("document.querySelectorAll('.wg-tab').length"), 0);
+      for (const id of ["hammer", "brick", "football"]) await choose(host, id); await visit(host, "axe"); await host.sees("You have 3 things"); await host.click(".wg-chip .icon-button"); await visit(host, "axe"); await host.click(".wg-card button", "Choose"); await look(t, "99-weight-combo");
+      for (const p of both) await p.until("document.querySelector('.wg-weigh')", 60000); for (const p of both) await weighed(p); await guest.sees("Nothing chosen this time"); await host.sees("Axe:"); await guest.sees("is closer!"); await look(t, "99-weight-late"); await stop(t);
+    });
+    await step("ten rounds of Combo in the kitchen, unlimited, without movement", async () => {
+      for (const p of both) await p.call("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
+      await startMatch("Weight Game", ["10", "Unlimited", "Only the kitchen", "Combo"]);
+      const open = PLACES.kitchen.things.map((x) => x.id);
+      for (let round = 1; round <= 10; round++) {
+        for (const p of both) { await p.sees(`Round ${round} of 10`); await sleep(150); for (let k = 0; k < (round % 2) + 1; k++) { await choose(p, open.pop()); } await confirm(p); }
+        for (const p of both) { await weighed(p); await p.click("button", round < 10 ? "Next round" : "See the results"); }
+      }
+      await host.sees("Round 10:"); await look(t, "99-weight-ten"); await finishBoth(t); await host.click("button", "Back to games"); await guest.sees("picks the game"); assert.equal(savedMatches(data).length, 2);
+    });
+  },
+
   async "same-brain"(t) {
     const { host, guest, both, step, shot, sleep, startMatch, data } = t;
     const lock = async (page, word) => { await page.type(".sb-panel .tg-input", word); await page.click("button", "Lock my word"); };

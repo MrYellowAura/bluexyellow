@@ -87,6 +87,12 @@ const SOUNDS = {
   pen: () => { noise(0, 0.05, 5200, 0.05); noise(0.07, 0.08, 4300, 0.05); },
   gold: () => [523, 659, 988, 1319, 1568].forEach((f, i) => note(f, i * 0.1, 0.9, { volume: 0.12 })),
   squawk: () => { note(880, 0, 0.18, { type: "sawtooth", slide: 1.7, volume: 0.09 }); note(1250, 0.17, 0.34, { type: "sawtooth", slide: 0.45, volume: 0.1 }); },
+  /** Weight Game: soft clay, wooden drawers and an old brass scale */
+  clay: () => { note(300, 0, 0.13, { slide: 1.7, volume: 0.16 }); note(520, 0.09, 0.1, { slide: 0.75, volume: 0.09 }); },
+  drawer: () => { noise(0, 0.2, 520, 0.22); note(140, 0.15, 0.08, { type: "triangle", volume: 0.16 }); },
+  drop: () => { note(360, 0, 0.1, { slide: 0.6, volume: 0.16 }); noise(0.05, 0.06, 700, 0.18); },
+  thud: () => { noise(0, 0.13, 210, 0.5); note(95, 0, 0.24, { volume: 0.28 }); note(1480, 0.03, 0.7, { volume: 0.05 }); note(2210, 0.03, 0.5, { volume: 0.03 }); },
+  creak: () => [0, 0.5, 1.05, 1.7, 2.5].forEach((t, i) => note(240 + (i % 2) * 50, t, 0.34, { type: "sawtooth", slide: i % 2 ? 0.82 : 1.2, volume: 0.022 })),
   fanfare: () => [392, 523, 659, 784].forEach((f, i) => note(f, i * 0.08, 0.16, { type: "square", volume: 0.045 })),
   found: () => [659, 784, 988, 1319].forEach((f, i) => note(f, i * 0.07, 0.4, { type: "triangle", volume: 0.16 })),
   win: () => [523, 659, 784, 1047, 784, 1047].forEach((f, i) => note(f, i * 0.11, 0.35, { type: "triangle", volume: 0.18 })),

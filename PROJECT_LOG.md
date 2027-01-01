@@ -12,7 +12,7 @@ The goal: a new agent can understand the project from here **without reading all
 |---|---|
 | **Name** | Sunflowers and Dolphins (until 0.2.0 the working title was "Duo Arcade") |
 | **What it is** | A website for a couple, who connect once and play many games. Brand: `BRAND.md` |
-| **Website version** | 0.6.0 (in `docs/js/config.js` and `package.json`) |
+| **Website version** | 0.7.0 (in `docs/js/config.js` and `package.json`) |
 | **GitHub Pages address** | https://mryellowaura.github.io/bluexyellow/ (`publicUrl` in `docs/js/config.js`), published from `main`, folder `/docs` |
 | **Current task** | `PROMPT.md`: steps 1 to 10 are done, except: **step 8 stops at 18 paintings (8 for approval, 10 for two) until the owner decides about the other 110**. `NEW_GAMES.md` is done, except the owner's check of `KURDISH_REVIEW.md`. In `PROMPT.md` step 4 is also open: the owner's test with a friend on a different Wi-Fi |
 
@@ -49,6 +49,7 @@ Status: **Planned**, **In progress**, **Playable** or **Finished**.
 | Two Lies, One Us | Playable, 80 topics | 1.0.0 | `docs/games/two-lies/` |
 | Finish My Sentence | Playable, 256 sentences in English | 1.0.0 | `docs/games/finish-my-sentence/` |
 | Don't Say It | Playable, 1000 words, one for each round | 2.0.0 | `docs/games/dont-say-it/` |
+| Weight Game | Playable, 192 things in 3 rooms | 1.0.0 | `docs/games/weight-game/` |
 
 ---
 
@@ -91,6 +92,8 @@ Also in the API: `memory.get/set` (one small value per game, kept in this tab un
 
 **Text games.** `text-game.js` gives all five the same life: `start` (both pages loaded) → the game → `end` → `over`. `auto({state, me, api, once})` in each `rules.js` runs after every change and does the steps of this device: revealing, answering for the own poison, choosing the next card. `once(key)` is forgotten after a reconnect, so every step must be harmless when it is repeated. `doing`, `react` and `kept` are messages outside the rules. `frame.show(key, build)` builds a screen once per key and only updates it afterwards, so a text field keeps its focus. Drafts are in `secret.keep`. When the time is over, `frame.atEnd` sends the text that is already there. `text.js` never changes ڕ ڵ ۆ ێ ە by itself; it says "close" and the game asks both.
 
+**Weight Game.** It uses `text-game.js` and the frame of `text-page.js`, although it is not about text. Each round both devices lock `{ pick, number }`; the weights are made from both secret numbers after the reveal (`weights.js`, only `+ - * /`, so every browser gets the same). Fill levels and targets are public and come from `api.random`. A room is one large `zoom.js` picture of 1600 units; things are `div role=button`, because `zoom.js` does not drag from a `button`. Pictures are lines of text (`pictures.js`), measured and drawn by `art.js`.
+
 **Timers.** The host ends a turn with `$timeout`, 1.5 s after the deadline, and only if the guest was heard recently. A pause gives the time back (`$resume`).
 
 **Chat.** `chat/chat-log.js` keeps messages in memory only. After a refresh the friend's page sends them back.
@@ -106,13 +109,14 @@ Also in the API: `memory.get/set` (one small value per game, kept in this tab un
 | Start the Node.js version | `npm start`, then http://localhost:3000 |
 | Start the static version like GitHub Pages | `npm run static`, then http://duo.localhost:4000/repo/ |
 | Two test players without internet | also `npm run broker`, and add `?broker=local` to both addresses |
-| Run the tests | `npm test`, `npm run test:browser` (needs Chrome; about two minutes; fifteen parts run at the same time) |
+| Run the tests | `npm test`, `npm run test:browser` (needs Chrome; about two minutes; sixteen parts run at the same time) |
 | One part only | `npm run test:browser -- lobby` (or `match`, `series`, `many`, `slow`, `all`, a game ID, `public`) |
 | Screenshots | the browser test writes them to `screenshots/` |
 | Add a game | `node tools/new-game.js <game-id>`, then one line in `docs/games/registry.js` |
 | Redraw a menu card | `node tools/<game-id>-card.js` |
 | Change the logo or icons | `docs/js/brand/art.js`, then `node tools/brand.js` |
 | Redraw the small pictures of the Hide & Seek maps | `node tools/hide-seek-card.js` (after changing a map) |
+| Look at all things of the Weight Game and their fill levels | `node tools/weight-game-sheets.js`, then `screenshots/weight-*.png` |
 | Write the Kurdish words to check again | `node tools/kurdish-review.js` (**replaces** `KURDISH_REVIEW.md`, so first copy the owner's answers) |
 | Make the sentences again | `node tools/finish-my-sentence-data.js` (keeps the Kurdish texts) |
 | Look at all paintings and guides | `node tools/painting-sheets.js` (add `duo` for the paintings for two), then `screenshots/paintings-*.png` |
@@ -291,4 +295,15 @@ New format: raise `DATA_VERSION` in `server/database.js` and add a function to `
 **Files:** `docs/games/dont-say-it/`, `docs/js/config.js`, `package.json`, `GAMES.md`, `NEW_GAMES.md`, `README.md`, `tests/games/dont-say-it.test.js`, `tests/e2e/`
 **Tested:** `npm test` (150 pass). All fifteen browser parts, laptop window with a phone-sized window: a whole match with refresh of both at choosing, playing and judging, the list and the word never on the other device, all ten games in one lobby. In the first of two full runs Same Brain waited too long once ("still a clue"); alone and in the second run it passed. Screenshots of laptop, phone and turned phone were looked at
 **Not tested / problems:** a real phone, two different networks, Firefox, Safari. The words were checked by script (different, 5 related words, not inside each other), not by a second person
+**Next:** the owner plays it with the partner
+
+---
+
+### 0.7.0 - 2027-01-01 - Weight Game
+**Added:** the eleventh game, by the owner's request and built without a stop: a clay dollhouse with 3 rooms and 192 things, 18 of them in three fill levels, drawers, cupboards and boxes that open, One Object and Combo, and a brass scale for the reveal. The real weights are made from secret numbers of both players, after both choices are locked. Five sounds in `sound.js`. `tools/weight-game-sheets.js` draws all things
+**Decided while building:** see the README of the game. Each player within 2% gets the bonus point, also the one who is not closer. In Combo in one room nearly everything can be used up; then at least 4 combinations, not 4 single things, are within 25% of the target
+**Not changed:** the other games, lobby, connection, saved data
+**Files:** `docs/games/weight-game/`, `docs/games/registry.js`, `docs/js/shared/sound.js`, `docs/js/config.js`, `package.json`, `tools/weight-game-*.js`, `tests/games/weight-game.test.js`, `tests/e2e/{games,text-games}.js`, `GAMES.md`, `README.md`
+**Tested:** `npm test` (176 pass): groups, ranges, 10,000 weights for every thing and level, 10,000 targets for each of six settings, all 72 combinations of settings, draws, time over, refresh and reconnect at every stage, nothing secret in the real messages. Browser part `weight-game`, laptop window with a phone-sized window: every thing touched on the phone size, at least 44 px, refresh of both, time over, ten rounds, turned phone, reduced motion. All sixteen parts were run together: fifteen passed, and `secret-sentence` failed once on a click in Rock Paper Scissors and passed when run again. After that run only the page of the Weight Game was changed (points in the bar wait for the scale, three things on one pan), and its part was run again. All pictures of things, rooms and fill levels were looked at
+**Not tested / problems:** a real phone (also its speed), two different networks, the public broker, Firefox and Safari (the weights use only arithmetic that is the same everywhere, but this was compared only between Node.js and Chrome), sound by ear. The weights are general knowledge, not measured
 **Next:** the owner plays it with the partner

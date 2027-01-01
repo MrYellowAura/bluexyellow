@@ -204,6 +204,28 @@ All five: only text, Kurdish Sorani or English or both, and no answer is saved o
 
 ---
 
+# 11. Weight Game
+
+**Style:** a cosy dollhouse cut open from the front, in soft clay, with a big old brass scale.
+
+### Rules [LOCKED]
+- The game shows a random target weight, such as 740 g. Both players explore the same house and secretly choose one object.
+- Both choices are locked, then the real weights are revealed. **The object closest to the target wins the round.**
+- Exactly 3 rooms (Kitchen, Bedroom, Garage) with exactly 64 different objects each: 16 very light (1 to 100 g), 20 light (to 1 kg), 18 medium (to 10 kg), 10 heavy (to 100 kg).
+- **Changing weights:** exact products 1 to 3%, products with different models 8 to 20%, natural things 15 to 35%. Things that can be filled are empty, half full or full: chosen at the start, the same for both, and always visible in picture and name.
+- The small difference is decided only after both choices are locked, from secret random numbers of both players. Most results are near the typical weight, and impossible ones never happen.
+
+### Details
+- Rounds 3, **5** or 10. Time 45 s, **90 s** or unlimited. One room or **the whole house**. **One Object**, or Combo with up to 3 objects.
+- The same object or an equal distance: 1 point for both. Within 2%: "Perfect eye!", 1 bonus point. Nothing can be used twice in a match.
+- When the time is over, the chosen object is locked. With nothing chosen there are no points.
+- At least 4 unused objects are within 25% of every target, and a target is never an exact typical weight. All four weight groups appear often. One exception, for Combo in one room, is in the README of the game.
+- Show "is exploring" and "is ready", never the room or the object of the other player.
+
+What was decided while building is in `docs/games/weight-game/README.md`.
+
+---
+
 ## Checks for every game
 
 - [ ] All **[LOCKED]** rules have automated tests.

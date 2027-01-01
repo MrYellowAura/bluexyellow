@@ -1,0 +1,111 @@
+/* Weight Game: a cosy clay dollhouse. Every rule starts with .game-weight-game */
+.game-weight-game { --tg-ink: #43283a; --tg-soft: #7d5b68; --tg-card: #fff6e8; --tg-line: #e6c9ae; --tg-main: #b9483f; --tg-on-main: #fff; --tg-edge: #863029; background: #f2d9bf; color: var(--tg-ink); }
+.game-weight-game .wg-defs { position: absolute; }
+.game-weight-game .tg-main { overflow: hidden auto; }
+.game-weight-game .wg-wait { padding: 4px 8px; margin: 0; text-align: center; overflow-wrap: anywhere; }
+/* ---- the house ---- */
+.game-weight-game .wg-house { height: 100%; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
+.game-weight-game .wg-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 16px; padding: 7px clamp(8px, 2vw, 22px); }
+.game-weight-game .wg-target { margin: 0; padding: 3px 16px; border-radius: 16px; background: linear-gradient(160deg, #e9bf68, #c6933a); color: #35200f; font-weight: 600; white-space: nowrap; box-shadow: inset 0 -3px 0 rgb(90 55 10 / 0.25); }
+.game-weight-game .wg-target strong { font-size: 1.5rem; font-variant-numeric: tabular-nums; }
+.game-weight-game .wg-tabs { display: flex; gap: 6px; }
+.game-weight-game .wg-tab { min-height: 44px; padding: 4px 16px; border: 2px solid var(--tg-line); border-radius: 18px 18px 10px 10px; background: var(--tg-card); font-weight: 700; color: var(--tg-ink); }
+.game-weight-game .wg-tab[aria-pressed="true"] { background: #7c4a3a; border-color: #7c4a3a; color: #fff; }
+.game-weight-game .wg-stage { position: relative; min-height: 0; margin: 0 clamp(4px, 1vw, 14px); border: 7px solid #94604a; border-radius: 20px; overflow: hidden; background: #7a4b3a; box-shadow: inset 0 0 0 3px #b98062; }
+.game-weight-game .wg-stage .zoom { position: absolute; inset: 0; }
+.game-weight-game .wg-world { position: absolute; top: 0; left: 0; }
+.game-weight-game .wg-walls { position: absolute; top: 0; left: 0; display: block; overflow: visible; }
+.game-weight-game .wg-box > span { display: block; padding-top: 14px; text-align: center; font-size: 30px; line-height: 1.2; font-weight: 700; color: #3d2431; white-space: nowrap; }
+.game-weight-game .wg-thing, .game-weight-game .wg-box { position: absolute; cursor: pointer; border-radius: 18px; outline: none; }
+.game-weight-game .wg-thing { display: flex; align-items: flex-end; justify-content: center; }
+.game-weight-game .wg-thing svg { flex: none; overflow: visible; transform-origin: 50% 100%; }
+.game-weight-game .wg-thing:focus-visible, .game-weight-game .wg-box:focus-visible { outline: 6px solid #43283a; }
+.game-weight-game .wg-touched { background: radial-gradient(closest-side, rgb(255 250 225 / 0.95), rgb(255 244 200 / 0)); }
+.game-weight-game .wg-chosen::after { content: "✓"; position: absolute; top: -6px; right: -4px; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%; background: #2f7a46; color: #fff; font-size: 26px; font-weight: 800; border: 3px solid #fff; }
+.game-weight-game .wg-used svg { opacity: 0.3; filter: grayscale(1); }
+@media (hover: hover) { .game-weight-game .wg-thing:hover svg { transform: translateY(-4px); } .game-weight-game .wg-box:hover { background: rgb(255 255 255 / 0.2); } }
+@keyframes wg-wobble { 0%, 100% { transform: none; } 18% { transform: scale(1.1, 0.88); } 36% { transform: scale(0.93, 1.1) rotate(-4deg); } 56% { transform: scale(1.05, 0.96) rotate(3deg); } 78% { transform: scale(0.98, 1.02) rotate(-1deg); } }
+.game-weight-game .wg-wobble svg { animation: wg-wobble 0.6s ease-out; transform-origin: 50% 100%; }
+/* ---- inside a drawer ---- */
+.game-weight-game .wg-tray { position: absolute; inset: 0; z-index: 3; display: grid; place-items: center; padding: 8px 8px 66px; background: rgb(60 32 44 / 0.5); overflow: auto; }
+.game-weight-game .wg-tray[hidden], .game-weight-game .wg-card[hidden] { display: none; }
+.game-weight-game .wg-inside { width: min(560px, 100%); padding: 8px 12px 14px; border-radius: 22px; border: 8px solid #b57a55; background: #f4dcbb; box-shadow: inset 0 8px 18px rgb(70 35 20 / 0.3), 0 8px 0 #8a583c; animation: wg-open 0.3s ease-out; }
+.game-weight-game .wg-in-cupboard { border-color: #7ea795; box-shadow: inset 0 8px 18px rgb(70 35 20 / 0.3), 0 8px 0 #5d8474; }
+.game-weight-game .wg-in-box { border-color: #c99768; }
+@keyframes wg-open { from { transform: translateY(40px) scaleY(0.5); opacity: 0; } }
+.game-weight-game .wg-inside-top { display: flex; align-items: center; justify-content: space-between; font-size: 1.1rem; }
+.game-weight-game .wg-inside-things { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.game-weight-game .wg-small { position: relative; height: clamp(76px, 15vh, 128px); padding: 8px; border: 0; border-radius: 16px; background: rgb(255 255 255 / 0.45); }
+.game-weight-game .wg-small svg { width: 100%; height: 100%; display: block; }
+.game-weight-game .wg-small.wg-touched { background: #fffbe8; box-shadow: 0 0 0 3px #b9483f; }
+.game-weight-game .wg-small.wg-chosen::after { top: 2px; right: 2px; width: 30px; height: 30px; font-size: 18px; }
+/* ---- name and choice ---- */
+.game-weight-game .wg-card { position: absolute; z-index: 4; left: 50%; bottom: 8px; transform: translateX(-50%); display: flex; align-items: center; gap: 12px; width: max-content; max-width: calc(100% - 78px); padding: 5px 7px 5px 16px; border-radius: 22px; background: var(--tg-card); box-shadow: 0 4px 16px rgb(50 20 30 / 0.4); }
+.game-weight-game .wg-card .button { min-height: 44px; padding: 6px 18px; }
+.game-weight-game .wg-card > span { padding: 8px 10px 8px 0; font-size: 0.92rem; }
+.game-weight-game .wg-name { font-size: 1.08rem; line-height: 1.2; }
+.game-weight-game .wg-yes { color: #22623a; font-weight: 700; }
+.game-weight-game .wg-basket { display: flex; align-items: center; justify-content: center; gap: 12px; min-height: 60px; padding: 6px clamp(8px, 2vw, 22px); }
+.game-weight-game .wg-chips { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; }
+.game-weight-game .wg-chip { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 2px 12px 2px 8px; border-radius: 16px; background: var(--tg-card); border: 2px solid var(--tg-line); font-weight: 600; line-height: 1.15; }
+.game-weight-game .wg-chip > svg { flex: none; width: 34px; height: 34px; }
+.game-weight-game .wg-chip .icon-button { margin-inline-end: -10px; color: inherit; }
+/* ---- the scale ---- */
+.game-weight-game .wg-weigh { min-height: 100%; width: min(860px, 100%); margin: 0 auto; padding: 8px 10px 12px; display: grid; justify-items: center; align-content: center; gap: 6px; }
+.game-weight-game .wg-scale { width: min(520px, 100%, 62vh); }
+.game-weight-game .wg-scale svg { display: block; width: 100%; height: auto; overflow: visible; }
+.game-weight-game .wg-plates { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.game-weight-game .wg-plate { min-width: 0; padding: 7px 12px 9px; border-radius: 18px; background: var(--tg-card); border: 3px solid #e5695c; text-align: center; overflow-wrap: anywhere; }
+.game-weight-game .wg-plate.wg-them { border-color: #a88fd2; }
+.game-weight-game .wg-plate p { margin: 2px 0; line-height: 1.3; }
+.game-weight-game .wg-who { font-weight: 700; display: inline-flex; align-items: center; gap: 7px; }
+.game-weight-game .wg-sign { width: 0; height: 0; border: 7px solid transparent; border-top: 0; border-bottom: 17px solid #e5695c; }
+.game-weight-game .wg-them .wg-sign { border-bottom-color: #a88fd2; }
+.game-weight-game .wg-number { display: block; font-size: clamp(1.5rem, 5vw, 2.1rem); line-height: 1.15; font-variant-numeric: tabular-nums; }
+.game-weight-game .wg-usual { color: var(--tg-soft); }
+.game-weight-game .wg-off { font-weight: 600; }
+.game-weight-game .wg-perfect { font-weight: 800; color: #22623a; }
+.game-weight-game .wg-after { display: grid; justify-items: center; gap: 4px; transition: opacity 0.3s; }
+.game-weight-game .wg-after .tg-note:empty { display: none; }
+.game-weight-game .wg-verdict { margin: 4px 0 0; font-size: 1.35rem; text-align: center; }
+.game-weight-game .wg-facts { transition: opacity 0.4s; }
+.game-weight-game .wg-moving .wg-facts, .game-weight-game .wg-moving .wg-after { visibility: hidden; opacity: 0; }
+.game-weight-game .wg-moving .wg-load { animation: wg-drop 0.62s cubic-bezier(0.5, 0, 0.9, 0.6) both; }
+.game-weight-game .wg-moving .wg-pan { animation: wg-sink 0.5s 0.58s ease-out; }
+@keyframes wg-drop { from { transform: translateY(-330px) rotate(-8deg); } }
+@keyframes wg-sink { 30% { transform: translateY(15px); } 65% { transform: translateY(-5px); } }
+/* ---- the end ---- */
+.game-weight-game .wg-end { text-align: center; }
+.game-weight-game .wg-end h2, .game-weight-game .wg-end h3, .game-weight-game .wg-end p { margin: 0; }
+.game-weight-game .wg-score { font-size: 1.5rem; font-weight: 800; }
+.game-weight-game .wg-story { display: flex; align-items: center; gap: 16px; padding: 10px 16px; border-radius: 20px; background: var(--tg-card); border: 2px solid var(--tg-line); text-align: start; overflow-wrap: anywhere; }
+.game-weight-game .wg-story > :last-child { min-width: 0; }
+.game-weight-game .wg-story-things { flex: none; display: flex; gap: 4px; }
+.game-weight-game .wg-story-things svg { width: 62px; height: 72px; }
+.game-weight-game .wg-story-things svg:not(:only-child) { width: 34px; height: 48px; }
+.game-weight-game .wg-rounds { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; text-align: start; }
+.game-weight-game .wg-rounds li { padding: 8px 14px; border-radius: 16px; background: rgb(255 250 240 / 0.75); }
+.game-weight-game .wg-line { display: flex; justify-content: space-between; gap: 12px; padding: 2px 8px; border-radius: 10px; }
+.game-weight-game .wg-line > span { min-width: 0; overflow-wrap: anywhere; }
+.game-weight-game .wg-line b { white-space: nowrap; }
+.game-weight-game .wg-won { background: #cfe6c6; }
+@media (max-width: 620px) {
+  .game-weight-game .wg-head { gap: 4px 6px; padding-block: 5px; }
+  .game-weight-game .wg-target { padding: 2px 10px; } .game-weight-game .wg-target strong { font-size: 1.2rem; } .game-weight-game .wg-house .wg-target span { display: none; }
+  .game-weight-game .wg-tab { padding: 4px 8px; font-size: 0.92rem; }
+  .game-weight-game .wg-basket { min-height: 56px; justify-content: space-between; }
+  .game-weight-game .wg-plate { padding: 6px 7px; font-size: 0.92rem; }
+  .game-weight-game .wg-card { max-width: calc(100% - 66px); }
+}
+/* A turned phone: the room takes the whole height, everything else stands beside it. */
+@media (max-height: 480px) and (min-width: 500px) {
+  .game-weight-game .wg-house { grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) 206px; }
+  .game-weight-game .wg-stage { grid-area: 1 / 1 / 3 / 2; }
+  .game-weight-game .wg-head { grid-area: 1 / 2; min-width: 0; flex-direction: column; flex-wrap: nowrap; align-items: stretch; padding: 4px; text-align: center; }
+  .game-weight-game .wg-tabs { justify-content: center; gap: 3px; } .game-weight-game .wg-tab { flex: 1; padding: 2px; font-size: 0.78rem; }
+  .game-weight-game .wg-basket { grid-area: 2 / 2; flex-direction: column; padding: 4px; overflow: auto; justify-content: flex-start; }
+  .game-weight-game .wg-inside-things { grid-template-columns: repeat(6, 1fr); } .game-weight-game .wg-small { height: 72px; padding: 4px; }
+  .game-weight-game .wg-weigh { grid-template-columns: minmax(0, 250px) minmax(0, 1fr); align-items: center; }
+  .game-weight-game .wg-weigh > .wg-target { grid-area: 1 / 1; } .game-weight-game .wg-scale { grid-area: 2 / 1 / 4 / 2; width: 100%; } .game-weight-game .wg-plates { grid-area: 1 / 2 / 3 / 3; } .game-weight-game .wg-after { grid-area: 3 / 2; } .game-weight-game .wg-number { font-size: 1.4rem; } .game-weight-game .wg-plate { padding-block: 4px; } .game-weight-game .wg-verdict { margin: 0; font-size: 1.1rem; }
+}
+@media (prefers-reduced-motion: reduce) { .game-weight-game .wg-wobble svg, .game-weight-game .wg-inside { animation: none; } }
