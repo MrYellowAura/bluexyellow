@@ -1,0 +1,47 @@
+/* Worst Advice: a cheap 1970s magazine. Yellowed paper, big dots, and colours that never quite meet their lines. */
+.game-worst-advice { --tg-ink: #2a2320; --tg-soft: #6a5648; --tg-card: #fff8e6; --tg-line: #2a2320; --tg-main: #a4281c; --tg-on-main: #fff8e6; --tg-edge: #5d130c; --tg-field: #fffdf5; --wa-print: Georgia, "Times New Roman", "Noto Serif", "Noto Naskh Arabic", serif; color-scheme: light; color: #2a2320; background: #e9b94f; overflow: hidden; }
+.game-worst-advice .wa-paper { position: absolute; inset: 0; background: radial-gradient(circle at 50% 50%, #c8402f55 0 3px, transparent 3.6px) 0 0 / 15px 15px, radial-gradient(circle at 20% 10%, #f3d9a0, #e9b94f 60%, #dc9a3c); }
+.game-worst-advice .wa-room { position: relative; width: min(820px, 100% - 20px); min-height: 100%; margin: 0 auto; padding: 14px 0 18px; display: grid; align-content: center; }
+.game-worst-advice .wa-sheet { position: relative; display: grid; gap: 11px; justify-items: center; min-width: 0; padding: 14px clamp(12px, 3.4vw, 32px) 20px; background: linear-gradient(90deg, #0000000d, transparent 6%), #fbeccb; box-shadow: 7px 7px 0 #2a2320, 0 0 0 2px #2a2320; }
+.game-worst-advice .wa-sheet p, .game-worst-advice .wa-sheet h2 { margin: 0; overflow-wrap: anywhere; }
+.game-worst-advice .wa-head { width: 100%; display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 2px 12px; padding-bottom: 7px; border-bottom: 5px double #2a2320; }
+.game-worst-advice .wa-title { font: 900 1.05rem/1.2 var(--wa-print); letter-spacing: 0.04em; text-transform: uppercase; color: #a4281c; }
+.game-worst-advice .wa-issue { font: italic 0.95rem var(--wa-print); }
+.game-worst-advice .wa-head h2, .game-worst-advice .wa-big { grid-column: 1 / -1; font: 900 clamp(1.55rem, 5.6vw, 2.5rem)/1.12 var(--wa-print), "Noto Sans Arabic"; letter-spacing: -0.02em; text-shadow: 2px 2px 0 #f08a3c, -1.5px -1px 0 #5fc0b8; }
+.game-worst-advice .wa-collage { width: 168px; height: 104px; }
+.game-worst-advice .wa-cat { width: 150px; height: 150px; }
+.game-worst-advice .wa-letter { width: 100%; margin: 0; padding: 10px 16px 11px; background: #fffdf5; border: 2px solid #2a2320; transform: rotate(-0.5deg); font-family: var(--wa-print), "Noto Sans Arabic"; }
+.game-worst-advice .wa-letter p { font-size: clamp(1.1rem, 3.6vw, 1.35rem); line-height: 1.45; }
+.game-worst-advice .wa-letter small, .game-worst-advice .wa-letter cite { display: block; font-size: 0.9rem; font-style: italic; color: #5a463a; }
+.game-worst-advice .wa-letter cite { text-align: end; }
+.game-worst-advice .wa-task { font: 700 1.1rem/1.45 var(--wa-print), "Noto Sans Arabic"; text-align: center; }
+.game-worst-advice .wa-sheet > .tg-field { width: 100%; }
+.game-worst-advice .tg-input { border-radius: 3px; }
+.game-worst-advice .button { border-radius: 4px; }
+.game-worst-advice .wa-pair { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: start; }
+.game-worst-advice .wa-print { min-width: 0; display: grid; gap: 8px; animation: wa-print 0.7s steps(9) both; }
+.game-worst-advice .wa-theirs { animation-delay: 0.25s; }
+@keyframes wa-print { from { clip-path: inset(-4px -8px 100% -4px); } to { clip-path: inset(-4px -8px -8px -4px); } }
+.game-worst-advice .wa-advice, .game-worst-advice .wa-after { width: 100%; padding: 9px 14px 12px; background: #bfe3dc; border: 2px solid #2a2320; box-shadow: 4px 4px 0 #2f8f88; text-align: start; }
+.game-worst-advice .wa-theirs .wa-advice { background: #ffd5ae; box-shadow: 4px 4px 0 #f08a3c; }
+.game-worst-advice .wa-print .wa-after { background: #fffdf5; box-shadow: none; border-style: dashed; }
+.game-worst-advice .wa-advice p { font: 700 1.15rem/1.45 var(--wa-print), "Noto Sans Arabic"; }
+.game-worst-advice .wa-after p, .game-worst-advice .wa-advice .wa-then { font: 400 1.05rem/1.45 var(--wa-print), "Noto Sans Arabic"; }
+.game-worst-advice .wa-advice small, .game-worst-advice .wa-after small { color: #4a382e; }
+.game-worst-advice .wa-got { min-height: 2em; font-size: 1.5rem; text-align: center; animation: wa-got 0.4s 0.5s cubic-bezier(0.3, 1.8, 0.5, 1) both; }
+.game-worst-advice .wa-got span { font-size: 0.9rem; }
+@keyframes wa-got { from { transform: scale(0); } }
+.game-worst-advice .wa-ways { width: 100%; max-width: 560px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; }
+.game-worst-advice .wa-laugh { min-height: 70px; display: grid; gap: 2px; align-content: center; justify-items: center; padding: 6px 3px; border: 2px solid #2a2320; border-radius: 4px; background: #ffe08a; box-shadow: 4px 4px 0 #2a2320; transition: transform 0.1s; }
+.game-worst-advice .wa-laugh span { font-size: clamp(1.25rem, 5.6vw, 1.7rem); letter-spacing: -0.14em; line-height: 1.2; }
+.game-worst-advice .wa-laugh small { color: #2a2320; font-weight: 700; line-height: 1.2; }
+.game-worst-advice .wa-laugh:active:not(:disabled) { transform: translate(3px, 3px); }
+.game-worst-advice .wa-laugh[aria-pressed="true"] { opacity: 1; background: #ff9c84; }
+.game-worst-advice .wa-cover { width: 100%; min-height: 300px; display: grid; justify-items: center; }
+.game-worst-advice .wa-cover canvas { width: min(100%, 460px); height: auto; border: 2px solid #2a2320; box-shadow: 7px 7px 0 #2f8f88; transform: rotate(-1deg); }
+.game-worst-advice .wa-quote { max-width: 30em; font: italic 1.15rem/1.45 var(--wa-print); text-align: center; }
+.game-worst-advice .wa-all { width: 100%; }
+.game-worst-advice .wa-all summary { min-height: 44px; padding: 10px; font-weight: 700; cursor: pointer; text-align: center; }
+.game-worst-advice .wa-all .wa-advice { margin-bottom: 10px; }
+@media (max-width: 560px) { .game-worst-advice .wa-pair { grid-template-columns: 1fr; } .game-worst-advice .wa-collage { width: 104px; height: 62px; } .game-worst-advice .wa-cat { width: 118px; height: 118px; } .game-worst-advice .wa-sheet { gap: 9px; } }
+@media (max-height: 520px) { .game-worst-advice .wa-room { padding-block: 6px 12px; } .game-worst-advice .wa-collage, .game-worst-advice .wa-sheet > .wa-cat, .game-worst-advice .wa-title, .game-worst-advice .wa-issue { display: none; } .game-worst-advice .wa-head h2 { font-size: 1.25rem; } .game-worst-advice .wa-sheet { padding-top: 8px; gap: 7px; } .game-worst-advice .tg-input { max-height: 80px; } .game-worst-advice .wa-letter { padding: 4px 12px; transform: none; } .game-worst-advice .wa-letter p { font-size: 1rem; line-height: 1.35; } .game-worst-advice .wa-letter small, .game-worst-advice .wa-letter cite { display: none; } .game-worst-advice .wa-task { font-size: 0.95rem; } }

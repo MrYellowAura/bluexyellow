@@ -1,6 +1,6 @@
 /**
  * Two real browsers: the host uses the Node.js version, the friend the static version in a subfolder.
- * Run: npm run test:browser            all parts at the same time (pictures are saved in screenshots/)
+ * Run: npm run test:browser            all parts, ten at a time (pictures are saved in screenshots/)
  *      npm run test:browser -- lobby   one part: lobby, match, series, many, slow, all (every game in one lobby), or a game (see games.js)
  *      npm run test:browser -- public  one short match through the real public broker; needs internet
  */
@@ -20,19 +20,24 @@ const root = fileURLToPath(new URL("../../", import.meta.url));
 const pictures = path.join(root, "screenshots");
 const gameParts = { ...pictureParts, ...textParts };
 const PARTS = ["lobby", "match", "series", "many", "slow", ...Object.keys(gameParts)];
+/** These take the longest, so they start first. */
+const LONG = ["last-letter", "popcorn", "weight-game", "all", "worst-advice"];
 const part = process.argv[2];
 if (!part) {
   // Every part has its own Chrome, servers, broker and data, so they cannot disturb each other.
-  const codes = await Promise.all(PARTS.map((name) => new Promise((done) => {
+  // At most ten at a time: with more, a laptop becomes so slow that tests fail for no reason.
+  const waiting = [...PARTS].sort((a, b) => LONG.includes(b) - LONG.includes(a)), codes = [];
+  const run = (name) => new Promise((done) => {
     const child = spawn(process.execPath, [fileURLToPath(import.meta.url), name]);
     let text = "";
     for (const stream of [child.stdout, child.stderr]) stream.on("data", (d) => (text += d));
     child.on("exit", (result) => { console.log(`--- ${name} ---\n${text}`); done(result); });
-  })));
+  });
+  await Promise.all(Array.from({ length: 10 }, async () => { while (waiting.length) codes.push(await run(waiting.shift())); }));
   process.exit(codes.some(Boolean) ? 1 : 0);
 }
 const usePublic = part === "public";
-const offset = usePublic ? 19 : PARTS.indexOf(part);
+const offset = usePublic ? 29 : PARTS.indexOf(part);
 if (offset < 0) throw new Error("Unknown part: " + part);
 const nodePort = 3960 + offset, staticPort = 3930 + offset, brokerPort = 9100 + offset;
 const query = usePublic ? "" : "?broker=local";

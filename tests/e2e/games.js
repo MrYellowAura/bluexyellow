@@ -312,7 +312,7 @@ assert.ok(await glow(host) > 5000 && await glow(guest) > 5000, "both see the glo
     const check = async (name) => {
       await guest.size(740, 360, true); await sleep(450); await shot(guest, `70-turned-${name}-phone`);
       for (const page of both) {
-        const bad = await page.run(`[...document.querySelectorAll("button, input, textarea, select")].filter((e) => e.checkVisibility()).map((e) => ({ e, b: e.getBoundingClientRect() })).filter(({ e, b }) => !(e.innerText?.trim() || e.ariaLabel || e.title || e.labels?.length || e.placeholder) || (e.tagName === "BUTTON" && !e.dataset.color && !e.closest(".hs-page") && Math.min(b.width, b.height) < 36)).map(({ e, b }) => e.outerHTML.slice(0, 110) + " " + Math.round(b.width) + "x" + Math.round(b.height))`);
+        const bad = await page.run(`[...document.querySelectorAll("button, input, textarea, select")].filter((e) => e.checkVisibility({ visibilityProperty: true })).map((e) => ({ e, b: e.getBoundingClientRect() })).filter(({ e, b }) => !(e.innerText?.trim() || e.ariaLabel || e.title || e.labels?.length || e.placeholder) || (e.tagName === "BUTTON" && !e.dataset.color && !e.closest(".hs-page") && Math.min(b.width, b.height) < 36)).map(({ e, b }) => e.outerHTML.slice(0, 110) + " " + Math.round(b.width) + "x" + Math.round(b.height))`);
         if (bad.length) log.push(`${name}, ${page.name}: ${bad.slice(0, 4).join(" | ")}`);
         if (await page.run("document.documentElement.scrollWidth > innerWidth || (document.querySelector('.game')?.scrollWidth ?? 0) > (document.querySelector('.game')?.clientWidth ?? 0) + 1")) log.push(`${name}, ${page.name}: wider than the page`);
       }
@@ -379,10 +379,23 @@ assert.ok(await glow(host) > 5000 && await glow(guest) > 5000, "both see the glo
     await step("Don't Say It, stopped by the host", async () => {
       await startMatch("Don't Say It", ["2 min"]); for (const p of both) await p.click(".ds-board .primary", "Start"); await host.click(".hand-button", "Rock"); await guest.click(".hand-button", "Scissors"); await host.until("document.querySelector('.rps').hidden && !!document.querySelector('.ds-roles')"); await host.click(".ds-roles .ds-pick", "Describe"); await host.click(".ds-picks .ds-pick"); await guest.sees("? ? ?"); await check("parrot"); await keyboard("parrot", ".ds-say .tg-input"); await host.click("button", "Leave the game"); await host.click("dialog button", "Stop game"); await guest.sees("picks the game");
     });
-    await step("the same connection, page and chat all the time; six results; the history shows them", async () => {
+    const leave = async () => { await host.click("button", "Leave the game"); await host.click("dialog button", "Stop game"); await guest.sees("picks the game"); };
+    await step("Popcorn, stopped by the host", async () => {
+      await startMatch("Popcorn", ["Unlimited"]); await hostStarts(); await host.click(".pp-add:not(:disabled)", "Add 2"); await guest.until("!!document.querySelector('.pp-add:not(:disabled)')"); await check("popcorn"); await leave();
+    });
+    await step("Last Letter, stopped by the host", async () => {
+      await startMatch("Last Letter", ["20 s"]); await hostStarts(); await host.type(".ll-write .tg-input", "sunflower"); await host.click("button", "Add it"); await guest.sees("Your word starts with"); await check("train"); await keyboard("train", ".ll-write .tg-input"); await leave();
+    });
+    await step("Who's More Likely", async () => {
+      await startMatch("Who's More Likely", ["5"]); for (let i = 1; i <= 5; i++) { for (const p of both) { await p.sees(`${i} of 5`); await p.click(".ml-seat", "Me"); } await guest.click(".ml-actions .primary"); if (i === 1) await check("likely"); } await host.sees("You agreed 0 of 5"); for (const p of both) await p.click(".tg-finish button", "Finish"); await host.sees("You did it together!"); await next();
+    });
+    await step("Worst Advice, stopped by the host", async () => {
+      await startMatch("Worst Advice", ["Dear Us"]); await guest.sees("small, silly problem"); await check("advice"); await keyboard("advice", ".wa-sheet .tg-input"); await leave();
+    });
+    await step("the same connection, page and chat all the time; seven results; the history shows them", async () => {
       for (const p of both) assert.equal(await p.run("window.__same"), true);
       await host.click(".chat-button"); await host.sees("Let us play everything"); await host.click(".chat-button");
-      assert.deepEqual(savedMatches(data).map((m) => [m.game, m.kind]), [["pass-drawing", "team"], ["secret-sentence", "winner"], ["paint-together", "team"], ["number-hunt", "winner"], ["same-brain", "team"], ["finish-my-sentence", "team"]]);
+      assert.deepEqual(savedMatches(data).map((m) => [m.game, m.kind]), [["pass-drawing", "team"], ["secret-sentence", "winner"], ["paint-together", "team"], ["number-hunt", "winner"], ["same-brain", "team"], ["finish-my-sentence", "team"], ["more-likely", "team"]]);
       await host.click("button.player"); await host.sees("Team games"); await sleep(300); await shot(host, "71-history-laptop"); await host.press("Escape");
       await guest.click("button.player"); await guest.until("document.querySelector('dialog[open]')"); await sleep(300); await shot(guest, "71-history-phone"); await guest.press("Escape");
     });

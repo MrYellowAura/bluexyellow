@@ -90,8 +90,11 @@ class Page {
   async click(selector, text = "") {
     const find = `[...document.querySelectorAll(${JSON.stringify(selector)})].find((e) => e.checkVisibility() && !e.disabled && (e.innerText + (e.ariaLabel ?? "")).includes(${JSON.stringify(text)}))`;
     await this.until(find);
-    const spot = await this.run(`(async () => { const e = ${find}; e.scrollIntoView({ block: "nearest" }); await new Promise(r => setTimeout(r, 60)); const b = e.getBoundingClientRect(); const x = b.x + b.width / 2, y = b.y + b.height / 2;
+    const look = () => this.run(`(async () => { const e = ${find}; e.scrollIntoView({ block: "nearest" }); await new Promise(r => setTimeout(r, 60)); const b = e.getBoundingClientRect(); const x = b.x + b.width / 2, y = b.y + b.height / 2;
       const top = document.elementFromPoint(x, y); return { x, y, free: !!top && (e.contains(top) || top.contains(e)), top: top?.outerHTML.slice(0, 160) }; })()`);
+    // The page may still be scrolling or moving, so look again for two seconds.
+    let spot = await look();
+    for (const end = Date.now() + 2000; !spot.free && Date.now() < end;) spot = await look();
     if (!spot.free) throw new Error(`${this.name}: ${selector} "${text}" is covered by ${spot.top}`);
     for (const type of ["mousePressed", "mouseReleased"]) await this.call("Input.dispatchMouseEvent", { type, x: spot.x, y: spot.y, button: "left", clickCount: 1 });
   }

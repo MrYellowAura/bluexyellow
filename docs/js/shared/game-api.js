@@ -12,13 +12,15 @@ const silent = { play() {} };
  * @param {object} [page] parts that need a browser: { names, sound, toast, hint, safeArea }
  */
 export function createGameApi(match, page = {}) {
-  const { names = { host: "Host", guest: "Guest" }, sound = silent, toast = () => {}, hint = () => {}, safeArea, memory = { get: () => null, set() {} }, device = { get: () => null, set() {} } } = page;
+  const { names = { host: "Host", guest: "Guest" }, colors = { host: "blue", guest: "yellow" }, sound = silent, toast = () => {}, hint = () => {}, safeArea, memory = { get: () => null, set() {} }, device = { get: () => null, set() {} } } = page;
   const friend = other(match.me);
   return {
     /** id is "host" or "guest". Messages and rules use these ids. */
     me: { id: match.me, name: names[match.me] },
     friend: { id: friend, name: names[friend] },
     names,
+    /** "blue" or "yellow" for host and guest: only for games that show the colours of the players. */
+    colors,
     isHost: match.isHost,
     settings: Object.freeze({ ...match.meta.settings }),
     /** Sends an action. Both games, including your own, receive it in onMessage in the same order. */

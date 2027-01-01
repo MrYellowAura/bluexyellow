@@ -92,10 +92,11 @@ export function createGame(api) {
 | Part | Use |
 |---|---|
 | `api.me`, `api.friend`, `api.isHost` | Player information |
+| `api.colors` | `"blue"` or `"yellow"` for host and guest, only for games that show these colours |
 | `api.settings` | Settings chosen by the host |
 | `api.send(type, data)` | Sends a message |
 | `api.random` | Shared random numbers from the match seed. **Never use it for secrets** |
-| `api.turns.show(turn)` | Shows a turn and its timer. Turn order: `js/shared/turns.js` |
+| `api.turns.show(turn)` | Shows a turn and its timer. Turn order: `js/shared/turns.js`. For short times use `waitingTurn` and `startClock` from there: the clock starts when the page says `go`, so internet delay takes no time away |
 | `api.rps()` | Fair Rock Paper Scissors |
 | `api.secret` | Lock, reveal and check a secret. With a label for many secrets in one match: `lock(value, "word-3")`, `of(label)`, `reveal(label)`. The game gets `$lock {label}` and `$reveal {label, secret, valid}`, and its rules must ignore a reveal that comes too early |
 | `api.secret.keep`, `api.secret.kept` | A draft that survives a refresh, only in this tab |

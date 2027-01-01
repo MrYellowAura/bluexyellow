@@ -40,7 +40,14 @@ export class HostLink extends Emitter {
     });
     peer.on("connection", (conn) => {
       const timeout = setTimeout(() => conn.close(), 20000);
-      conn.on("open", () => { clearTimeout(timeout); if (!this.closed) this.emit("guest", conn); });
+      // PeerJS sometimes says "open" twice for one connection. A second welcome would tell the guest that another window took the place.
+      let opened = false;
+      conn.on("open", () => {
+        clearTimeout(timeout);
+        if (opened || this.closed) return;
+        opened = true;
+        this.emit("guest", conn);
+      });
       conn.on("error", () => clearTimeout(timeout));
     });
     peer.on("disconnected", () => { if (peer === this.peer) this.#again(peer); });

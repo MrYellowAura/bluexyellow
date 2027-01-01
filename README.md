@@ -21,8 +21,12 @@ A website for a couple: connect once and play many games together. The connectio
 | **Finish My Sentence** | The notebook begins 256 sentences. You two write the endings |
 | **Don't Say It** | Choose a secret word and describe it without its 5 related words. 1000 words |
 | **Weight Game** | Find something in a clay house that weighs just as much as the target. 192 things |
+| **Popcorn** | Add 1, 2 or 3 pieces, and do not be the one who makes the bowl overflow |
+| **Last Letter** | Every word starts with the last letter of the word before, and the train grows. English only |
+| **Who's More Likely** | Me or you? Vote in secret on 128 statements |
+| **Worst Advice** | Write the worst advice for 128 silly problems, and get a magazine cover |
 
-Same Brain to Don't Say It are played only with text, in Kurdish Sorani, English or both. No call is needed.
+Same Brain to Don't Say It are played only with text, in Kurdish Sorani, English or both. No game needs a call.
 
 ## Start it on your laptop (Node.js version)
 

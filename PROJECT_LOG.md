@@ -12,9 +12,9 @@ The goal: a new agent can understand the project from here **without reading all
 |---|---|
 | **Name** | Sunflowers and Dolphins (until 0.2.0 the working title was "Duo Arcade") |
 | **What it is** | A website for a couple, who connect once and play many games. Brand: `BRAND.md` |
-| **Website version** | 0.7.0 (in `docs/js/config.js` and `package.json`) |
+| **Website version** | 0.8.0 (in `docs/js/config.js` and `package.json`) |
 | **GitHub Pages address** | https://mryellowaura.github.io/bluexyellow/ (`publicUrl` in `docs/js/config.js`), published from `main`, folder `/docs` |
-| **Current task** | `PROMPT.md`: steps 1 to 10 are done, except: **step 8 stops at 18 paintings (8 for approval, 10 for two) until the owner decides about the other 110**. `NEW_GAMES.md` is done, except the owner's check of `KURDISH_REVIEW.md`. In `PROMPT.md` step 4 is also open: the owner's test with a friend on a different Wi-Fi |
+| **Current task** | `PROMPT.md`: steps 1 to 10 are done, except: **step 8 stops at 18 paintings (8 for approval, 10 for two) until the owner decides about the other 110**. `NEW_GAMES.md` is done, except the owner's check of `KURDISH_REVIEW.md`. `NEW_GAMES_2.md` is done. In `PROMPT.md` step 4 is also open: the owner's test with a friend on a different Wi-Fi |
 
 ---
 
@@ -50,6 +50,10 @@ Status: **Planned**, **In progress**, **Playable** or **Finished**.
 | Finish My Sentence | Playable, 256 sentences in English | 1.0.0 | `docs/games/finish-my-sentence/` |
 | Don't Say It | Playable, 1000 words, one for each round | 2.0.0 | `docs/games/dont-say-it/` |
 | Weight Game | Playable, 192 things in 3 rooms | 1.0.0 | `docs/games/weight-game/` |
+| Popcorn | Playable | 1.0.0 | `docs/games/popcorn/` |
+| Last Letter | Playable | 1.0.0 | `docs/games/last-letter/` |
+| Who's More Likely | Playable, 128 statements | 1.0.0 | `docs/games/more-likely/` |
+| Worst Advice | Playable, 128 problems, 3 modes | 1.0.0 | `docs/games/worst-advice/` |
 
 ---
 
@@ -94,6 +98,10 @@ Also in the API: `memory.get/set` (one small value per game, kept in this tab un
 
 **Weight Game.** It uses `text-game.js` and the frame of `text-page.js`, although it is not about text. Each round both devices lock `{ pick, number }`; the weights are made from both secret numbers after the reveal (`weights.js`, only `+ - * /`, so every browser gets the same). Fill levels and targets are public and come from `api.random`. A room is one large `zoom.js` picture of 1600 units; things are `div role=button`, because `zoom.js` does not drag from a `button`. Pictures are lines of text (`pictures.js`), measured and drawn by `art.js`.
 
+**Popcorn.** For every turn both devices lock a random number (`drop-<turn>`); after `add` both are revealed and decide each piece against `RISK` in `risk.js`. There is no hidden moment, because a device would have to read it; the risk of each piece is the average of all possible moments. After a turn the rules wait in the phase `land` until the next player's page has shown the pieces, so the shared bar does not tell the result early.
+
+**Fair clocks.** `waitingTurn` and `startClock` in `turns.js`: the deadline is set only when the page of the player (or both pages) says `go`. Used by Last Letter and Worst Advice; Popcorn does the same with its phase `land`.
+
 **Timers.** The host ends a turn with `$timeout`, 1.5 s after the deadline, and only if the guest was heard recently. A pause gives the time back (`$resume`).
 
 **Chat.** `chat/chat-log.js` keeps messages in memory only. After a refresh the friend's page sends them back.
@@ -109,7 +117,7 @@ Also in the API: `memory.get/set` (one small value per game, kept in this tab un
 | Start the Node.js version | `npm start`, then http://localhost:3000 |
 | Start the static version like GitHub Pages | `npm run static`, then http://duo.localhost:4000/repo/ |
 | Two test players without internet | also `npm run broker`, and add `?broker=local` to both addresses |
-| Run the tests | `npm test`, `npm run test:browser` (needs Chrome; about two minutes; sixteen parts run at the same time) |
+| Run the tests | `npm test`, `npm run test:browser` (needs Chrome; about six minutes; twenty parts, at most ten at the same time) |
 | One part only | `npm run test:browser -- lobby` (or `match`, `series`, `many`, `slow`, `all`, a game ID, `public`) |
 | Screenshots | the browser test writes them to `screenshots/` |
 | Add a game | `node tools/new-game.js <game-id>`, then one line in `docs/games/registry.js` |
@@ -117,6 +125,7 @@ Also in the API: `memory.get/set` (one small value per game, kept in this tab un
 | Change the logo or icons | `docs/js/brand/art.js`, then `node tools/brand.js` |
 | Redraw the small pictures of the Hide & Seek maps | `node tools/hide-seek-card.js` (after changing a map) |
 | Look at all things of the Weight Game and their fill levels | `node tools/weight-game-sheets.js`, then `screenshots/weight-*.png` |
+| Test the balance of Popcorn | `node tools/popcorn-simulation.js` |
 | Write the Kurdish words to check again | `node tools/kurdish-review.js` (**replaces** `KURDISH_REVIEW.md`, so first copy the owner's answers) |
 | Make the sentences again | `node tools/finish-my-sentence-data.js` (keeps the Kurdish texts) |
 | Look at all paintings and guides | `node tools/painting-sheets.js` (add `duo` for the paintings for two), then `screenshots/paintings-*.png` |
@@ -179,6 +188,7 @@ New format: raise `DATA_VERSION` in `server/database.js` and add a function to `
 - Two real networks and a real phone were not tested yet (step 4 of the build order).
 - Without a TURN server, some mobile and university networks cannot connect.
 - Only Chrome was tested. Firefox and Safari were not. In another browser, soft edges can differ by a few pixels, so a **Fill** could cover a slightly different area on the two devices.
+- If both players refresh at nearly the same moment, the guest's first attempt can hang, and returning can take up to about 20 seconds. Seen once in about 270 such refreshes.
 - If the host closes the tab (not a refresh), the lobby is lost. The guest keeps waiting until they press Leave.
 - The player who starts Number Hunt has a small advantage (first to find wins is **[LOCKED]**).
 - Only 18 of the 128 paintings exist. The others wait for the owner's decision about the style.
@@ -307,3 +317,15 @@ New format: raise `DATA_VERSION` in `server/database.js` and add a function to `
 **Tested:** `npm test` (176 pass): groups, ranges, 10,000 weights for every thing and level, 10,000 targets for each of six settings, all 72 combinations of settings, draws, time over, refresh and reconnect at every stage, nothing secret in the real messages. Browser part `weight-game`, laptop window with a phone-sized window: every thing touched on the phone size, at least 44 px, refresh of both, time over, ten rounds, turned phone, reduced motion. All sixteen parts were run together: fifteen passed, and `secret-sentence` failed once on a click in Rock Paper Scissors and passed when run again. After that run only the page of the Weight Game was changed (points in the bar wait for the scale, three things on one pan), and its part was run again. All pictures of things, rooms and fill levels were looked at
 **Not tested / problems:** a real phone (also its speed), two different networks, the public broker, Firefox and Safari (the weights use only arithmetic that is the same everywhere, but this was compared only between Node.js and Chrome), sound by ear. The weights are general knowledge, not measured
 **Next:** the owner plays it with the partner
+
+---
+
+### 0.8.0 - 2027-01-02 - Popcorn, Last Letter, Who's More Likely, Worst Advice
+**Added:** the four games of `NEW_GAMES_2.md`, built one after the other. Fifteen sounds in `sound.js`; `waitingTurn` and `startClock` in `turns.js` (a clock that starts when the page shows the turn); `api.colors`
+**Decided while building:** Popcorn: points are safe when the round ends, and there is no hidden moment, because a device would have to read it. Last Letter: Together is a journey of 3 minutes. Worst Advice: in Make It Worse both write at the same time for two readers. More in the README of each game. No number of the owner was changed for balance
+**Fixed:** an old mistake in the connection: PeerJS sometimes says "open" twice for one connection. Then the host welcomed the guest twice, and the guest saw "You opened this lobby in another window" after a refresh and was out. `net/peer.js` now counts each connection once (`tests/peer.test.js`)
+**Changed in the tests:** ten browser parts at a time; a click looks for two seconds if a moving page covers the button; the Weight Game part that touches all things has no time limit
+**Files:** `docs/games/{popcorn,last-letter,more-likely,worst-advice}/`, `docs/games/registry.js`, `docs/js/net/peer.js`, `docs/js/shared/{turns,game-api,sound}.js`, `docs/js/app/game-runner.js`, `docs/js/config.js`, `package.json`, `tools/`, `tests/`, `GAMES.md`, `README.md`, `ADD_A_GAME.md`
+**Tested:** `npm test` (217 pass). All twenty browser parts in one run, laptop window with a phone-sized window: the four games from beginning to end, refresh of both, time over, nothing secret early, no written answer on the server, and all fifteen games in one lobby (Popcorn, Last Letter and Worst Advice only briefly there). The balance of Popcorn with `tools/popcorn-simulation.js`. Screenshots of laptop, phone and turned phone were looked at
+**Not tested / problems:** a real phone, two different networks, the public broker, Firefox and Safari, sound by ear
+**Next:** the owner plays them with the partner

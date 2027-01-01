@@ -10,5 +10,9 @@ export const games = [
   "two-lies",
   "finish-my-sentence",
   "dont-say-it",
-  "weight-game"
+  "weight-game",
+  "popcorn",
+  "last-letter",
+  "more-likely",
+  "worst-advice"
 ];

@@ -93,6 +93,25 @@ const SOUNDS = {
   drop: () => { note(360, 0, 0.1, { slide: 0.6, volume: 0.16 }); noise(0.05, 0.06, 700, 0.18); },
   thud: () => { noise(0, 0.13, 210, 0.5); note(95, 0, 0.24, { volume: 0.28 }); note(1480, 0.03, 0.7, { volume: 0.05 }); note(2210, 0.03, 0.5, { volume: 0.03 }); },
   creak: () => [0, 0.5, 1.05, 1.7, 2.5].forEach((t, i) => note(240 + (i % 2) * 50, t, 0.34, { type: "sawtooth", slide: i % 2 ? 0.82 : 1.2, volume: 0.022 })),
+  /** Popcorn: every piece pops, and a fuller bowl creaks lower and longer. Only the number of pieces decides the sound. */
+  popcorn: (pieces = 0) => { noise(0, 0.05, 1800, 0.3); note(360 + (pieces % 4) * 45, 0, 0.09, { slide: 1.9, volume: 0.16 }); },
+  strain: (part = 0) => { note(210 - part * 90, 0, 0.25 + part * 0.5, { type: "sawtooth", slide: 1.25, volume: 0.015 + part * 0.03 }); if (part > 0.5) note(160 - part * 60, 0.3, 0.45, { type: "sawtooth", slide: 0.8, volume: 0.035 }); },
+  spill: () => { note(520, 0, 0.5, { type: "triangle", slide: 0.25, volume: 0.2 }); for (let i = 0; i < 16; i++) { noise(0.12 + i * 0.07, 0.05, 1200 + (i * 631) % 1900, 0.24); note(300 + (i * 173) % 400, 0.12 + i * 0.07, 0.06, { slide: 1.8, volume: 0.07 }); } },
+  ticket: () => { noise(0, 0.1, 3800, 0.16); note(988, 0.08, 0.12, { type: "triangle", volume: 0.1 }); },
+  /** Last Letter: a small steam train */
+  couple: () => { noise(0, 0.05, 1500, 0.35); note(210, 0, 0.1, { type: "square", volume: 0.06 }); noise(0.1, 0.06, 900, 0.3); note(165, 0.1, 0.16, { type: "square", volume: 0.06 }); },
+  whistle: () => [0, 0.34].forEach((t, i) => [587, 740, 880].forEach((f) => note(f, t, i ? 0.7 : 0.24, { attack: 0.04, volume: 0.06 }))),
+  steam: () => { noise(0, 0.5, 4200, 0.16); note(220, 0.05, 0.4, { slide: 0.6, volume: 0.1 }); },
+  /** Who's More Likely: a glossy quiz show */
+  buzzer: () => { note(392, 0, 0.1, { type: "square", volume: 0.05 }); note(784, 0.05, 0.22, { type: "triangle", volume: 0.14 }); },
+  drums: () => { for (let i = 0; i < 12; i++) noise(i * 0.06, 0.05, 260, 0.12 + i * 0.02); },
+  crown: () => [784, 988, 1175, 1568].forEach((f, i) => note(f, i * 0.07, 0.5, { volume: 0.1 })),
+  oops: () => { note(330, 0, 0.2, { type: "square", volume: 0.045 }); note(262, 0.2, 0.42, { type: "square", slide: 0.85, volume: 0.045 }); },
+  /** Worst Advice: an old printing house with a cat */
+  type: () => [0, 0.08, 0.15, 0.25].forEach((t, i) => { noise(t, 0.03, 2400 + i * 200, 0.3); note(1900, t, 0.02, { type: "square", volume: 0.02 }); }),
+  press: () => { noise(0, 0.16, 180, 0.45); note(85, 0, 0.2, { volume: 0.26 }); noise(0.28, 0.3, 2400, 0.1); },
+  laugh: (many = 1) => { for (let i = 0; i < many + 2; i++) note(520 - i * 28, i * 0.13, 0.1, { type: "triangle", slide: 1.25, volume: 0.13 }); },
+  meow: () => { note(620, 0, 0.2, { type: "sawtooth", slide: 1.45, attack: 0.05, volume: 0.05 }); note(900, 0.18, 0.42, { type: "sawtooth", slide: 0.55, attack: 0.03, volume: 0.05 }); },
   fanfare: () => [392, 523, 659, 784].forEach((f, i) => note(f, i * 0.08, 0.16, { type: "square", volume: 0.045 })),
   found: () => [659, 784, 988, 1319].forEach((f, i) => note(f, i * 0.07, 0.4, { type: "triangle", volume: 0.16 })),
   win: () => [523, 659, 784, 1047, 784, 1047].forEach((f, i) => note(f, i * 0.11, 0.35, { type: "triangle", volume: 0.18 })),

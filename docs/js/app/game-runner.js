@@ -56,7 +56,7 @@ export class GameRunner {
       if (this.stopped) return;
       this.loading.remove();
       const api = createGameApi(this.match, {
-        names: this.names, sound, toast, memory: this.#memory(), device: numbersFor(id), hint: (text) => { this.hint.textContent = text; },
+        names: this.names, colors: this.colors, sound, toast, memory: this.#memory(), device: numbersFor(id), hint: (text) => { this.hint.textContent = text; },
         // The game's area begins below the bar, and shrinks when the chat opens. Nothing covers it.
         safeArea: () => ({ top: 0, right: 0, bottom: 0, left: 0 })
       });

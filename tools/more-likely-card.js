@@ -1,0 +1,8 @@
+/** Draws the menu card of Who's More Likely. Run: node tools/more-likely-card.js */
+import fs from "node:fs";
+import { throne, crown } from "../docs/games/more-likely/art.js";
+const lamp = (x, turn, c) => `<path d="M${x - 8} -10h16l60 280H${x - 68}z" fill="${c}" opacity=".2" transform="rotate(${turn} ${x} -10)"/>`;
+fs.writeFileSync(new URL("../docs/games/more-likely/assets/card.svg", import.meta.url), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260" width="400" height="260"><defs><radialGradient id="room" cx=".5" cy=".2" r=".9"><stop offset="0" stop-color="#9a42d6"/><stop offset=".55" stop-color="#4d178a"/><stop offset="1" stop-color="#1d0838"/></radialGradient><linearGradient id="floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b44fe0"/><stop offset="1" stop-color="#3a1168"/></linearGradient></defs>
+<path fill="url(#room)" d="M0 0h400v260H0z"/>${lamp(60, -6, "#ffd6f7")}${lamp(150, 10, "#9fe8ff")}${lamp(260, -12, "#fff0a5")}${lamp(345, 8, "#ffd6f7")}<path fill="url(#floor)" d="M0 206h400v54H0z"/><path fill="#ff8fd0" d="M0 203h400v4H0z"/><g stroke="#fff" stroke-width="1.5" opacity=".16"><path d="M200 207v53M120 207l-36 53M280 207l36 53M40 207l-70 53M360 207l70 53"/></g>
+${throne("blue").replace("<svg ", '<svg x="22" y="52" width="166" height="191" ')}${throne("yellow").replace("<svg ", '<svg x="212" y="52" width="166" height="191" ')}<g transform="rotate(-9 105 40)">${crown().replace("<svg ", '<svg x="74" y="12" width="62" height="47" ')}</g>
+<g transform="translate(200 96)"><circle r="30" fill="#ff4f93" stroke="#ffd54a" stroke-width="5"/><path d="M-10-9q1-10 11-10t11 9q0 7-7 10-5 3-5 8M0 17h.1" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></g></svg>\n`);

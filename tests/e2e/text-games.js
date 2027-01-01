@@ -19,7 +19,7 @@ export async function refreshBoth({ host, guest, sleep }, ready = "!!document.qu
 }
 /** Nothing is wider than the page, and every button has a name and enough space. */
 async function tidy(page, name) {
-  const bad = await page.run(`[...document.querySelectorAll(".game button, .game input, .game textarea")].filter((e) => e.checkVisibility()).map((e) => ({ e, b: e.getBoundingClientRect() })).filter(({ e, b }) => !(e.innerText?.trim() || e.ariaLabel || e.title || e.placeholder) || (e.tagName === "BUTTON" && Math.min(b.width, b.height) < 39)).map(({ e, b }) => e.outerHTML.slice(0, 100) + " " + Math.round(b.width) + "x" + Math.round(b.height))`);
+  const bad = await page.run(`[...document.querySelectorAll(".game button, .game input, .game textarea")].filter((e) => e.checkVisibility({ visibilityProperty: true })).map((e) => ({ e, b: e.getBoundingClientRect() })).filter(({ e, b }) => !(e.innerText?.trim() || e.ariaLabel || e.title || e.placeholder) || (e.tagName === "BUTTON" && Math.min(b.width, b.height) < 39)).map(({ e, b }) => e.outerHTML.slice(0, 100) + " " + Math.round(b.width) + "x" + Math.round(b.height))`);
   assert.deepEqual(bad.slice(0, 4), [], name);
   assert.ok(await page.run("document.querySelector('.game').scrollWidth <= document.querySelector('.game').clientWidth + 1 && (document.querySelector('.tg-main')?.scrollWidth ?? 0) <= (document.querySelector('.tg-main')?.clientWidth ?? 0) + 1"), name + " is wider than the page");
 }
@@ -31,6 +31,116 @@ const stop = async ({ host, guest }) => { await host.click("button", "Leave the 
 const catchDownloads = (page) => page.run("(() => { HTMLAnchorElement.prototype.click = function () { (window.__saved ??= []).push(this.download); }; })()");
 
 export const textParts = {
+  async popcorn(t) {
+    const { host, guest, both, step, shot, sleep, startMatch, hostStarts, data } = t;
+    const canAdd = "!!document.querySelector('.pp-add:not(:disabled)')", rest = "document.querySelector('[data-phase]').dataset.phase !== 'fall'";
+    const phase = (p) => p.run("document.querySelector('[data-phase]').dataset.phase");
+    const facts = (p) => p.run("JSON.stringify([...document.querySelectorAll('.pp-ticket')].map((e) => [e.querySelector('strong').textContent, e.querySelector('.pp-now').textContent]))").then(JSON.parse);
+    const inside = (p) => p.run("Number(document.querySelector('.pp-count strong').textContent)");
+    /** The player whose turn it is adds k pieces. Returns false when the bowl has overflowed. */
+    const turn = async (k) => {
+      let who = null; for (let i = 0; i < 200 && !who; i++) { for (const p of both) if (await p.run(canAdd)) who = p; if (!who) { if (["burst", "end"].includes(await phase(host)) && ["burst", "end"].includes(await phase(guest))) return null; await sleep(60); } }
+      assert.ok(who, "nobody can add"); await who.click(".pp-add:not(:disabled)", k ? "Add " + k : ""); await sleep(120); return who;
+    };
+    await step("the winner of Rock Paper Scissors adds first; the pieces fall; both see the same", async () => {
+      await startMatch("Popcorn", ["Unlimited"]); await hostStarts(); await host.until(canAdd); await guest.sees("is choosing"); assert.equal(await guest.run(canAdd), false); await look(t, "a0-popcorn-start");
+      await host.click(".pp-add", "Add 3"); await guest.sees("adds 3"); await sleep(900); await shot(host, "a0-popcorn-fall-laptop"); await guest.until(canAdd, 9000); for (const p of both) assert.equal(await inside(p), 3);
+      assert.deepEqual(await facts(host), [["0", "+4 in danger"], ["0", "+0 in danger"]]); assert.deepEqual(await facts(guest), (await facts(host)).reverse()); await look(t, "a1-popcorn-turn"); await turned(t, "a1-popcorn-turn");
+    });
+    await step("a refresh of both; You have some", async () => {
+      await refreshBoth(t, "document.querySelector('.pp-pieces')?.childElementCount === 3"); assert.ok(!/"drop-2"[^}]*"secret":/.test(await memory(host)));
+      await guest.until(canAdd); await guest.click("button", "You have some"); await guest.sees("must add 2 on the next turn"); await guest.click(".pp-add", "Add 1"); await host.sees("wants you to add 2"); await host.until(canAdd); assert.deepEqual(await host.run("[...document.querySelectorAll('.pp-add')].map((b) => b.disabled)"), [true, false, true]); await host.click(".pp-add:not(:disabled)"); await guest.sees("“You have some!” is used");
+    });
+    await step("until it overflows; then more rounds until the end", async () => {
+      let rounds = 0, full = false;
+      for (let i = 0; i < 300; i++) {
+        const before = Math.max(await inside(host), 0), who = await turn(before < 9 ? 3 : 1);
+        if (who) { if (!full && before >= 13) { full = true; await sleep(1500); if (await phase(host) !== "fall") await look(t, "a2-popcorn-full"); } continue; }
+        rounds++; for (const p of both) assert.equal(await p.run("!!document.querySelector('.pp-over')"), true); assert.deepEqual(await facts(guest), (await facts(host)).reverse());
+        if (rounds === 1) { await sleep(300); await look(t, "a3-popcorn-over"); await refreshBoth(t, "!!document.querySelector('.pp-over')"); }
+        if (await phase(host) === "end") break; for (const p of both) await p.click("button", "Next round"); await host.until("!document.querySelector('.pp-over')"); await guest.until("!document.querySelector('.pp-over')");
+      }
+      await host.sees("win"); await look(t, "a4-popcorn-end"); await finishBoth(t); await host.sees("Fullest bowl"); assert.deepEqual(savedMatches(data).map((m) => [m.game, m.kind]), [["popcorn", "winner"]]);
+    });
+    await step("the time runs out: one piece falls by itself", async () => {
+      await host.click("button", "Change settings"); await host.click(".choice", "15 s"); await guest.sees("15 s"); for (const p of both) await p.click("button", "Ready");
+      for (const p of both) await p.click(".hand-button", p === host ? "Rock" : "Scissors").catch(() => {}); await host.until("document.querySelector('.clock') && !document.querySelector('.clock').hidden", 20000); await host.sees("Time is over", 20000); await guest.until("document.querySelector('.pp-count strong').textContent === '1'"); await stop(t);
+    });
+  },
+
+  async "worst-advice"(t) {
+    const { host, guest, both, step, shot, sleep, startMatch, data } = t;
+    const write = async (p, text, button = "Send it to print") => { await p.until("!!document.querySelector('.wa-sheet .tg-input:not(:disabled)')"); if (text) await p.type(".wa-sheet .tg-input", text); await p.click("button", text ? button : "I have no idea"); };
+    const laugh = async (a, b) => { await host.click(".wa-laugh", ["A smile", "A real laugh", "I cannot breathe"][a - 1]); await guest.click(".wa-laugh", ["A smile", "A real laugh", "I cannot breathe"][b - 1]); };
+    const problem = (p) => p.run("document.querySelector('.wa-letter p').textContent");
+    const again = async (choices) => { await host.click("button", "Change settings"); for (const c of choices) await host.click(".choice", c); await guest.sees(choices.at(-1)); for (const p of both) await p.click("button", "Ready"); };
+    await step("the same problem; drafts and locked texts survive a refresh; nothing is sent early", async () => {
+      await startMatch("Worst Advice", ["3"]); await host.sees("Write the worst possible advice"); await guest.until("!!document.querySelector('.wa-letter')"); assert.equal(await problem(host), await problem(guest)); await host.until("!document.querySelector('.clock').hidden");
+      await host.type(".wa-sheet .tg-input", "Marry the rooster <i>now</i>"); await guest.sees("is writing"); await look(t, "d0-advice-write"); await turned(t, "d0-advice-write"); await refreshBoth(t); assert.equal(await host.run("document.querySelector('.wa-sheet .tg-input').value"), "Marry the rooster <i>now</i>");
+      await host.click("button", "Send it to print"); await guest.sees("is ready"); assert.ok(!(await memory(guest)).includes("rooster <i>")); await refreshBoth(t); await host.sees("At the printer"); await write(guest, "کەلەشێرەکە بکە بە سەرۆکی گەڕەک و هەموو بەیانییەک سڵاوی لێ بکە"); for (const p of both) { await p.sees("Marry the rooster <i>now</i>"); await p.sees("کەلەشێر"); }
+    });
+    await step("secret laughs, both appear together, next page", async () => {
+      await sleep(900); await look(t, "d1-advice-laugh"); await host.click(".wa-laugh", "I cannot breathe"); await guest.sees("is ready"); assert.ok(!/"secret:laughs-2"/.test(await guest.run("JSON.stringify({ ...sessionStorage })"))); await refreshBoth(t); assert.equal(await host.run("document.querySelectorAll('.wa-laugh[aria-pressed=true]').length"), 1); await guest.click(".wa-laugh", "A smile");
+      await host.sees("😂 from"); await guest.sees("😂😂😂 from"); await sleep(1100); await look(t, "d2-advice-show"); await turned(t, "d2-advice-show"); for (const p of both) await p.click("button", "Next page");
+      await write(host, ""); await write(guest, "Buy a hat for it"); await guest.sees("wrote nothing this time"); await host.click(".wa-laugh", "A real laugh"); await guest.sees("no laughs"); for (const p of both) await p.click("button", "Next page"); await write(host, "Deny everything"); await write(guest, "Blame the moon"); await laugh(1, 2); for (const p of both) await p.click("button", "To the cover!");
+    });
+    await step("the cover, the picture, and no answer on the server", async () => {
+      for (const p of both) { await p.sees("The new issue is out"); await p.until("!!document.querySelector('.wa-cover canvas')"); } await host.sees("9 laughs together"); await sleep(300); await look(t, "d3-advice-end"); const url = await host.run("document.querySelector('.wa-cover canvas').toDataURL('image/png')"); fs.writeFileSync("screenshots/d4-advice-cover.png", Buffer.from(url.split(",")[1], "base64"));
+      await catchDownloads(guest); await guest.click("button", "Keep this as a picture"); await host.sees("kept this as a picture"); assert.deepEqual(await guest.run("window.__saved"), ["worst-advice.png"]); await refreshBoth(t); await finishBoth(t); await host.sees("Laughs together"); await shot(guest, "d5-advice-result-phone"); assert.deepEqual(savedMatches(data).map((m) => [m.game, m.kind, m.winner]), [["worst-advice", "team", null]]); assert.ok(!/rooster|moon|کەلەشێر/.test(serverText(data)));
+    });
+    await step("Make It Worse: two readers, then what happened", async () => {
+      await again(["Make It Worse", "Unlimited"]); await guest.until("!!document.querySelector('.wa-letter')"); assert.notEqual(await problem(host), await problem(guest)); const theirs = await problem(guest); await write(host, "Sell the house"); await write(guest, "Hire a clown"); await host.sees("Somebody followed it!"); assert.equal(await problem(host), theirs); await host.sees("Hire a clown"); await look(t, "d6-advice-after"); await refreshBoth(t);
+      await write(host, "The clown moved in with his mother"); await write(guest, "We live in a tent now"); await guest.sees("We live in a tent now"); await sleep(900); await look(t, "d7-advice-worse"); await laugh(2, 3); await guest.sees("What happened, by you"); await stop(t);
+    });
+    await step("Dear Us, 60 seconds: own problems, and the time runs out", async () => {
+      await startMatch("Worst Advice", ["Dear Us", "60 s"]); await host.sees("small, silly problem"); await guest.click("button", "Give me an idea"); await guest.until("document.querySelector('.tg-input').value.length > 10"); await look(t, "d8-advice-dear"); const idea = await guest.run("document.querySelector('.tg-input').value"); await host.type(".wa-sheet .tg-input", "My spoon is in love"); await host.click("button", "Send it"); await guest.click("button", "Send it");
+      await guest.sees("My spoon is in love"); assert.equal(await problem(host), idea); await guest.type(".wa-sheet .tg-input", "Introduce it to a ladle"); await host.sees("Introduce it to a ladle", 75000); await host.sees("This column was left empty"); await guest.sees("wrote nothing this time"); await host.click(".wa-laugh", "A smile"); await guest.sees("no laughs"); await stop(t);
+    });
+  },
+
+  async "more-likely"(t) {
+    const { host, guest, both, step, shot, sleep, startMatch, data } = t;
+    const phase = (p, name) => p.until(`document.querySelector('.tg-main .ml-seat')${name === "show" ? "?.classList.contains('ml-shown')" : " && !document.querySelector('.ml-seat').classList.contains('ml-shown') && !document.querySelector('.ml-seat').disabled"}`);
+    const vote = async (a, b) => { await phase(host, "vote"); await phase(guest, "vote"); await host.click(".ml-seat", a); await guest.click(".ml-seat", b); for (const p of both) await phase(p, "show"); };
+    const text = (p) => p.run("document.querySelector('.ml-text').textContent");
+    await step("the same statement; a secret vote survives a refresh; both appear together", async () => {
+      await startMatch("Who's More Likely", ["5"]); await host.sees("more likely to"); await phase(guest, "vote"); assert.equal(await text(host), await text(guest)); await look(t, "c0-likely-vote"); await turned(t, "c0-likely-vote");
+      await host.click(".ml-seat", "You"); await guest.sees("has voted"); assert.ok(!/"secret:vote-1"/.test(await guest.run("JSON.stringify({ ...sessionStorage })"))); await host.sees("Your secret vote"); await refreshBoth(t); await host.sees("Your secret vote"); await host.sees("Locked!"); await guest.click(".ml-seat", "Me");
+      for (const p of both) await phase(p, "show"); await sleep(2000); await guest.sees("👑 1"); await look(t, "c1-likely-agree"); await turned(t, "c1-likely-agree"); await refreshBoth(t); await guest.sees("👑 1");
+    });
+    await step("different votes, either player goes on, skip, results", async () => {
+      await guest.click("button", "Next"); await vote("Me", "Me"); await sleep(1900); await look(t, "c2-likely-differ"); await host.click("button", "Next"); await phase(guest, "vote"); await phase(host, "vote"); const before = await text(host); await guest.click("button", "Skip"); await host.until(`document.querySelector('.ml-text').textContent !== ${JSON.stringify(before)}`); assert.ok(!/skip[^]*skip/i.test(await host.text())); await host.sees("3 of 5");
+      for (let i = 3; i <= 5; i++) { await vote(i % 2 ? "Me" : "You", "You"); await sleep(200); await guest.click("button", i < 5 ? "Next" : "See the results"); }
+      await host.sees("You agreed 3 of 5"); await sleep(1800); await look(t, "c3-likely-end"); await turned(t, "c3-likely-end"); await refreshBoth(t); await finishBoth(t); await host.sees("You did it together!"); await host.sees("3 of 5"); assert.deepEqual(savedMatches(data).map((m) => [m.game, m.kind, m.winner]), [["more-likely", "team", null]]);
+    });
+    await step("endless, until somebody ends the show", async () => { await host.click("button", "Change settings"); await host.click(".choice", "Endless"); await guest.sees("Endless"); for (const p of both) await p.click("button", "Ready"); await vote("Me", "You"); await host.click("button", "End the show"); await guest.sees("You agreed 1 of 1"); await stop(t); });
+  },
+
+  async "last-letter"(t) {
+    const { host, guest, both, step, shot, sleep, startMatch, hostStarts, data } = t;
+    const field = ".ll-write .tg-input:not(:disabled)", word = async (p, text) => { await p.until(`!!document.querySelector('${field}')`); await p.type(field, text); await p.click("button", "Add it"); await p.until(`[...document.querySelectorAll('.ll-carriage')].at(-1)?.ariaLabel.startsWith(${JSON.stringify(text.toUpperCase())})`); };
+    const cars = (p) => p.run("[...document.querySelectorAll('.ll-carriage .ll-body')].map((e) => e.textContent).join()");
+    await step("words in turn; a wrong letter is refused; refresh", async () => {
+      await startMatch("Last Letter", ["20 s"]); await hostStarts(); await host.sees("Start with any word"); await guest.sees("starts with any word"); await word(host, "train"); await guest.sees("Your word starts with"); await guest.sees("Is that a word?"); await guest.type(field, "apple"); await guest.sees("It must start with N"); assert.equal(await guest.run("[...document.querySelectorAll('.ll-write button')][0].disabled"), true); await look(t, "b0-train-write");
+      await refreshBoth(t); assert.equal(await guest.run("document.querySelector('.ll-write .tg-input').value"), "apple"); await word(guest, "Night"); await word(host, "tiger"); await guest.type(field, "r"); await guest.type(field, "RADIO"); await guest.press("Enter"); for (const p of both) await p.until("document.querySelectorAll('.ll-carriage').length === 4"); assert.equal(await cars(host), "TRAIN,NIGHT,TIGER,RADIO"); assert.equal(await cars(guest), await cars(host));
+    });
+    await step("Is that a word? explained, accepted, refused; joker", async () => {
+      await word(host, "oblonk"); await guest.click("button", "Is that a word?"); await host.sees("asks: is"); await host.type(".ll-write .tg-input", "A very long bath <b>"); await look(t, "b1-train-ask"); await host.click("button", "Explain"); await guest.sees("A very long bath <b>"); await refreshBoth(t); await guest.click("button", "Good, I accept it"); await guest.until(`!!document.querySelector('${field}')`);
+      await guest.click("button", "Joker: use N"); await guest.until("document.querySelector('.ll-letter').textContent === 'N'"); await word(guest, "NUZZ"); await host.click("button", "Is that a word?"); await host.click("button", "Sorry, not this one"); await guest.type(field, "nuzz"); await guest.sees("refused before"); await word(guest, "nut"); assert.equal(await cars(host), "TRAIN,NIGHT,TIGER,RADIO,OBLONK,NUT"); await turned(t, "b1-train");
+    });
+    await step("the time runs out: hearts, and then the train travels past", async () => {
+      await host.sees("starts with any word", 30000); await host.sees("♥♥♡"); await look(t, "b2-train-late"); await guest.sees("Any word is welcome"); await guest.type(field, "zebra");
+      await host.until("document.querySelectorAll('.ll-carriage').length === 7", 30000); // the finished word was sent at the last moment
+      for (const p of both) await p.until("document.querySelector('[data-phase]').dataset.phase === 'end'", 110000); await sleep(4200); await look(t, "b3-train-end"); await refreshBoth(t); await finishBoth(t); await host.sees("Hearts left"); await guest.sees("Hearts left"); assert.deepEqual(savedMatches(data).map((m) => [m.game, m.kind]), [["last-letter", "winner"]]); assert.ok(!/zebra|oblonk/i.test(serverText(data)));
+    });
+    await step("together, 10 seconds, animals: three minutes and a record", async () => {
+      await host.click("button", "Change settings"); for (const c of ["Together", "10 s", "Animals"]) await host.click(".choice", c); await guest.sees("10 s"); for (const p of both) await p.click("button", "Ready"); await hostStarts().catch(() => {});
+      const list = ["eagle", "elephant", "tiger", "rabbit", "tapir", "rat", "turtle", "eel", "lion", "newt", "toad", "dog", "goat", "trout", "tuna", "ant"]; let now = null;
+      for (const text of list.slice(0, 11)) { await host.until(`!!document.querySelector('${field}') || ${JSON.stringify(now)} !== null`); now = (await host.run(`!!document.querySelector('${field}')`)) ? host : guest; await word(now, text); }
+      await look(t, "b4-train-together"); await host.sees("Theme: Animals"); for (const p of both) await p.until("document.querySelector('[data-phase]').dataset.phase === 'end'", 200000); await host.sees("Your first record!"); await look(t, "b5-train-record"); await finishBoth(t); await guest.sees("Your record"); assert.match(await host.run("localStorage['duo-arcade.numbers.last-letter']"), /"train-10-animals":11/);
+    });
+  },
+
   async "weight-game"(t) {
     const { host, guest, both, step, shot, sleep, startMatch, data } = t;
     const { PLACES, whereIs } = await import("../../docs/games/weight-game/rooms.js"), { THINGS, thing, ROOMS } = await import("../../docs/games/weight-game/data.js"), W = await import("../../docs/games/weight-game/weights.js");
@@ -61,7 +171,7 @@ export const textParts = {
     const facts = (page) => page.run("Object.fromEntries(['me', 'them'].map((k) => [k, document.querySelector('.wg-plate.wg-' + k + ' .wg-number').textContent]))");
 
     await step("the same house for both; every room is tidy", async () => {
-      await startMatch("Weight Game", ["3", "90 s", "The whole house"]);
+      await startMatch("Weight Game", ["3", "Unlimited", "The whole house"]);
       for (const p of both) await p.until("document.querySelectorAll('.wg-thing').length > 30"); await sleep(400);
       assert.equal(await targetOf(host), await targetOf(guest)); await guest.sees("is exploring");
       const names = (p) => p.run("[...document.querySelectorAll('.wg-thing')].map((e) => e.ariaLabel).join()");

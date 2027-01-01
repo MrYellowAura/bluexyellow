@@ -226,6 +226,21 @@ What was decided while building is in `docs/games/weight-game/README.md`.
 
 ---
 
+# 12 to 15. The four quick games
+
+The owner's complete rules are in **`NEW_GAMES_2.md`**. What was decided while building is in the `README.md` of each game.
+
+| Game | Style | Rules **[LOCKED]** in short |
+|---|---|---|
+| **12. Popcorn** | An old cinema at night | Turns of 1, 2 or 3 pieces. Whoever makes the bowl overflow loses the round |
+| **13. Last Letter** | A small train on an old travel poster | Each word starts with the last letter of the word before. 10, 15 or 20 seconds. English only |
+| **14. Who's More Likely** | A glossy TV quiz show with two thrones | A statement, two secret votes (Me or You), both revealed together, next. Nothing else |
+| **15. Worst Advice** | A badly printed 1970s magazine with a cat as editor | The game shows a problem. Both write the worst possible advice, and choose the funniest |
+
+All four: only text and touch, no answer is saved on the server.
+
+---
+
 ## Checks for every game
 
 - [ ] All **[LOCKED]** rules have automated tests.
